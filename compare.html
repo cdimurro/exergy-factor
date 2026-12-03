@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-jpy8zNz7OO+ZRCy6e3GDeJHDNizrImfKWoiHszlXqU0='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Compare Energy Forms | Exergy Factor</title>
@@ -13,6 +13,24 @@
     <link rel="canonical" href="https://exergyfactor.com/compare.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20260824w" />
+    <link rel="stylesheet" href="suite.css?v=20261202a" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exergy Factor" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Compare Energy Forms | Exergy Factor" />
+    <meta property="og:description" content="Compare typed energy quantities using Exergy Factor so different energy forms can be evaluated by accessible exergy." />
+    <meta property="og:url" content="https://exergyfactor.com/compare.html" />
+    <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Compare Energy Forms | Exergy Factor" />
+    <meta name="twitter:description" content="Compare typed energy quantities using Exergy Factor so different energy forms can be evaluated by accessible exergy." />
+    <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/compare.html#webpage","url":"https://exergyfactor.com/compare.html","name":"Compare Energy Forms | Exergy Factor","description":"Compare typed energy quantities using Exergy Factor so different energy forms can be evaluated by accessible exergy.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Compare Energy Forms | Exergy Factor","item":"https://exergyfactor.com/compare.html"}]}]}</script>
   </head>
   <body class="compare-page">
     <header class="site-header">
@@ -23,9 +41,10 @@
       <nav aria-label="Page navigation">
         <a href="index.html">Calculate</a>
         <a href="compare.html" aria-current="page">Compare</a>
+        <a href="resolve.html">Processes</a>
+        <a href="batch.html">Multi-Stream</a>
         <a href="methodology.html">Methodology</a>
         <a href="api-key.html">API</a>
-        <a href="paper/quantity-and-quality-standard-reporting-framework.pdf">Paper</a>
       </nav>
     </header>
 
@@ -46,7 +65,7 @@
             </div>
           </div>
 
-          <div class="compare-rows">
+          <div class="compare-rows" id="compare-rows">
             <div class="compare-row" data-compare-row="a">
               <div class="compare-side-label" aria-hidden="true">A</div>
               <div class="field-row">
@@ -149,6 +168,12 @@
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <div class="compare-row-actions">
+                <button type="button" id="compare-a-send" class="compare-row-action" aria-label="Send comparison a to the calculator">Send to Calculate</button>
+                <button type="button" id="compare-a-copy" class="compare-row-action" aria-label="Copy comparison a notation">Copy</button>
+                <button type="button" id="compare-a-remove" class="compare-row-action" aria-label="Remove comparison a" disabled>Remove</button>
               </div>
             </div>
 
@@ -255,10 +280,20 @@
                   </div>
                 </div>
               </div>
+
+              <div class="compare-row-actions">
+                <button type="button" id="compare-b-send" class="compare-row-action" aria-label="Send comparison b to the calculator">Send to Calculate</button>
+                <button type="button" id="compare-b-copy" class="compare-row-action" aria-label="Copy comparison b notation">Copy</button>
+                <button type="button" id="compare-b-remove" class="compare-row-action" aria-label="Remove comparison b" disabled>Remove</button>
+              </div>
             </div>
           </div>
 
-          <div class="compare-result" aria-live="polite">
+          <div class="compare-add-row">
+            <button type="button" id="add-compare-row">Add form</button>
+          </div>
+
+          <div class="compare-result" aria-live="polite" id="compare-result">
             <div class="compare-bars" id="compare-bars"></div>
           </div>
 
@@ -289,7 +324,7 @@
               Electricity, high-temperature steam, warm water, hydrogen, and low-grade waste heat can all be written with the same base quantity, but they do not have the same ability to convert that energy into useful work.
             </p>
             <p>
-              Exergy Factor adds an additional quality dimension that allows us to determine exactly how much useful work each form of energy can potentially provide.
+              Exergy Factor adds a quality dimension for comparing ideal work potential or reference screening estimates. It does not predict actual equipment output; the result states its method and limits.
             </p>
           </article>
           <article>
@@ -309,13 +344,13 @@
 
     <footer class="paper-strip">
       <div>
-        <h2>Read the full paper</h2>
+        <h2>Download the full dataset</h2>
         <p>
-          The full paper provides the formal reporting framework, reference examples, and thermodynamic basis behind the calculator.
+          Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.
         </p>
         <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
-      <a class="primary-link" href="paper/quantity-and-quality-standard-reporting-framework.pdf">Download the paper</a>
+      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
     </footer>
 
     <script src="data/reference_examples.js?v=20260824j"></script>

@@ -149,7 +149,12 @@ test("comparison factor meters preserve partial widths and tooltip structure", (
       addEventListener() {},
       getElementById(id) { return elements.get(id) || null; },
       querySelector() { return null; },
-      querySelectorAll() { return []; },
+      // The side list is derived from the DOM, so the mocked document reports
+      // the same a/b rows the mocked field set describes.
+      querySelectorAll(selector) {
+        if (selector === "[data-compare-row]") return [{ dataset: { compareRow: "a" } }, { dataset: { compareRow: "b" } }];
+        return [];
+      },
     },
     window: { location: { hostname: "example.test" } },
   };
@@ -186,6 +191,11 @@ test("comparison factor meters preserve partial widths and tooltip structure", (
   elements.get("compare-a-factor").value = "1.06";
   vm.runInContext("renderCompare();", comparisonSandbox, { filename: "comparison-lhv-render.js" });
   assert.match(elements.get("compare-bars").innerHTML, /data-label="Inaccessible Anergy">0 Quad<\/strong>/);
+});
+
+test("precision-zero notation preserves integer significant zeros", () => {
+  assert.equal(kernel.format_energy_notation(10, "MWh", 1, 0), "10 MWh, fx = 1.0");
+  assert.equal(kernel.format_energy_notation(100, "MWh", 1, 0), "100 MWh, fx = 1.0");
 });
 
 test("anergy is never negative when an LHV exergy factor exceeds one", () => {
@@ -234,4 +244,76 @@ test("energy-form changes preserve the selected unit and default cooling to 0 C"
   assert.equal(elements.get("energy-unit").value, "boe");
   assert.equal(elements.get("energy-form").value, "electricity");
   assert.equal(elements.get("energy-form").disabled, false);
+});
+
+test("consolidated Exergy Factor suite physics: IAPWS-97, resolver, distinguishability, verifier, batch, and live-T0 ledger", () => {
+  const suiteSource = fs.readFileSync(path.join(root, "suite-physics.js"), "utf8");
+  const dict = JSON.parse(fs.readFileSync(path.join(root, "data", "temperature_dictionary.json"), "utf8")).entries;
+  const bundle = JSON.parse(fs.readFileSync(path.join(root, "data", "ledger_bundle.json"), "utf8"));
+  assert.equal(dict.length, 24);
+  assert.equal(bundle.meta.total_records, 18708);
+  assert.ok(fs.existsSync(path.join(root, "data", "exergy_ledger.parquet")));
+
+  const suiteSandbox = {
+    console,
+    window: { EXERGY_FACTOR_KERNEL: kernel },
+  };
+  suiteSandbox.window.window = suiteSandbox.window;
+  vm.createContext(suiteSandbox);
+  vm.runInContext(suiteSource, suiteSandbox, { filename: "suite-physics.js" });
+  const S = suiteSandbox.window.EXERGY_FACTOR_SUITE;
+
+  // Exact IAPWS-IF97 saturation temperatures
+  const sat0 = S.steamSaturationCFromPressure(0, "barg");
+  assert.ok(Math.abs(sat0.temperature_c - 100.0) < 0.05, `0 barg expected ~100 C, got ${sat0.temperature_c}`);
+  const sat10 = S.steamSaturationCFromPressure(10, "barg");
+  assert.ok(Math.abs(sat10.temperature_c - 184.1) < 0.1, `10 barg expected ~184.1 C, got ${sat10.temperature_c}`);
+  assert.equal(S.steamSaturationCFromPressure(500, "bara"), null);
+
+  // Resolver strict precedence: steam -> F2, dictionary -> F1 bounded, unknown -> F0 [0,1)
+  const resSteam = S.resolvePhysicalState({ energy: 50, unit: "MWh", sinkC: 20, mode: "steam", pressureValue: 10, pressureUnit: "barg" }, dict);
+  assert.equal(resSteam.fidelity_tier, "F2");
+  assert.ok(resSteam.fx > 0.35 && resSteam.fx < 0.365);
+  assert.match(resSteam.plain_gloss, /electricity/);
+
+  const resDict = S.resolvePhysicalState({ energy: 10, unit: "MWh", sinkC: 20, mode: "dictionary", processId: "pasteurization" }, dict);
+  assert.equal(resDict.fidelity_tier, "F1");
+  assert.equal(resDict.fx, null);
+  assert.ok(resDict.fx_low > 0.12 && resDict.fx_high < 0.21);
+  assert.ok(resDict.citation && resDict.source_url);
+
+  const resUnknown = S.resolvePhysicalState({ energy: 10, unit: "MWh", sinkC: 20, mode: "unknown" }, dict);
+  assert.equal(resUnknown.fidelity_tier, "F0");
+  assert.equal(resUnknown.fx_low, 0);
+  assert.equal(resUnknown.fx_high, 1);
+  assert.ok(resUnknown.next_question && resUnknown.next_question.length > 10);
+
+  // Distinguishability check
+  const sep = S.assessBandDistinguishability({ minC: 60, maxC: 85 }, { minC: 120, maxC: 180 }, 20);
+  assert.equal(sep.status, "strictly_separated");
+  assert.ok(sep.minimum_fx_gap > 0.05);
+  const ov = S.assessBandDistinguishability({ minC: 60, maxC: 110 }, { minC: 90, maxC: 150 }, 20);
+  assert.equal(ov.status, "overlapping");
+
+  // Notation self-verifier
+  assert.equal(S.parseAndVerifyNotation("1 MWh_th, fx = 0.170 [Th = 80 °C, T0 = 20 °C]").status, "verified");
+  assert.equal(S.parseAndVerifyNotation("1 MWh_th, fx = 0.400 [Th = 80 °C, T0 = 20 °C]").status, "mismatch");
+  assert.equal(S.parseAndVerifyNotation("1 MWh_th, fx = 0.170").status, "unverifiable_short_form");
+
+  // Batch portfolio accounting & F0 blindness
+  const batch = S.evaluateBatchPortfolio([
+    { label: "Power", form: "electricity", quantity: 100, unit: "MWh", sink_c: 20 },
+    { label: "Unstated heat", form: "unknown_heat", quantity: 100, unit: "MWh", sink_c: 20 },
+  ], dict);
+  assert.equal(batch.total_energy_mwh, 200);
+  assert.equal(batch.f0_share, 0.5);
+  assert.equal(batch.accessible_exergy_low_mwh, 100);
+  assert.equal(batch.accessible_exergy_high_mwh, 200);
+
+  // Live T0 recomputation on a thermal ledger record
+  const thermalRec = bundle.records.find((r) => r.stream_type === "heat" && Number.isFinite(r.source_c) && r.source_c > 50);
+  assert.ok(thermalRec, "expected a point-temperature heat record in ledger_bundle.json");
+  const at20 = S.recomputeLedgerRecordAtT0(thermalRec, 20);
+  const at0 = S.recomputeLedgerRecordAtT0(thermalRec, 0);
+  assert.ok(at0.fx > at20.fx, "colder ambient T0 must increase thermal exergy factor");
 });

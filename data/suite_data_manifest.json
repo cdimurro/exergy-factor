@@ -1,0 +1,13 @@
+{
+  "synced_from": "exergy-ledger",
+  "spec_version": "0.2",
+  "canonical_t0_c": 20.0,
+  "total_records": 18708,
+  "total_chains": 13209,
+  "temperature_dictionary_entries": 24,
+  "files": {
+    "temperature_dictionary.json": "f39979062bf0fa56a519fb9d25e83b899ce7e8c49dc0ab2ed32b9d0934913623",
+    "ledger_bundle.json": "1e9fd579e2aaa53292b612c353a4a6cc3d3c9b7ebe6d1f7808d0f672977e72fc",
+    "exergy_ledger.parquet": "758193028a3fea8e8a5fb4187cb7f4308e11052ecd0c6fdb1d6461c62ce53a3b"
+  }
+}

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-Fa0ZWs4swogX6JGUYUvjVGlBa9oQ+sEeSXRBngiCSQU='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Methodology | Exergy Factor</title>
@@ -13,6 +13,24 @@
     <link rel="canonical" href="https://exergyfactor.com/methodology.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20260824j" />
+    <link rel="stylesheet" href="suite.css?v=20261202a" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exergy Factor" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Methodology | Exergy Factor" />
+    <meta property="og:description" content="Learn how Exergy Factor adds thermodynamic quality to ordinary energy quantity reporting." />
+    <meta property="og:url" content="https://exergyfactor.com/methodology.html" />
+    <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Methodology | Exergy Factor" />
+    <meta name="twitter:description" content="Learn how Exergy Factor adds thermodynamic quality to ordinary energy quantity reporting." />
+    <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/methodology.html#webpage","url":"https://exergyfactor.com/methodology.html","name":"Methodology | Exergy Factor","description":"Learn how Exergy Factor adds thermodynamic quality to ordinary energy quantity reporting.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Methodology | Exergy Factor","item":"https://exergyfactor.com/methodology.html"}]}]}</script>
   </head>
   <body>
     <header class="site-header">
@@ -23,9 +41,10 @@
       <nav aria-label="Page navigation">
         <a href="index.html">Calculate</a>
         <a href="compare.html">Compare</a>
+        <a href="resolve.html">Processes</a>
+        <a href="batch.html">Multi-Stream</a>
         <a href="methodology.html" aria-current="page">Methodology</a>
         <a href="api-key.html">API</a>
-        <a href="paper/quantity-and-quality-standard-reporting-framework.pdf">Paper</a>
       </nav>
     </header>
 
@@ -54,7 +73,7 @@
             <p class="eyebrow">The Solution</p>
             <h2>Add a second number for Exergy Factor.</h2>
             <p>
-              Exergy Factor, written as <code>f_X</code>, is the fraction of an energy quantity that is available as useful work potential under the stated reference conditions.
+              Exergy Factor, written as <code>f_X</code>, is accessible work potential per unit of reported energy under the stated reference conditions. It can exceed one on an accounting basis such as LHV; this does not mean energy is created.
             </p>
             <pre><code>1 MWh_th, f_X = 0.73</code></pre>
             <p>
@@ -196,6 +215,14 @@ F4 = full vector audit</code></pre>
               Using the public XAI4HEAT data, the framework was applied to 51,592 synchronized 15-minute intervals from substations L4, L12, L17, and L22. The dynamic ambient-sink portfolio value was <code>f_X = 0.2164</code>, compared with <code>f_X = 0.1727</code> under a fixed 20 °C sink and <code>f_X = 0.1720</code> under a primary supply-return integrated model. Those differences show why reference conditions and method metadata need to be declared instead of hidden.
             </p>
           </article>
+
+          <article>
+            <p class="eyebrow">Missing Temperatures</p>
+            <h2>Estimate from pressure or process ranges without guessing a single number.</h2>
+            <p>
+              When a heat record does not list a temperature, <a href="resolve.html">Processes</a> derives exact saturation temperature from steam pressure or applies <a href="data/temperature_dictionary.json" download="temperature_dictionary.json">published temperature ranges</a> for common industrial and building processes.
+            </p>
+          </article>
         </div>
       </section>
 
@@ -203,13 +230,13 @@ F4 = full vector audit</code></pre>
 
     <footer class="paper-strip">
       <div>
-        <h2>Read the full paper</h2>
+        <h2>Download the full dataset</h2>
         <p>
-          The full paper provides the formal reporting framework, reference examples, and thermodynamic basis behind the calculator.
+          Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.
         </p>
         <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
-      <a class="primary-link" href="paper/quantity-and-quality-standard-reporting-framework.pdf">Download the paper</a>
+      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
     </footer>
   </body>
 </html>
