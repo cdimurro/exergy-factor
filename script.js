@@ -1836,13 +1836,17 @@ function applyCompareState(state) {
   if (!records) return;
   const sides = compareSides();
   // A handoff lands in the first free comparison row (row A when all rows are
-  // occupied). A full share restores one record per row.
+  // occupied). A full share restores one record per row — growing the row list
+  // when the share carries more rows than the page boots with.
+  const wanted = state.handoff ? sides.length : Math.min(records.length, COMPARE_MAX_ROWS);
+  while (compareSides().length < wanted) addCompareRow();
+  const restored = compareSides();
   if (state.handoff) {
-    const occupied = new Set(records.slice(0, sides.length).map((_, index) => index));
-    restoreCompareRecord(state.handoff, sides.find((side, index) => !occupied.has(index)) || sides[0]);
+    const occupied = new Set(records.slice(0, restored.length).map((_, index) => index));
+    restoreCompareRecord(state.handoff, restored.find((side, index) => !occupied.has(index)) || restored[0]);
   }
   records.forEach((record, index) => {
-    if (record && sides[index]) restoreCompareRecord(record, sides[index]);
+    if (record && restored[index]) restoreCompareRecord(record, restored[index]);
   });
   renderCompare();
 }

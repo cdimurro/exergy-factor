@@ -1,4 +1,3 @@
-
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -353,4 +352,33 @@ test("compare add and remove respect the 2..8 row bounds", () => {
   assert.equal(vm.runInContext("COMPARE_MIN_ROWS", page, { filename: "min.js" }), 2);
   // At two rows, remove is disabled and the page still renders both rows.
   assert.match(ids["compare-bars"].innerHTML, /compare-factor-clip-a/);
+});
+
+// Row growth on restore: the page mock cannot clone real DOM subtrees, so the
+// test hosts addCompareRow() itself and the assertions cover the restore
+// path's grow-then-populate loop.
+test("a share carrying more rows than the page boots with grows the row list", () => {
+  const record = (presetKey, factor) => ({ presetKey, quantity: "5", unit: "MWh", factor });
+  const records = [record("electricity", "1"), record("heat", "0.214"), record("naturalGas", "0.17")];
+  const encoded = vm.runInContext(`encodeStateEnvelope({ v: STATE_VERSION, page: "compare", records: ${JSON.stringify(records)} })`, codecSandbox(), { filename: "encode-grow.js" });
+
+  const ids = comparePage(["a", "b"]);
+  const rows = ["a", "b"];
+  const page = runPage(ids, { locationSearch: urlParamOf(encoded), rows });
+  page.addCompareRow = () => {
+    const side = vm.runInContext(`COMPARE_SIDE_LETTERS[${JSON.stringify(rows.length)}]`, page, { filename: "next-side.js" });
+    if (!side) return;
+    rows.push(side);
+    ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit", "return", "return-unit"].forEach((suffix) => {
+      ids[`compare-${side}-${suffix}`] = makeElement(`compare-${side}-${suffix}`);
+    });
+    ids[`compare-${side}-notation`] = makeElement(`compare-${side}-notation`);
+    if (typeof page.cacheCompareFields === "function") page.cacheCompareFields();
+  };
+  vm.runInContext("cacheFields(); applyStateFromLocation();", page, { filename: "restore-grow.js" });
+
+  assert.deepEqual(rows, ["a", "b", "c"]);
+  assert.equal(ids["compare-c-preset"].value, "naturalGas");
+  assert.equal(ids["compare-a-preset"].value, "electricity");
+  assert.equal(ids["compare-b-preset"].value, "heat");
 });
