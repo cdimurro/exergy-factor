@@ -149,7 +149,12 @@ test("comparison factor meters preserve partial widths and tooltip structure", (
       addEventListener() {},
       getElementById(id) { return elements.get(id) || null; },
       querySelector() { return null; },
-      querySelectorAll() { return []; },
+      // The side list is derived from the DOM, so the mocked document reports
+      // the same a/b rows the mocked field set describes.
+      querySelectorAll(selector) {
+        if (selector === "[data-compare-row]") return [{ dataset: { compareRow: "a" } }, { dataset: { compareRow: "b" } }];
+        return [];
+      },
     },
     window: { location: { hostname: "example.test" } },
   };
