@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/compare.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20260824w" />
+    <link rel="stylesheet" href="styles.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -63,7 +63,7 @@
             </div>
           </div>
 
-          <div class="compare-rows">
+          <div class="compare-rows" id="compare-rows">
             <div class="compare-row" data-compare-row="a">
               <div class="compare-side-label" aria-hidden="true">A</div>
               <div class="field-row">
@@ -166,6 +166,12 @@
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <div class="compare-row-actions">
+                <button type="button" id="compare-a-send" class="compare-row-action" aria-label="Send comparison a to the calculator">Send to Calculate</button>
+                <button type="button" id="compare-a-copy" class="compare-row-action" aria-label="Copy comparison a notation">Copy</button>
+                <button type="button" id="compare-a-remove" class="compare-row-action" aria-label="Remove comparison a" disabled>Remove</button>
               </div>
             </div>
 
@@ -272,10 +278,20 @@
                   </div>
                 </div>
               </div>
+
+              <div class="compare-row-actions">
+                <button type="button" id="compare-b-send" class="compare-row-action" aria-label="Send comparison b to the calculator">Send to Calculate</button>
+                <button type="button" id="compare-b-copy" class="compare-row-action" aria-label="Copy comparison b notation">Copy</button>
+                <button type="button" id="compare-b-remove" class="compare-row-action" aria-label="Remove comparison b" disabled>Remove</button>
+              </div>
             </div>
           </div>
 
-          <div class="compare-result" aria-live="polite">
+          <div class="compare-add-row">
+            <button type="button" id="add-compare-row">Add form</button>
+          </div>
+
+          <div class="compare-result" aria-live="polite" id="compare-result">
             <div class="compare-bars" id="compare-bars"></div>
           </div>
 
@@ -335,7 +351,7 @@
       <a class="primary-link" href="paper/quantity-and-quality-standard-reporting-framework.pdf">Download the paper</a>
     </footer>
 
-    <script src="data/reference_examples.js?v=20260824j"></script>
-    <script src="script.js?v=20260824x"></script>
+    <script src="data/reference_examples.js?v=20261202a"></script>
+    <script src="script.js?v=20261202a"></script>
   </body>
 </html>

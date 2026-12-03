@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20260824w" />
+    <link rel="stylesheet" href="styles.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -83,6 +83,7 @@
                   <option value="coalLhv">Coal</option>
                   <option value="crudeOil">Crude oil</option>
                   <option value="solar">Solar radiation</option>
+                  <option value="custom">Custom</option>
                 </select>
                 <div class="basis-control" id="energy-basis-control" hidden>
                   <span class="basis-control-label">Fuel basis</span>
@@ -123,12 +124,55 @@
                 </select>
               </div>
 
-              <div class="field-row">
+              <div class="field-row" id="energy-value-row">
                 <div class="field-label">
                   <label for="energy-value">Quantity</label>
                   <button class="info-button" type="button" aria-label="Quantity help" data-tooltip="The numerical amount of energy you want to report. Use the value you already have before converting it into Exergy Factor notation. Example: enter 1 for 1 MWh, 45 for 45 Btu, or 2.738 for 2.738 kWh.">ⓘ</button>
                 </div>
                 <input id="energy-value" type="number" min="0" step="any" value="5" inputmode="decimal" />
+              </div>
+
+              <!-- Reverse mode swaps this row in for the quantity above: state
+                   the accessible exergy you need, and the calculator solves the
+                   energy quantity required to deliver it. -->
+              <div class="field-row" id="target-exergy-row" hidden>
+                <div class="field-label">
+                  <label for="target-exergy">Target Accessible Exergy</label>
+                  <button class="info-button" type="button" aria-label="Target accessible exergy help" data-tooltip="The accessible exergy you need to deliver, in the chosen output unit. The calculator solves the energy quantity required to carry it, using the selected form, unit, and conditions. Example: 1 for 1 MWh_ex.">ⓘ</button>
+                </div>
+                <div class="input-pair">
+                  <input id="target-exergy" type="number" min="0" step="any" inputmode="decimal" aria-label="Target accessible exergy" />
+                  <select id="target-unit" aria-label="Target accessible exergy unit">
+                    <option value="J">J_ex</option>
+                    <option value="kJ">kJ_ex</option>
+                    <option value="MJ">MJ_ex</option>
+                    <option value="GJ">GJ_ex</option>
+                    <option value="Wh">Wh_ex</option>
+                    <option value="kWh">kWh_ex</option>
+                    <option value="MWh" selected>MWh_ex</option>
+                    <option value="GWh">GWh_ex</option>
+                    <option value="MMBtu">MMBtu_ex</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Reverse mode is an explicit toggle, reusing the fuel-basis
+                   switch pattern. Quantity stays the default, so today's
+                   behavior is unchanged until a visitor opts in. -->
+              <div class="field-row field-row-wide">
+                <div class="field-label">
+                  <span id="reverse-mode-label">Mode</span>
+                  <button class="info-button" type="button" aria-label="Calculation mode help" data-tooltip="Quantity solves the accessible exergy of an amount you already have. Target exergy solves the energy quantity required to deliver a target amount of accessible exergy, using the selected form, unit, and conditions.">ⓘ</button>
+                </div>
+                <div class="basis-control" id="reverse-mode-control">
+                  <span class="basis-control-label">Solve for</span>
+                  <label class="basis-switch">
+                    <span aria-hidden="true">Quantity</span>
+                    <input id="reverse-mode-toggle" type="checkbox" role="switch" aria-label="Reverse calculation mode" />
+                    <span class="basis-switch-track" aria-hidden="true"></span>
+                    <span aria-hidden="true">Target exergy</span>
+                  </label>
+                </div>
               </div>
 
               <!-- Both temperatures keep their own label and their own unit. They
@@ -166,6 +210,36 @@
                 </div>
               </div>
 
+              <!-- Optional: the return temperature of a hydronic or
+                   district-heating circuit. Empty keeps the plain Carnot
+                   relation; filled, the factor comes from the glide-aware
+                   sensible-heat kernel with the reference as ambient. -->
+              <div class="field-row" id="return-temp-row" hidden>
+                <div class="field-label">
+                  <label for="return-temp">Return Temperature</label>
+                  <button class="info-button" type="button" aria-label="Return temperature help" data-tooltip="The temperature the heat comes back at, for a hydronic or district-heating circuit. Optional: filling it switches the factor to the sensible-heat method, which accounts for temperature glide across the circuit. Supply must exceed return. Leave it empty to use the plain Carnot relation.">ⓘ</button>
+                </div>
+                <div class="input-pair">
+                  <input id="return-temp" type="number" step="any" inputmode="decimal" placeholder="50" />
+                  <select id="return-unit" aria-label="Temperature return unit">
+                    <option value="C" selected>°C</option>
+                    <option value="F">°F</option>
+                    <option value="K">K</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- The Custom factor input revives the calculator's direct-factor
+                   path so a custom record can be stated, shared, and handed off
+                   faithfully. Hidden unless Custom is the selected form. -->
+              <div class="field-row" id="custom-factor-row" hidden>
+                <div class="field-label">
+                  <label for="custom-factor">Custom Exergy Factor</label>
+                  <button class="info-button" type="button" aria-label="Custom Exergy Factor help" data-tooltip="Your own stated Exergy Factor for a carrier not in the list. The published record declares it as a user-defined factor, so cite the source it came from.">ⓘ</button>
+                </div>
+                <input id="custom-factor" type="number" min="0" step="any" inputmode="decimal" aria-label="Custom Exergy Factor" />
+              </div>
+
             </section>
           </form>
 
@@ -191,6 +265,9 @@
           <div class="export-actions">
             <button type="button" id="export-csv">Export CSV</button>
             <button type="button" id="export-png">Export PNG</button>
+            <button type="button" id="copy-notation">Copy notation</button>
+            <button type="button" id="copy-link">Copy link</button>
+            <button type="button" id="send-to-compare">Send to Compare</button>
           </div>
         </section>
       </section>
@@ -247,7 +324,7 @@
       <a class="primary-link" href="paper/quantity-and-quality-standard-reporting-framework.pdf">Download the paper</a>
     </footer>
 
-    <script src="data/reference_examples.js?v=20260824j"></script>
-    <script src="script.js?v=20260824x"></script>
+    <script src="data/reference_examples.js?v=20261202a"></script>
+    <script src="script.js?v=20261202a"></script>
   </body>
 </html>

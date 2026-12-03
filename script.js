@@ -284,6 +284,55 @@ applyCanonicalReferenceData(
   window.EXERGY_FACTOR_REFERENCE_DATA && window.EXERGY_FACTOR_REFERENCE_DATA.presets,
 );
 
+// ---------------------------------------------------------------------------
+// Shareable state
+//
+// One versioned envelope serves shareable links and the calculate/compare
+// handoff: base64url-encoded JSON in a single `?s=` parameter. Decode never
+// throws — a malformed, truncated, or unknown-version link silently falls back
+// to the page defaults rather than looking broken.
+// ---------------------------------------------------------------------------
+
+const STATE_VERSION = 1;
+const COMPARE_SIDE_LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];
+// A comparison needs two records to be a comparison; eight keeps the row grid
+// and the exports readable. Raising the cap is a usability decision, not a
+// thermodynamic one.
+const COMPARE_MAX_ROWS = 8;
+const COMPARE_MIN_ROWS = 2;
+const COMPARE_FIELD_SUFFIXES = ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit", "return", "return-unit"];
+const TEMPERATURE_UNITS = ["C", "F", "K"];
+
+function toBase64Url(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(encoded) {
+  const padded = String(encoded).replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeStateEnvelope(state) {
+  return toBase64Url(JSON.stringify(state));
+}
+
+function decodeStateEnvelope(raw) {
+  try {
+    const parsed = JSON.parse(fromBase64Url(raw));
+    if (!parsed || typeof parsed !== "object" || parsed.v !== STATE_VERSION || typeof parsed.page !== "string") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 const fields = {};
 
 function applyCanonicalReferenceData(presets, canonicalPresets) {
@@ -318,7 +367,21 @@ function hasCalculator() {
 }
 
 function hasCompare() {
-  return hasField("compare-a-preset") && hasField("compare-b-preset") && hasField("compare-bars");
+  return hasField("compare-bars") && compareSides().length >= 2;
+}
+
+// The side list comes from the DOM, so the page owns the row count and the
+// script follows it. Everything per-row is already side-interpolated.
+function compareSides() {
+  return [...document.querySelectorAll("[data-compare-row]")].map((el) => el.dataset.compareRow);
+}
+
+function cacheCompareFields() {
+  compareSides().forEach((side) => {
+    COMPARE_FIELD_SUFFIXES.forEach((suffix) => {
+      fields[`compare-${side}-${suffix}`] = byId(`compare-${side}-${suffix}`);
+    });
+  });
 }
 
 function hasApiHealthCheck() {
@@ -339,6 +402,11 @@ function cacheFields() {
     "factor-unit",
     "sink-temp",
     "sink-unit",
+    "return-temp",
+    "return-unit",
+    "reverse-mode-toggle",
+    "target-exergy",
+    "target-unit",
     "calculator-result",
     "notation-output",
     "fx-output",
@@ -349,27 +417,19 @@ function cacheFields() {
     "tier-output",
     "basis-output",
     "conversion-grid",
-    "compare-a-preset",
-    "compare-a-basis-toggle",
-    "compare-a-quantity",
-    "compare-a-unit",
-    "compare-a-factor",
-    "compare-a-source",
-    "compare-a-source-unit",
-    "compare-a-sink",
-    "compare-a-sink-unit",
-    "compare-b-preset",
-    "compare-b-basis-toggle",
-    "compare-b-quantity",
-    "compare-b-unit",
-    "compare-b-factor",
-    "compare-b-source",
-    "compare-b-source-unit",
-    "compare-b-sink",
-    "compare-b-sink-unit",
+    "copy-notation",
+    "copy-link",
+    "send-to-compare",
+  ].forEach((id) => {
+    fields[id] = byId(id);
+  });
+  cacheCompareFields();
+  [
     "compare-bars",
     "compare-summary",
     "compare-equivalence",
+    "compare-rows",
+    "add-compare-row",
     "api-health-check",
     "api-health-status",
     "export-csv",
@@ -446,9 +506,14 @@ function formatBracketTemp(celsius) {
 // materially different factors for the same fuel (0.930 against 1.040 for natural
 // gas), so a bare `1 MWh_HHV_NG, fx = 0.930` leaves the reader to infer the basis
 // from the unit suffix. The library states it as `[basis = HHV]`; so does this.
-function declarationBracket({ preset, sourceC, sinkC, coldC }) {
+function declarationBracket({ preset, sourceC, sinkC, coldC, returnC }) {
   if (Number.isFinite(coldC) && Number.isFinite(sinkC)) {
     return ` [Tcold = ${formatBracketTemp(coldC)}, T0 = ${formatBracketTemp(sinkC)}]`;
+  }
+  // Supply/return heat carries all three temperatures so the glide-aware
+  // sensible-heat factor stays re-derivable from the record alone.
+  if (Number.isFinite(returnC) && Number.isFinite(sourceC) && Number.isFinite(sinkC)) {
+    return ` [Ts = ${formatBracketTemp(sourceC)}, Tr = ${formatBracketTemp(returnC)}, T0 = ${formatBracketTemp(sinkC)}]`;
   }
   if (Number.isFinite(sourceC) && Number.isFinite(sinkC) && sourceC > sinkC) {
     return ` [Th = ${formatBracketTemp(sourceC)}, T0 = ${formatBracketTemp(sinkC)}]`;
@@ -534,6 +599,7 @@ window.EXERGY_FACTOR_CALCULATION_INTERNALS = Object.freeze({
   ENERGY_TO_J,
   FUEL_VOLUME_UNITS,
   thermalFactorFromTemperatures,
+  sensibleHeatExergyFactorC,
 });
 
 function applyFixedValuesForUnit() {
@@ -584,6 +650,18 @@ function thermalFactorFromTemperatures(sourceValue, sourceUnit, sinkValue, sinkU
   return 1 - sinkK / sourceK;
 }
 
+function returnTempValue() {
+  return fields["return-temp"]?.value?.trim() ?? "";
+}
+
+function hasReturnTemp() {
+  return hasField("return-temp") && returnTempValue() !== "";
+}
+
+function returnUnit() {
+  return fields["return-unit"]?.value || "C";
+}
+
 function calculateFactor() {
   if (hasField("energy-form")) {
     const formKey = currentPresetKey("calculator");
@@ -611,6 +689,38 @@ function calculateFactor() {
     }
 
     if (hasAdvancedSourceOverride()) {
+      // A filled return temperature switches heat to the glide-aware
+      // sensible-heat kernel, with the reference environment as ambient. The
+      // empty-return case below keeps the plain Carnot relation. The two heat
+      // equations are deliberately distinct: the district80to50 preset reports
+      // plain Carnot at the same temperatures, and data/ is never hand-edited.
+      if (preset.needsTemperature === "heat" && hasReturnTemp()) {
+        const supplyC = toCelsius(fields["source-temp"].value, sourceUnit());
+        const returnC = toCelsius(returnTempValue(), returnUnit());
+        const referenceC = toCelsius(fields["sink-temp"].value, sinkUnit());
+        if (!Number.isFinite(supplyC) || !Number.isFinite(returnC) || !Number.isFinite(referenceC)) {
+          return { factor: NaN, method: "Enter supply, return, and reference temperatures with supply greater than return.", tier: "F2" };
+        }
+        try {
+          const sensibleFactor = sensibleHeatExergyFactorC(supplyC, returnC, referenceC);
+          return {
+            factor: sensibleFactor,
+            method: "F2 sensible-heat factor from supply, return, and reference temperatures.",
+            tier: "F2",
+            sourceC: supplyC,
+            returnC,
+            sinkC: referenceC,
+          };
+        } catch (error) {
+          // The kernel stays throw-pure (the conformance contract asserts the
+          // invalid case throws), so the UI maps the rejection onto the same
+          // user-facing error path every other invalid input takes.
+          if (error instanceof RangeError) {
+            return { factor: NaN, method: "Supply temperature must exceed return temperature.", tier: "F2" };
+          }
+          throw error;
+        }
+      }
       const factor = thermalFactorFromTemperatures(
         fields["source-temp"].value,
         sourceUnit(),
@@ -653,31 +763,7 @@ function calculateFactor() {
     return { factor: NaN, method: "Enter a custom Exergy Factor or source and sink temperatures.", tier: "F1" };
   }
 
-  const hasSourceTemp = hasField("source-temp") && fields["source-temp"].value.trim() !== "";
-  const hasSinkTemp = hasField("sink-temp") && fields["sink-temp"].value.trim() !== "";
-
-  if (hasSourceTemp) {
-    const factor = thermalFactorFromTemperatures(
-      fields["source-temp"].value,
-      sourceUnit(),
-      fields["sink-temp"].value,
-      sinkUnit(),
-    );
-    if (!hasSinkTemp || !Number.isFinite(factor)) {
-      return { factor: NaN, method: "Enter source and sink temperatures with source greater than or equal to sink.", tier: "F2" };
-    }
-    fields["exergy-factor"].value = formatFactor(
-      fields["factor-unit"].value === "percent" ? factor * 100 : factor,
-    );
-    return { factor, method: "F2 thermal Carnot factor from source and sink temperatures.", tier: "F2" };
-  }
-
-  const raw = Number(fields["exergy-factor"]?.value);
-  if (!Number.isFinite(raw) || raw < 0) {
-    return { factor: NaN, method: "Exergy Factor must be a nonnegative number.", tier: "F1" };
-  }
-  const factor = fields["factor-unit"]?.value === "percent" ? raw / 100 : raw;
-  return { factor, method: "F1 direct Exergy Factor provided by user.", tier: "F1" };
+  return { factor: NaN, method: "Enter source and sink temperatures with source greater than or equal to sink.", tier: "F2" };
 }
 
 function currentEnergyJ() {
@@ -731,6 +817,28 @@ function compareRowTemperatures(side, preset) {
     if (sourceK >= sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
     return { factor: sinkK / sourceK - 1, coldC: sourceCelsius, sinkC: sinkCelsius };
   }
+  // A filled return temperature switches this heat row to the glide-aware
+  // sensible-heat kernel; an empty one keeps the plain Carnot relation. The
+  // two heat equations stay deliberately distinct — the district80to50 preset
+  // reports plain Carnot at the same temperatures.
+  const returnRaw = fields[`compare-${side}-return`]?.value?.trim() ?? "";
+  if (returnRaw !== "") {
+    const returnC = Number(fields[`compare-${side}-return`]?.value);
+    const returnUnitValue = fields[`compare-${side}-return-unit`]?.value || "C";
+    const returnCelsius = toCelsius(returnC, returnUnitValue);
+    if (!Number.isFinite(returnCelsius)) return { factor: NaN };
+    try {
+      return {
+        factor: sensibleHeatExergyFactorC(sourceCelsius, returnCelsius, sinkCelsius),
+        sourceC: sourceCelsius,
+        returnC: returnCelsius,
+        sinkC: sinkCelsius,
+      };
+    } catch (error) {
+      if (error instanceof RangeError) return { factor: NaN };
+      throw error;
+    }
+  }
   if (sourceK <= sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
   return { factor: 1 - sinkK / sourceK, sourceC: sourceCelsius, sinkC: sinkCelsius };
 }
@@ -762,6 +870,7 @@ function compareRow(side) {
     sourceC: derived.sourceC,
     sinkC: derived.sinkC,
     coldC: derived.coldC,
+    returnC: derived.returnC,
     factor,
     energyJ,
     exergyJ,
@@ -774,7 +883,7 @@ function compareRow(side) {
 function renderCompare() {
   if (!hasCompare()) return;
 
-  const rows = [compareRow("a"), compareRow("b")];
+  const rows = compareSides().map(compareRow);
   if (rows.some((row) => !Number.isFinite(row.exergyJ))) {
     fields["compare-bars"].innerHTML = "";
     fields["compare-summary"].textContent = "Check comparison inputs.";
@@ -801,7 +910,7 @@ function renderCompare() {
       return `
         <div class="compare-result-row">
           <div class="compare-result-side">${row.side}</div>
-          <div class="compare-result-notation">${format(row.quantity, 3)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${bracket ? `<span class="compare-result-bracket">${bracket}</span>` : ""}</div>
+          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.quantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
           <div class="compare-result-factor">
             <span class="compare-factor-meter" tabindex="0" role="meter" aria-label="${factorLabel} Exergy Factor" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${factorOnScale}" aria-valuetext="${factorLabel}" data-tooltip="Exergy Factor: ${factorLabel}">
               <svg class="compare-factor-chart" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -826,14 +935,16 @@ function renderCompare() {
     }).join("")}
   `;
 
-  const [a, b] = rows;
-  if (a.mwhEx === 0 && b.mwhEx === 0) {
-    fields["compare-summary"].textContent = "Both records have zero accessible exergy.";
+  if (rows.every((row) => row.mwhEx === 0)) {
+    fields["compare-summary"].textContent = "All records have zero accessible exergy.";
     if (hasField("compare-equivalence")) fields["compare-equivalence"].textContent = "";
     return;
   }
-  const higher = a.mwhEx >= b.mwhEx ? a : b;
-  const lower = a.mwhEx >= b.mwhEx ? b : a;
+  // The ratio sentence compares the strongest and weakest rows by accessible
+  // exergy. At exactly two rows that is the same a-against-b wording as before,
+  // so the shipped sentence is unchanged.
+  const higher = rows.reduce((best, row) => (row.mwhEx > best.mwhEx ? row : best), rows[0]);
+  const lower = rows.reduce((worst, row) => (row.mwhEx < worst.mwhEx ? row : worst), rows[0]);
   if (lower.mwhEx === 0) {
     fields["compare-summary"].textContent = `${higher.label} carries accessible exergy; ${lower.label} is zero for these inputs.`;
     renderEquivalence(rows);
@@ -857,14 +968,25 @@ function sentenceLabel(row) {
 function renderEquivalence(rows) {
   if (!hasField("compare-equivalence")) return;
 
-  const [a, b] = rows;
-  if (!Number.isFinite(b.factor) || b.factor <= 0 || !ENERGY_TO_J[b.unit]) {
-    fields["compare-equivalence"].textContent = "Equivalence requires row B to have a positive Exergy Factor.";
+  // Every row is expressed against the strongest row, one line each.
+  const strongest = rows.reduce((best, row) => (row.mwhEx > best.mwhEx ? row : best), rows[0]);
+  if (!Number.isFinite(strongest.factor) || strongest.factor <= 0 || !ENERGY_TO_J[strongest.unit]) {
+    fields["compare-equivalence"].textContent = "Equivalence requires the strongest row to have a positive Exergy Factor.";
     return;
   }
 
-  const equivalentQuantity = a.exergyJ / (b.factor * ENERGY_TO_J[b.unit]);
-  fields["compare-equivalence"].textContent = `${format(a.quantity, 3)} ${a.unit} of ${sentenceLabel(a)} carries the same accessible exergy as ${format(equivalentQuantity, 3)} ${b.unit} of ${sentenceLabel(b)}.`;
+  fields["compare-equivalence"].textContent = rows
+    .map((row) => {
+      if (row === strongest) {
+        return `${format(row.quantity, 3)} ${row.unit} of ${sentenceLabel(row)} carries the most accessible exergy of the records compared.`;
+      }
+      if (!Number.isFinite(row.factor) || row.factor <= 0 || !ENERGY_TO_J[row.unit] || !Number.isFinite(row.exergyJ)) {
+        return `${sentenceLabel(row)}: check the inputs — no equivalence could be solved.`;
+      }
+      const equivalentQuantity = row.exergyJ / (strongest.factor * ENERGY_TO_J[strongest.unit]);
+      return `${format(equivalentQuantity, 3)} ${strongest.unit} of ${sentenceLabel(strongest)} carries the same accessible exergy as ${format(row.quantity, 3)} ${row.unit} of ${sentenceLabel(row)}.`;
+    })
+    .join(" ");
 }
 
 function applyCalculatorForm() {
@@ -886,15 +1008,28 @@ function applyCalculatorForm() {
   // sensible default differs from heat's.
   if (hasField("sink-temp")) fields["sink-temp"].value = preset.needsTemperature === "cooling" ? "30" : "20";
   if (hasField("sink-unit")) fields["sink-unit"].value = "C";
+  if (hasField("return-temp")) fields["return-temp"].value = "";
+  if (hasField("return-unit")) fields["return-unit"].value = "C";
 
   // Show the temperatures only for the carriers whose factor depends on them,
   // the way the comparison page does. A fuel's factor is a property of the fuel;
   // leaving two temperature boxes sitting there implied they did something.
   const wantsTemps = Boolean(preset.needsTemperature);
+  const wantsReturnTemp = preset.needsTemperature === "heat";
   const sourceRow = byId("source-temp-row");
   const sinkRow = byId("sink-temp-row");
+  const returnRow = byId("return-temp-row");
+  // The Custom form is the one carrier whose factor is stated, not derived: the
+  // compare rows' editable-factor pattern, revived in the calculator so a custom
+  // record can be shared and handed off without losing its factor.
+  const customRow = byId("custom-factor-row");
+  if (customRow) customRow.hidden = presetKey !== "custom";
   if (sourceRow) sourceRow.hidden = !wantsTemps;
   if (sinkRow) sinkRow.hidden = !wantsTemps;
+  // The return temperature is optional and heat-specific: filling it switches
+  // the factor to the glide-aware sensible-heat kernel, leaving it empty keeps
+  // the plain Carnot relation with the sink as reference.
+  if (returnRow) returnRow.hidden = !wantsReturnTemp;
 
   // "Source" and "Sink" are the wrong words for a chiller: nothing is sourced
   // from the cold side, and the ambient is what heat is rejected TO.
@@ -906,6 +1041,23 @@ function applyCalculatorForm() {
   if (hasField("source-temp")) fields["source-temp"].placeholder = cooling ? "7" : "80";
 }
 
+function calculatorReverseMode() {
+  return hasField("reverse-mode-toggle") && fields["reverse-mode-toggle"].checked === true;
+}
+
+function renderCalculatorError(method, tier, preset) {
+  renderNotation(fields["notation-output"], "Check the inputs");
+  if (hasField("fx-output")) fields["fx-output"].textContent = "No result";
+  if (hasField("work-output")) fields["work-output"].textContent = "No result";
+  if (hasField("anergy-output")) fields["anergy-output"].textContent = "No result";
+  if (hasField("exergy-output")) fields["exergy-output"].textContent = "No result";
+  if (hasField("method-output")) fields["method-output"].textContent = method;
+  if (hasField("tier-output")) fields["tier-output"].textContent = tierDescription(tier);
+  if (hasField("basis-output")) fields["basis-output"].textContent = preset.basis || "No basis";
+  if (hasField("conversion-grid")) fields["conversion-grid"].innerHTML = "";
+  if (hasField("calculator-result")) fields["calculator-result"].hidden = false;
+}
+
 function updateCalculator() {
   if (!hasCalculator()) {
     renderCompare();
@@ -914,23 +1066,41 @@ function updateCalculator() {
 
   applyFixedValuesForUnit();
 
-  const energy = Number(fields["energy-value"].value);
+  const reverse = calculatorReverseMode();
   const energyUnit = normalizeUnit(fields["energy-unit"].value);
   const preset = comparePresets[currentPresetKey("calculator")] || comparePresets.custom;
-  const energyJ = currentEnergyJ();
-  const { factor, method, tier, sourceC, sinkC, coldC } = calculateFactor();
+  const derived = calculateFactor();
+  let energy;
+  let energyJ;
+
+  if (reverse) {
+    // In target mode the quantity is the unknown. Everything downstream —
+    // notation, work/anergy breakdown, conversions — consumes energyJ, so the
+    // solve is one division ahead of the forward path.
+    const targetValue = Number(fields["target-exergy"]?.value);
+    const targetUnit = fields["target-unit"]?.value || "MWh";
+    const targetJ = Number.isFinite(targetValue) && targetValue > 0 && ENERGY_TO_J[targetUnit]
+      ? targetValue * ENERGY_TO_J[targetUnit]
+      : NaN;
+    if (!Number.isFinite(targetJ)) {
+      renderCalculatorError("Enter a positive target accessible exergy to solve against.", derived.tier || "F1", preset);
+      return;
+    }
+    if (!Number.isFinite(derived.factor) || derived.factor <= 0) {
+      renderCalculatorError("Reverse mode needs a positive Exergy Factor. A source at the reference temperature carries no accessible exergy, so no quantity can be solved.", derived.tier || "F1", preset);
+      return;
+    }
+    energyJ = targetJ / derived.factor;
+    energy = energyJ / ENERGY_TO_J[fields["energy-unit"].value];
+  } else {
+    energy = Number(fields["energy-value"].value);
+    energyJ = currentEnergyJ();
+  }
+
+  const { factor, method, tier, sourceC, sinkC, coldC, returnC } = derived;
 
   if (!Number.isFinite(energy) || energy < 0 || !Number.isFinite(energyJ) || !Number.isFinite(factor)) {
-    renderNotation(fields["notation-output"], "Check the inputs");
-    if (hasField("fx-output")) fields["fx-output"].textContent = "No result";
-    if (hasField("work-output")) fields["work-output"].textContent = "No result";
-    if (hasField("anergy-output")) fields["anergy-output"].textContent = "No result";
-    if (hasField("exergy-output")) fields["exergy-output"].textContent = "No result";
-    if (hasField("method-output")) fields["method-output"].textContent = method;
-    if (hasField("tier-output")) fields["tier-output"].textContent = tierDescription(tier);
-    if (hasField("basis-output")) fields["basis-output"].textContent = preset.basis || "No basis";
-    if (hasField("conversion-grid")) fields["conversion-grid"].innerHTML = "";
-    if (hasField("calculator-result")) fields["calculator-result"].hidden = false;
+    renderCalculatorError(method, tier, preset);
     return;
   }
 
@@ -960,7 +1130,7 @@ function updateCalculator() {
   // notation "can be short or self-verifying" — so the claim was made and the
   // evidence withheld.
   const isCooling = Number.isFinite(coldC) && Number.isFinite(sinkC);
-  const bracket = declarationBracket({ preset, sourceC, sinkC, coldC });
+  const bracket = declarationBracket({ preset, sourceC, sinkC, coldC, returnC });
   const notation = `${format(notationQuantity, 4)} ${typedEnergyUnit}, fx = ${formatFactor(factor)}`;
   const exergyJ = energyJ * factor;
   const exergyInInputUnit = fixedForUnit
@@ -1026,9 +1196,20 @@ function applyComparePreset(side) {
     }
     fields[`compare-${side}-source-unit`].value = "C";
     fields[`compare-${side}-sink-unit`].value = "C";
+    // The optional return temperature resets with the row; it is only
+    // meaningful for heat, where filling it switches to the sensible-heat
+    // kernel.
+    if (fields[`compare-${side}-return`]) {
+      fields[`compare-${side}-return`].value = "";
+      fields[`compare-${side}-return-unit`].value = "C";
+    }
   } else {
     fields[`compare-${side}-factor`].value = preset.fx;
   }
+  // Heat rows show the optional return temperature beside their source and
+  // reference fields; every other carrier hides it.
+  const returnWrap = byId(`compare-${side}-return-field`);
+  if (returnWrap) returnWrap.hidden = preset.needsTemperature !== "heat";
   renderCompare();
 }
 
@@ -1055,12 +1236,626 @@ function setExample(name) {
   if (hasField("source-unit")) fields["source-unit"].value = example.sourceUnit || "C";
   if (hasField("sink-temp")) fields["sink-temp"].value = example.sink ?? "20";
   if (hasField("sink-unit")) fields["sink-unit"].value = example.sinkUnit || "C";
+  if (hasField("return-temp")) fields["return-temp"].value = example.returnTemp ?? "";
+  if (hasField("return-unit")) fields["return-unit"].value = example.returnUnit || "C";
   if (hasField("factor-unit")) fields["factor-unit"].value = "decimal";
   if (hasField("exergy-factor")) fields["exergy-factor"].value = example.fx;
   if (hasField("custom-factor")) {
     fields["custom-factor"].value = currentPresetKey("calculator") === "custom" ? example.fx : "";
   }
   updateCalculator();
+}
+
+// ---------------------------------------------------------------------------
+// Record capture and restore
+//
+// A record is the full definition of one calculation: form, fuel basis,
+// quantity, unit, temperatures, and (for Custom) the stated factor. Capture and
+// restore are pure functions over the field cache, so the same envelope serves
+// shareable links, the calculate/compare handoff, and reverse mode — and a
+// restored record renders the same notation string it published where it was
+// captured.
+// ---------------------------------------------------------------------------
+
+function tempFields(prefix) {
+  // The calculator's temperature ids are bare ("source-temp"); compare rows
+  // nest theirs under the row ("compare-a-source"). Resolve both from one map
+  // so a capture can never silently read a nonexistent id and record empty
+  // temperatures — that would strip the very conditions a shared or handed-off
+  // heat record needs to stay re-derivable.
+  const ids = prefix === "calculator"
+    ? {
+        source: "source-temp", sourceUnit: "source-unit",
+        sink: "sink-temp", sinkUnit: "sink-unit",
+        return: "return-temp", returnUnit: "return-unit",
+      }
+    : {
+        source: `compare-${prefix}-source`, sourceUnit: `compare-${prefix}-source-unit`,
+        sink: `compare-${prefix}-sink`, sinkUnit: `compare-${prefix}-sink-unit`,
+        return: `compare-${prefix}-return`, returnUnit: `compare-${prefix}-return-unit`,
+      };
+  return {
+    source: fields[ids.source],
+    sourceUnit: fields[ids.sourceUnit],
+    sink: fields[ids.sink],
+    sinkUnit: fields[ids.sinkUnit],
+    return: fields[ids.return],
+    returnUnit: fields[ids.returnUnit],
+  };
+}
+
+function captureCalculatorRecord() {
+  const presetKey = currentPresetKey("calculator");
+  const temps = tempFields("calculator");
+  const record = {
+    presetKey,
+    quantity: fields["energy-value"]?.value ?? "",
+    unit: fields["energy-unit"]?.value ?? "MWh",
+    source: temps.source?.value ?? "",
+    sourceUnit: temps.sourceUnit?.value ?? "C",
+    sink: temps.sink?.value ?? "",
+    sinkUnit: temps.sinkUnit?.value ?? "C",
+  };
+  if (record.presetKey === "custom") {
+    record.factor = fields["custom-factor"]?.value ?? "";
+  }
+  if (hasReturnTemp()) {
+    record.returnTemp = temps.return?.value ?? "";
+    record.returnUnit = temps.returnUnit?.value || "C";
+  }
+  if (calculatorReverseMode()) {
+    record.mode = "target";
+    record.target = fields["target-exergy"]?.value ?? "";
+    record.targetUnit = fields["target-unit"]?.value || "MWh";
+  }
+  return record;
+}
+
+function captureCompareRecord(side) {
+  const presetKey = currentPresetKey(side);
+  const temps = tempFields(`compare-${side}`);
+  const preset = comparePresets[presetKey] || comparePresets.custom;
+  const record = {
+    presetKey,
+    quantity: fields[`compare-${side}-quantity`]?.value ?? "",
+    unit: fields[`compare-${side}-unit`]?.value ?? "MWh",
+    source: temps.source?.value ?? "",
+    sourceUnit: temps.sourceUnit?.value || "C",
+    sink: temps.sink?.value ?? "",
+    sinkUnit: temps.sinkUnit?.value || "C",
+  };
+  // A custom row's factor is the record: without it the handoff would arrive
+  // as a different form. Temperature rows derive their factor, so they carry
+  // nothing extra.
+  if (record.presetKey === "custom" && !preset.needsTemperature) {
+    record.factor = fields[`compare-${side}-factor`]?.value ?? "";
+  }
+  if (record.presetKey === "heat" && fields[`compare-${side}-return`]?.value?.trim()) {
+    record.returnTemp = temps.return?.value ?? "";
+    record.returnUnit = temps.returnUnit?.value || "C";
+  }
+  return record;
+}
+
+function restoreCalculatorRecord(record) {
+  if (!record || typeof record !== "object") return;
+  const formSelect = fields["energy-form"];
+  const restorePreset = () => {
+    if (formSelect && record.presetKey) {
+      // HHV/LHV variants are dataset keys, not select options: restore must
+      // land on the visible fuel option and set the dataset key, or the
+      // restored record silently reports the wrong basis.
+      const group = fuelBasisGroupForKey(record.presetKey);
+      formSelect.value = group
+        ? Object.entries(group.keys).find(([, key]) => key === record.presetKey)?.[0] || Object.values(group.keys)[0]
+        : record.presetKey;
+      if (group) {
+        const basis = Object.entries(group.keys).find(([, key]) => key === record.presetKey)?.[0];
+        const toggle = fields["energy-basis-toggle"];
+        if (toggle) toggle.checked = basis === "HHV";
+      }
+      formSelect.dataset.basisPreset = record.presetKey;
+    }
+  };
+
+  // applyCalculatorForm() overwrites temperatures and the custom factor, so
+  // the serialized values overlay AFTER it, never before.
+  restorePreset();
+  applyCalculatorForm();
+  if (formSelect && record.quantity !== undefined) fields["energy-value"].value = record.quantity;
+  if (record.unit && ENERGY_TO_J[record.unit] && !FUEL_VOLUME_UNITS[record.unit]) fields["energy-unit"].value = record.unit;
+  if (record.source !== undefined && fields["source-temp"]) fields["source-temp"].value = record.source;
+  if (record.sourceUnit && fields["source-unit"]) fields["source-unit"].value = record.sourceUnit;
+  if (record.sink !== undefined && fields["sink-temp"]) fields["sink-temp"].value = record.sink;
+  if (record.sinkUnit && fields["sink-unit"]) fields["sink-unit"].value = record.sinkUnit;
+  if (record.returnTemp !== undefined && fields["return-temp"]) {
+    fields["return-temp"].value = record.returnTemp;
+    if (record.returnUnit && fields["return-unit"]) fields["return-unit"].value = record.returnUnit;
+  }
+  if (record.presetKey === "custom" && record.factor !== undefined && fields["custom-factor"]) {
+    fields["custom-factor"].value = record.factor;
+  }
+  if (record.mode === "target" && fields["reverse-mode-toggle"]) {
+    fields["reverse-mode-toggle"].checked = true;
+    applyReverseModeVisibility();
+    if (record.target !== undefined && fields["target-exergy"]) fields["target-exergy"].value = record.target;
+    if (record.targetUnit && ENERGY_TO_J[record.targetUnit] && fields["target-unit"]) fields["target-unit"].value = record.targetUnit;
+  }
+  updateCalculator();
+}
+
+function restoreCompareRecord(record, side) {
+  if (!record || typeof record !== "object") return;
+  const select = fields[`compare-${side}-preset`];
+  if (select && record.presetKey) {
+    const group = fuelBasisGroupForKey(record.presetKey);
+    select.value = group
+      ? Object.entries(group.keys).find(([, key]) => key === record.presetKey)?.[0] || Object.values(group.keys)[0]
+      : record.presetKey;
+    if (group) {
+      const basis = Object.entries(group.keys).find(([, key]) => key === record.presetKey)?.[0];
+      const toggle = fields[`compare-${side}-basis-toggle`];
+      if (toggle) toggle.checked = basis === "HHV";
+    }
+    select.dataset.basisPreset = record.presetKey;
+  }
+  applyComparePreset(side);
+  if (record.quantity !== undefined && fields[`compare-${side}-quantity`]) fields[`compare-${side}-quantity`].value = record.quantity;
+  if (record.unit && ENERGY_TO_J[record.unit] && fields[`compare-${side}-unit`]) fields[`compare-${side}-unit`].value = record.unit;
+  if (record.source !== undefined && fields[`compare-${side}-source`]) fields[`compare-${side}-source`].value = record.source;
+  if (record.sourceUnit && fields[`compare-${side}-source-unit`]) fields[`compare-${side}-source-unit`].value = record.sourceUnit;
+  if (record.sink !== undefined && fields[`compare-${side}-sink`]) fields[`compare-${side}-sink`].value = record.sink;
+  if (record.sinkUnit && fields[`compare-${side}-sink-unit`]) fields[`compare-${side}-sink-unit`].value = record.sinkUnit;
+  if (record.returnTemp !== undefined && fields[`compare-${side}-return`]) fields[`compare-${side}-return`].value = record.returnTemp;
+  if (record.returnUnit && fields[`compare-${side}-return-unit`]) fields[`compare-${side}-return-unit`].value = record.returnUnit;
+  if (record.presetKey === "custom" && record.factor !== undefined && fields[`compare-${side}-factor`]) {
+    fields[`compare-${side}-factor`].value = record.factor;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Compare row cloning and per-row actions
+//
+// New rows are assembled from the same field-row / temperature-field markup the
+// static A and B rows ship with, with ids, `for` attributes, aria-labels,
+// tooltip labels, basis-control ids, and SVG id suffixes rewritten per side.
+// Generated HTML stays style-free (the contract test enforces it): meters are
+// JS-generated SVG for CSP reasons.
+// ---------------------------------------------------------------------------
+
+function cloneCompareRow(side) {
+  const row = document.createElement("div");
+  row.className = "compare-row";
+  row.dataset.compareRow = side;
+
+  const sideLabel = document.createElement("div");
+  sideLabel.className = "compare-side-label";
+  sideLabel.setAttribute("aria-hidden", "true");
+  sideLabel.textContent = side.toUpperCase();
+  row.append(sideLabel);
+
+  const fieldRow = (id) => {
+    const wrap = document.createElement("div");
+    wrap.className = "field-row";
+    if (id) wrap.id = id;
+    return wrap;
+  };
+
+  const fieldLabel = (forId, text, tooltip, ariaName) => {
+    const wrap = document.createElement("div");
+    wrap.className = "field-label";
+    const label = document.createElement("label");
+    label.setAttribute("for", forId);
+    label.textContent = text;
+    wrap.append(label);
+    if (tooltip) {
+      const info = document.createElement("button");
+      info.type = "button";
+      info.className = "info-button";
+      info.setAttribute("aria-label", ariaName || `Comparison ${side} ${text} help`);
+      info.dataset.tooltip = tooltip;
+      info.textContent = "ⓘ";
+      wrap.append(info);
+    }
+    return wrap;
+  };
+
+  const numberInput = (id, aria, value) => {
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "any";
+    input.id = id;
+    input.value = value;
+    input.setAttribute("aria-label", aria);
+    return input;
+  };
+
+  const selectOption = (value, text, selected) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    if (selected) option.selected = true;
+    return option;
+  };
+
+  const cloneOptions = (templateId, target) => {
+    [...(byId(templateId)?.options || [])].forEach((option) => {
+      target.append(selectOption(option.value, option.textContent, option.selected));
+    });
+  };
+
+  // Energy Form row, cloned with the HHV/LHV basis switch.
+  const presetRow = fieldRow();
+  presetRow.append(
+    fieldLabel(
+      `compare-${side}-preset`,
+      "Energy Form",
+      "Choose the energy form you want to compare. Example: Electricity, mechanical work, 80 °C hot water, hydrogen, or Custom. For fuels with both bases available, use the HHV/LHV switch to match your reporting basis.",
+      `Comparison ${side} energy form help`,
+    ),
+  );
+  const presetSelect = document.createElement("select");
+  presetSelect.id = `compare-${side}-preset`;
+  presetSelect.setAttribute("aria-label", `Comparison ${side} energy form`);
+  cloneOptions("compare-b-preset", presetSelect);
+  presetRow.append(presetSelect);
+  const basisControl = document.createElement("div");
+  basisControl.className = "basis-control";
+  basisControl.id = `compare-${side}-basis-control`;
+  basisControl.hidden = true;
+  const basisLabelText = document.createElement("span");
+  basisLabelText.className = "basis-control-label";
+  basisLabelText.textContent = "Fuel basis";
+  const basisSwitch = document.createElement("label");
+  basisSwitch.className = "basis-switch";
+  const lo = document.createElement("span");
+  lo.setAttribute("aria-hidden", "true");
+  lo.textContent = "LHV";
+  const basisToggle = document.createElement("input");
+  basisToggle.type = "checkbox";
+  basisToggle.id = `compare-${side}-basis-toggle`;
+  basisToggle.setAttribute("role", "switch");
+  basisToggle.setAttribute("aria-label", "Fuel basis");
+  const track = document.createElement("span");
+  track.className = "basis-switch-track";
+  track.setAttribute("aria-hidden", "true");
+  const hi = document.createElement("span");
+  hi.setAttribute("aria-hidden", "true");
+  hi.textContent = "HHV";
+  basisSwitch.append(lo, basisToggle, track, hi);
+  basisControl.append(basisLabelText, basisSwitch);
+  presetRow.append(basisControl);
+  row.append(presetRow);
+
+  const quantityRow = fieldRow();
+  quantityRow.append(
+    fieldLabel(
+      `compare-${side}-quantity`,
+      "Quantity",
+      `Enter the amount of energy for side ${side.toUpperCase()}. Use the number from your meter, invoice, model, or dataset. Example: 1 for 1 MWh, 45 for 45 Btu, or 2.738 for 2.738 kWh.`,
+      `Comparison ${side} quantity help`,
+    ),
+    numberInput(`compare-${side}-quantity`, `Comparison ${side} quantity`, "5"),
+  );
+  row.append(quantityRow);
+
+  const unitRow = fieldRow();
+  unitRow.append(
+    fieldLabel(
+      `compare-${side}-unit`,
+      "Unit",
+      `Select the base unit for side ${side.toUpperCase()}. The result adds the typed suffix, such as MWh_e, MWh_th, or MWh_HHV_NG.`,
+      `Comparison ${side} unit help`,
+    ),
+  );
+  const unitSelect = document.createElement("select");
+  unitSelect.id = `compare-${side}-unit`;
+  unitSelect.setAttribute("aria-label", `Comparison ${side} unit`);
+  cloneOptions("compare-b-unit", unitSelect);
+  unitRow.append(unitSelect);
+  row.append(unitRow);
+
+  const factorRow = fieldRow(`compare-${side}-factor-row`);
+  factorRow.append(
+    fieldLabel(
+      `compare-${side}-factor`,
+      "Exergy Factor",
+      `The quality multiplier for side ${side.toUpperCase()}. Presets fill this automatically, but you can edit it for a custom basis. Example: 1 for electricity, 0.17 for 80 °C hot water, or 0.73 for a custom record.`,
+      `Comparison ${side} Exergy Factor help`,
+    ),
+    numberInput(`compare-${side}-factor`, `Comparison ${side} Exergy Factor`, "1"),
+  );
+  row.append(factorRow);
+
+  // Temperature fields for heat and cooling rows, including the optional
+  // return temperature (heat only, shown when the row carries heat).
+  const tempsRow = fieldRow(`compare-${side}-temps`);
+  tempsRow.hidden = true;
+  const tempsPair = document.createElement("div");
+  tempsPair.className = "input-pair temperature-pair";
+  const temperatureField = (key, labelText, placeholder, ariaName, withHelp, hidden) => {
+    const wrap = document.createElement("div");
+    wrap.className = "temperature-field";
+    if (key === "return") wrap.id = `compare-${side}-return-field`;
+    wrap.hidden = Boolean(hidden);
+    const labelWrap = document.createElement("div");
+    labelWrap.className = "field-label";
+    const label = document.createElement("label");
+    label.setAttribute("for", `compare-${side}-${key}`);
+    label.textContent = labelText;
+    labelWrap.append(label);
+    if (withHelp) {
+      const info = document.createElement("button");
+      info.type = "button";
+      info.className = "info-button";
+      info.setAttribute("aria-label", `Comparison ${side} temperatures help`);
+      info.dataset.tooltip = "The temperature the heat is delivered at, the return temperature it comes back at, and the reference environment. Supply must exceed return. These set the Exergy Factor for this row.";
+      info.textContent = "ⓘ";
+      labelWrap.append(info);
+    }
+    const inputPair = document.createElement("div");
+    inputPair.className = "temperature-input";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.step = "any";
+    input.id = `compare-${side}-${key}`;
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", `Comparison ${side} ${ariaName}`);
+    const unitSelect2 = document.createElement("select");
+    unitSelect2.id = `compare-${side}-${key}-unit`;
+    unitSelect2.setAttribute("aria-label", `Comparison ${side} ${ariaName} unit`);
+    TEMPERATURE_UNITS.forEach((unit) => {
+      unitSelect2.append(selectOption(unit, unit === "C" ? "°C" : unit === "F" ? "°F" : "K", unit === "C"));
+    });
+    inputPair.append(input, unitSelect2);
+    wrap.append(labelWrap, inputPair);
+    return wrap;
+  };
+  tempsPair.append(
+    temperatureField("source", "Source Temperature", "source", "source temperature", true, false),
+    temperatureField("sink", "Sink Temperature", "reference", "reference temperature", false, false),
+    temperatureField("return", "Return Temperature", "return", "return temperature", false, true),
+  );
+  tempsRow.append(tempsPair);
+  row.append(tempsRow);
+
+  // Per-row actions: the same .export-actions treatment at row scale, so no
+  // new visual pattern enters the page.
+  const actions = document.createElement("div");
+  actions.className = "compare-row-actions";
+  const actionButton = (id, text, aria) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = id;
+    button.className = "compare-row-action";
+    button.textContent = text;
+    button.setAttribute("aria-label", aria);
+    return button;
+  };
+  actions.append(
+    actionButton(`compare-${side}-send`, "Send to Calculate", `Send comparison ${side} to the calculator`),
+    actionButton(`compare-${side}-copy`, "Copy", `Copy comparison ${side} notation`),
+    actionButton(`compare-${side}-remove`, "Remove", `Remove comparison ${side}`),
+  );
+  row.append(actions);
+
+  return row;
+}
+
+function addCompareRow() {
+  if (!hasField("compare-rows")) return;
+  const sides = compareSides();
+  if (sides.length >= COMPARE_MAX_ROWS) return;
+  const side = COMPARE_SIDE_LETTERS[sides.length];
+  if (!side) return;
+  fields["compare-rows"].append(cloneCompareRow(side));
+  cacheCompareFields();
+  wireCompareRow(side);
+  const select = fields[`compare-${side}-preset`];
+  if (select) {
+    select.value = "heat";
+    syncPresetSelection(side);
+  }
+  applyComparePreset(side);
+  updateCompareControls();
+}
+
+function removeCompareRow(side) {
+  const sides = compareSides();
+  if (sides.length <= COMPARE_MIN_ROWS) return;
+  const rowEl = document.querySelector(`[data-compare-row="${side}"]`);
+  if (!rowEl) return;
+  rowEl.remove();
+  // Relabel remaining rows so the letters stay contiguous.
+  compareSides().forEach((kept, index) => {
+    const el = document.querySelector(`[data-compare-row="${kept}"]`);
+    const labelEl = el?.querySelector(".compare-side-label");
+    if (labelEl) labelEl.textContent = COMPARE_SIDE_LETTERS[index].toUpperCase();
+  });
+  cacheCompareFields();
+  renderCompare();
+  updateCompareControls();
+}
+
+function updateCompareControls() {
+  const sides = compareSides();
+  const add = fields["add-compare-row"];
+  if (add) add.disabled = sides.length >= COMPARE_MAX_ROWS;
+  sides.forEach((side) => {
+    const remove = byId(`compare-${side}-remove`);
+    if (remove) remove.disabled = sides.length <= COMPARE_MIN_ROWS;
+  });
+}
+
+function wireCompareRow(side) {
+  fields[`compare-${side}-preset`]?.addEventListener("change", () => {
+    syncPresetSelection(side);
+    applyComparePreset(side);
+  });
+  fields[`compare-${side}-basis-toggle`]?.addEventListener("change", () => {
+    applyFuelBasisToggle(side);
+    applyComparePreset(side);
+  });
+  fields[`compare-${side}-quantity`]?.addEventListener("input", renderCompare);
+  // Changing the unit no longer drops the row to "Custom". The carrier and
+  // the unit are independent — natural gas is natural gas whether you meter
+  // it in MMBtu or MWh — and for a heat row the reset was worse than
+  // surprising: it hid the temperature fields mid-entry and put the empty
+  // factor box back.
+  fields[`compare-${side}-unit`]?.addEventListener("change", renderCompare);
+  // Typing a factor by hand IS an override, so that still becomes Custom.
+  fields[`compare-${side}-factor`]?.addEventListener("input", () => {
+    const presetField = fields[`compare-${side}-preset`];
+    if (presetField) presetField.value = "custom";
+    syncPresetSelection(side);
+    updateFuelBasisControl(side, "custom");
+    renderCompare();
+  });
+  [`compare-${side}-source`, `compare-${side}-source-unit`, `compare-${side}-sink`, `compare-${side}-sink-unit`, `compare-${side}-return`, `compare-${side}-return-unit`].forEach((id) => {
+    if (fields[id]) {
+      fields[id].addEventListener("input", renderCompare);
+      fields[id].addEventListener("change", renderCompare);
+    }
+  });
+  byId(`compare-${side}-remove`)?.addEventListener("click", () => removeCompareRow(side));
+  byId(`compare-${side}-send`)?.addEventListener("click", () => sendRowToCalculator(side));
+  byId(`compare-${side}-copy`)?.addEventListener("click", () => copyCompareNotation(side));
+}
+
+function initCompareControls() {
+  fields["add-compare-row"]?.addEventListener("click", addCompareRow);
+  compareSides().forEach(wireCompareRow);
+  updateCompareControls();
+}
+
+// ---------------------------------------------------------------------------
+// Reverse mode, clipboard, shareable links, and the calculate/compare handoff
+// ---------------------------------------------------------------------------
+
+function applyReverseModeVisibility() {
+  const reverse = calculatorReverseMode();
+  const quantityRow = byId("energy-value-row");
+  const targetRow = byId("target-exergy-row");
+  if (quantityRow) quantityRow.hidden = reverse;
+  if (targetRow) targetRow.hidden = !reverse;
+}
+
+async function copyTextToClipboard(text, statusRegion) {
+  let succeeded = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    succeeded = true;
+  } catch {
+    // Insecure contexts have no async clipboard API; fall back to the
+    // deprecated execCommand path before reporting failure.
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      document.body.append(textarea);
+      textarea.select();
+      succeeded = document.execCommand("copy");
+      textarea.remove();
+    } catch {
+      succeeded = false;
+    }
+  }
+  if (statusRegion) {
+    statusRegion.textContent = succeeded
+      ? "Copied to clipboard."
+      : "Copy failed — select the notation text and copy it manually.";
+  }
+  return succeeded;
+}
+
+// The copied string is harvested from the rendered DOM, never rebuilt: the
+// kernel's formatter uses different precision rules than the UI path, and the
+// copied text must be character-identical to what the visitor sees.
+function displayedNotationText() {
+  return (fields["notation-output"]?.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+async function copyCalculatorNotation() {
+  await copyTextToClipboard(displayedNotationText(), fields["calculator-result"]);
+}
+
+function compareRowNotationText(side) {
+  // Notation elements are rendered by renderCompare(), not shipped in the HTML,
+  // so a cached field reference can be stale or null — look the row up fresh.
+  const row = byId(`compare-${side}-notation`);
+  return (row?.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+async function copyCompareNotation(side) {
+  await copyTextToClipboard(compareRowNotationText(side), fields["compare-result"]);
+}
+
+function stateFromLocation() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("s");
+    return raw ? decodeStateEnvelope(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function currentUrlWithState(state) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("s", encodeStateEnvelope(state));
+  return url.toString();
+}
+
+async function copyShareLink() {
+  const state = hasCalculator()
+    ? { v: STATE_VERSION, page: "calc", record: captureCalculatorRecord() }
+    : { v: STATE_VERSION, page: "compare", records: compareSides().map(captureCompareRecord) };
+  await copyTextToClipboard(currentUrlWithState(state), hasCalculator() ? fields["calculator-result"] : fields["compare-result"]);
+}
+
+function sendRecordToCompare() {
+  const record = captureCalculatorRecord();
+  window.location.href = `compare.html?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "compare", handoff: record })}`;
+}
+
+function sendRowToCalculator(side) {
+  const record = captureCompareRecord(side);
+  window.location.href = `index.html?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "calc", handoff: record })}`;
+}
+
+function applyCalculatorState(state) {
+  // A shared link carries `record`; the compare→calculator handoff carries
+  // `handoff`. Both restore the same way — the shape, not the flag, matters.
+  const record = state.record || (state.handoff && typeof state.handoff === "object" ? state.handoff : null);
+  if (state.page !== "calc" || !record || typeof record !== "object") return;
+  restoreCalculatorRecord(record);
+}
+function applyCompareState(state) {
+  if (state.page !== "compare") return;
+  const records = Array.isArray(state.records) ? state.records : state.handoff ? [state.handoff] : null;
+  if (!records) return;
+  const sides = compareSides();
+  // A handoff lands in the first free comparison row (row A when all rows are
+  // occupied). A full share restores one record per row — growing the row list
+  // when the share carries more rows than the page boots with.
+  const wanted = state.handoff ? sides.length : Math.min(records.length, COMPARE_MAX_ROWS);
+  while (compareSides().length < wanted) addCompareRow();
+  const restored = compareSides();
+  if (state.handoff) {
+    const occupied = new Set(records.slice(0, restored.length).map((_, index) => index));
+    restoreCompareRecord(state.handoff, restored.find((side, index) => !occupied.has(index)) || restored[0]);
+  }
+  records.forEach((record, index) => {
+    if (record && restored[index]) restoreCompareRecord(record, restored[index]);
+  });
+  renderCompare();
+}
+
+function applyStateFromLocation() {
+  const state = stateFromLocation();
+  if (!state) return;
+  if (hasCalculator()) applyCalculatorState(state);
+  else if (hasCompare()) applyCompareState(state);
 }
 
 // ---------------------------------------------------------------------------
@@ -1095,6 +1890,16 @@ function exportModel() {
         `${fields["source-temp"].value} ${sourceUnit()}`]);
       inputs.push([isCooling ? "Ambient" : "Reference temperature",
         `${fields["sink-temp"].value} ${sinkUnit()}`]);
+      // The return temperature is part of the record: a sensible-heat factor is
+      // not re-derivable from the export without it.
+      if (preset.needsTemperature === "heat" && hasReturnTemp()) {
+        inputs.push(["Return temperature", `${returnTempValue()} ${returnUnit()}`]);
+      }
+    }
+    if (calculatorReverseMode()) {
+      const targetUnit = fields["target-unit"]?.value || "MWh";
+      inputs.push(["Mode", "Reverse: quantity solved from a target accessible exergy"]);
+      inputs.push(["Target accessible exergy", `${fields["target-exergy"]?.value ?? ""} ${targetUnit}`]);
     }
     const fixed = FUEL_VOLUME_UNITS[fields["energy-unit"].value];
     if (fixed) inputs.push(["Heating value", fixed.display]);
@@ -1113,7 +1918,7 @@ function exportModel() {
   }
 
   if (hasCompare()) {
-    const rows = [compareRow("a"), compareRow("b")];
+    const rows = compareSides().map(compareRow);
     return {
       kind: "compare",
       title: "Exergy Factor — comparison",
@@ -1123,7 +1928,7 @@ function exportModel() {
         quantity: row.quantity,
         unit: row.unit,
         factor: row.factor,
-        notation: `${format(row.quantity, 3)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${row.bracket}`,
+        notation: `${format(row.quantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${row.bracket}`,
         exergy: `${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}`,
       })),
       results: [
@@ -1295,59 +2100,52 @@ async function checkApiHealth() {
   }
 }
 
+function wireCalculatorControls() {
+  byId("calculator-form").addEventListener("submit", (event) => event.preventDefault());
+  document.querySelectorAll("#calculator-form input, #calculator-form select").forEach((element) => {
+    const update = () => {
+      if (element.id === "energy-basis-toggle") applyFuelBasisToggle("calculator");
+      if (element.id === "energy-form") {
+        syncPresetSelection("calculator");
+        applyCalculatorForm();
+      }
+      updateCalculator();
+    };
+    element.addEventListener("input", update);
+    element.addEventListener("change", update);
+  });
+  document.querySelectorAll("[data-example]").forEach((button) => {
+    button.addEventListener("click", () => setExample(button.dataset.example));
+  });
+  // Reverse mode is an explicit toggle: flipping it swaps the quantity field
+  // for the target-exergy field and re-renders.
+  fields["reverse-mode-toggle"]?.addEventListener("change", () => {
+    applyReverseModeVisibility();
+    updateCalculator();
+  });
+  fields["copy-notation"]?.addEventListener("click", copyCalculatorNotation);
+  fields["copy-link"]?.addEventListener("click", copyShareLink);
+  fields["send-to-compare"]?.addEventListener("click", sendRecordToCompare);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   cacheFields();
 
   if (hasCalculator()) {
-    byId("calculator-form").addEventListener("submit", (event) => event.preventDefault());
-    document.querySelectorAll("#calculator-form input, #calculator-form select").forEach((element) => {
-      const update = () => {
-        if (element.id === "energy-basis-toggle") applyFuelBasisToggle("calculator");
-        if (element.id === "energy-form") {
-          syncPresetSelection("calculator");
-          applyCalculatorForm();
-        }
-        updateCalculator();
-      };
-      element.addEventListener("input", update);
-      element.addEventListener("change", update);
-    });
-    document.querySelectorAll("[data-example]").forEach((button) => {
-      button.addEventListener("click", () => setExample(button.dataset.example));
-    });
+    wireCalculatorControls();
     applyCalculatorForm();
     updateCalculator();
+    // Restore LAST: applyCalculatorForm() overwrites temperatures and the
+    // custom factor with defaults, so a shared or handed-off record only
+    // survives if it overlays the defaults, never before them.
+    applyStateFromLocation();
   }
 
   if (hasCompare()) {
-    ["a", "b"].forEach((side) => {
-      fields[`compare-${side}-preset`].addEventListener("change", () => {
-        syncPresetSelection(side);
-        applyComparePreset(side);
-      });
-      fields[`compare-${side}-basis-toggle`]?.addEventListener("change", () => {
-        applyFuelBasisToggle(side);
-        applyComparePreset(side);
-      });
-      fields[`compare-${side}-quantity`].addEventListener("input", renderCompare);
-      // Changing the unit no longer drops the row to "Custom". The carrier and
-      // the unit are independent — natural gas is natural gas whether you meter
-      // it in MMBtu or MWh — and for a heat row the reset was worse than
-      // surprising: it hid the temperature fields mid-entry and put the empty
-      // factor box back.
-      fields[`compare-${side}-unit`].addEventListener("change", renderCompare);
-      // Typing a factor by hand IS an override, so that still becomes Custom.
-      fields[`compare-${side}-factor`].addEventListener("input", () => {
-        fields[`compare-${side}-preset`].value = "custom";
-        updateFuelBasisControl(side, "custom");
-        renderCompare();
-      });
-      [`compare-${side}-source`, `compare-${side}-source-unit`, `compare-${side}-sink`, `compare-${side}-sink-unit`].forEach((id) => {
-        if (fields[id]) fields[id].addEventListener("input", renderCompare);
-        if (fields[id]) fields[id].addEventListener("change", renderCompare);
-      });
-      applyComparePreset(side);
-    });
+    initCompareControls();
+    compareSides().forEach((side) => applyComparePreset(side));
+    renderCompare();
+    applyStateFromLocation();
   }
 
   if (hasField("export-csv")) fields["export-csv"].addEventListener("click", exportCsv);
@@ -1356,6 +2154,4 @@ document.addEventListener("DOMContentLoaded", () => {
   if (hasApiHealthCheck()) {
     fields["api-health-check"].addEventListener("click", checkApiHealth);
   }
-
-  if (hasCompare()) renderCompare();
 });
