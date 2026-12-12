@@ -217,6 +217,9 @@ test("compareOptions compares three identical option inputs across generic energ
   assert.equal(C.defaultEfficiencyFor("electricity", "heat_pump").efficiency, 3);
   assert.equal(C.defaultEfficiencyFor("electricity", "heat_pump").efficiencyType, "cop");
   assert.equal(C.defaultEfficiencyFor("electricity", "water_heater").efficiency, 95);
+  assert.equal(C.defaultEfficiencyFor("gasoline", "ice_vehicle").efficiency, 28);
+  assert.equal(C.defaultEfficiencyFor("electricity", "ev_drivetrain").efficiency, 88);
+  assert.equal(C.defaultEfficiencyFor("electricity", "chiller").efficiencyType, "cop");
 
   const mwh = C.compareOptions(C.OPTION_DEFAULTS.options, "MWh");
   close(mwh.options[0].purchased, 40.9457, 5e-5, "gas purchased MWh");

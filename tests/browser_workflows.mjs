@@ -425,6 +425,10 @@ test("energy cost analysis compares three identical options across units and kee
     assert.notEqual((await values())[0].value, "Need heat content");
 
     // Fuel and equipment dropdowns work and prefill efficiency automatically.
+    await page.selectOption("#opt-c-fuel", "gasoline");
+    await page.selectOption("#opt-c-equip", "ice_vehicle");
+    assert.equal(await page.locator("#opt-c-eff").inputValue(), "28");
+    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "pct");
     await page.selectOption("#opt-c-fuel", "propane");
     await page.selectOption("#opt-c-equip", "furnace");
     assert.equal(await page.locator("#opt-c-eff").inputValue(), "85");

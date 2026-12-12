@@ -419,12 +419,16 @@
   const FUEL_TYPES = {
     natural_gas: { label: "Natural gas", defaultUnit: "MMBtu_IT" },
     electricity: { label: "Electricity", defaultUnit: "kWh" },
+    gasoline: { label: "Gasoline", defaultUnit: "MMBtu_IT" },
+    diesel: { label: "Diesel", defaultUnit: "MMBtu_IT" },
     propane: { label: "Propane", defaultUnit: "MMBtu_IT" },
     fuel_oil: { label: "Fuel oil", defaultUnit: "MMBtu_IT" },
-    diesel: { label: "Diesel", defaultUnit: "MMBtu_IT" },
+    kerosene: { label: "Kerosene / Jet fuel", defaultUnit: "MMBtu_IT" },
+    coal: { label: "Coal", defaultUnit: "MMBtu_IT" },
     biomass: { label: "Wood / Biomass", defaultUnit: "MMBtu_IT" },
     hydrogen: { label: "Hydrogen", defaultUnit: "MWh" },
     district_heat: { label: "District heat", defaultUnit: "MWh" },
+    steam: { label: "Steam", defaultUnit: "MWh" },
     custom: { label: "Custom", defaultUnit: "kWh" },
   };
 
@@ -432,16 +436,26 @@
     boiler: { label: "Boiler", efficiency: 80, efficiencyType: "pct" },
     furnace: { label: "Furnace", efficiency: 85, efficiencyType: "pct" },
     heat_pump: { label: "Heat pump", efficiency: 3, efficiencyType: "cop" },
+    chiller: { label: "Chiller / Air conditioner", efficiency: 3.5, efficiencyType: "cop" },
     electric_resistance: { label: "Electric resistance", efficiency: 100, efficiencyType: "pct" },
     water_heater: { label: "Water heater", efficiency: 80, efficiencyType: "pct", electricEfficiency: 95 },
+    appliance: { label: "Stove / Oven / Dryer", efficiency: 60, efficiencyType: "pct", electricEfficiency: 80 },
+    electric_motor: { label: "Electric motor / Drive", efficiency: 92, efficiencyType: "pct" },
+    gas_turbine: { label: "Gas turbine", efficiency: 38, efficiencyType: "pct" },
+    steam_turbine: { label: "Steam turbine", efficiency: 32, efficiencyType: "pct" },
+    combined_cycle: { label: "Combined cycle", efficiency: 58, efficiencyType: "pct" },
     chp: { label: "Combined heat and power", efficiency: 75, efficiencyType: "pct" },
-    engine: { label: "Engine / Generator", efficiency: 35, efficiencyType: "pct" },
+    ice_vehicle: { label: "Internal combustion engine", efficiency: 28, efficiencyType: "pct" },
+    hybrid: { label: "Hybrid powertrain", efficiency: 40, efficiencyType: "pct" },
+    ev_drivetrain: { label: "Electric drivetrain (EV)", efficiency: 88, efficiencyType: "pct" },
+    generator: { label: "Generator", efficiency: 35, efficiencyType: "pct" },
+    fuel_cell: { label: "Fuel cell", efficiency: 55, efficiencyType: "pct" },
     custom: { label: "Custom", efficiency: 100, efficiencyType: "pct" },
   };
 
   function defaultEfficiencyFor(fuel, equipment) {
     const preset = EQUIPMENT_TYPES[equipment] || EQUIPMENT_TYPES.custom;
-    if (equipment === "water_heater" && fuel === "electricity") {
+    if (preset.electricEfficiency && fuel === "electricity") {
       return { efficiency: preset.electricEfficiency, efficiencyType: "pct" };
     }
     return { efficiency: preset.efficiency, efficiencyType: preset.efficiencyType };

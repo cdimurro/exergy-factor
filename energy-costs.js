@@ -124,7 +124,9 @@
     } else if (C.FUEL_TYPES[fuel] && C.FUEL_TYPES[fuel].defaultUnit) {
       unitEl.value = C.FUEL_TYPES[fuel].defaultUnit;
     }
-    if (equip === "water_heater") applyEquipmentDefaults(key);
+    if (C.EQUIPMENT_TYPES[equip] && C.EQUIPMENT_TYPES[equip].electricEfficiency) {
+      applyEquipmentDefaults(key);
+    }
   }
 
   function syncConditionalRows() {
