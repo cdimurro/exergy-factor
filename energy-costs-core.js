@@ -429,6 +429,7 @@
     biomass: { label: "Wood / Biomass", defaultUnit: "MMBtu_IT" },
     methanol: { label: "Methanol", defaultUnit: "MMBtu_IT" },
     ammonia: { label: "Ammonia", defaultUnit: "MMBtu_IT" },
+    syngas: { label: "Syngas", defaultUnit: "MMBtu_IT" },
     hydrogen: { label: "Hydrogen", defaultUnit: "MWh" },
     district_heat: { label: "Heat", defaultUnit: "MWh" },
     steam: { label: "Steam", defaultUnit: "MWh" },

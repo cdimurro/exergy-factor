@@ -46,6 +46,8 @@
     ["biomass_hhv", "Wood / Biomass (HHV)"],
     ["biogas_hhv", "Biogas (HHV)"],
     ["biogas_lhv", "Biogas (LHV)"],
+    ["syngas_hhv", "Syngas (HHV)"],
+    ["syngas_lhv", "Syngas (LHV)"],
     ["solar", "Solar radiation"],
   ];
 
@@ -66,6 +68,7 @@
     biomass: "biomass_lhv",
     wood: "biomass_lhv",
     biogas: "biogas_hhv",
+    syngas: "syngas_lhv",
   };
 
   const UNIT_OPTIONS = ["MWh", "kWh", "GWh", "GJ", "MJ", "MMBtu", "therm", "boe"];
@@ -106,6 +109,78 @@
       .catch(() => []);
   }
 
+  function renderQualityChart(summary) {
+    const barEx = $("batch-bar-exergy");
+    const barInt = $("batch-bar-interval");
+    const barAn = $("batch-bar-anergy");
+    const chartSummary = $("batch-chart-summary");
+    const legend = $("batch-chart-legend");
+    if (!barEx || !barAn || !chartSummary || !legend) return;
+
+    const total = summary.total_energy_mwh;
+    if (!(total > 0)) {
+      barEx.style.width = "0%";
+      barEx.textContent = "";
+      if (barInt) {
+        barInt.hidden = true;
+        barInt.style.width = "0%";
+      }
+      barAn.style.width = "0%";
+      barAn.textContent = "";
+      chartSummary.textContent = "Add energy quantities to see the split";
+      legend.innerHTML = "";
+      return;
+    }
+
+    const exLo = summary.accessible_exergy_low_mwh;
+    const exHi = summary.accessible_exergy_high_mwh;
+    const anLo = Math.max(0, total - exHi);
+    const anHi = Math.max(0, total - exLo);
+    const pctExLo = (exLo / total) * 100;
+    const pctExHi = (exHi / total) * 100;
+    const pctAnLo = (anLo / total) * 100;
+    const pctAnHi = (anHi / total) * 100;
+    const scaleTotal = Math.max(total, exHi);
+    const wEx = (exLo / scaleTotal) * 100;
+    const wInt = summary.has_interval ? (Math.max(0, exHi - exLo) / scaleTotal) * 100 : 0;
+    const wAn = (anLo / scaleTotal) * 100;
+
+    barEx.style.width = `${wEx.toFixed(2)}%`;
+    barEx.textContent = wEx >= 14 ? `${pctExLo.toFixed(1)}%` : "";
+    if (barInt) {
+      barInt.hidden = !summary.has_interval || wInt <= 0.05;
+      barInt.style.width = `${wInt.toFixed(2)}%`;
+      barInt.textContent = "";
+    }
+    barAn.style.width = `${wAn.toFixed(2)}%`;
+    barAn.textContent = wAn >= 14 ? `${pctAnLo.toFixed(1)}%` : "";
+
+    const fmtPct = (v) => `${v.toFixed(1)}%`;
+    if (summary.has_interval) {
+      chartSummary.textContent = `${fmtPct(pctExLo)}–${fmtPct(pctExHi)} Accessible · ${fmtPct(pctAnLo)}–${fmtPct(pctAnHi)} Inaccessible`;
+    } else {
+      chartSummary.textContent = `${fmtPct(pctExLo)} Accessible · ${fmtPct(pctAnLo)} Inaccessible`;
+    }
+
+    legend.innerHTML = "";
+    const addLegend = (cls, text) => {
+      const item = document.createElement("span");
+      item.className = "batch-legend-item";
+      const dot = document.createElement("span");
+      dot.className = `batch-legend-dot ${cls}`;
+      item.append(dot, document.createTextNode(text));
+      legend.appendChild(item);
+    };
+    if (summary.has_interval) {
+      addLegend("is-accessible", `Accessible exergy: ${fmtPct(pctExLo)}–${fmtPct(pctExHi)} (${S.formatCompact(exLo, 1)}–${S.formatCompact(exHi, 1)} MWh)`);
+      addLegend("is-interval", `Interval band: ${fmtPct(pctExHi - pctExLo)} (${S.formatCompact(exHi - exLo, 1)} MWh)`);
+      addLegend("is-anergy", `Inaccessible anergy: ${fmtPct(pctAnLo)}–${fmtPct(pctAnHi)} (${S.formatCompact(anLo, 1)}–${S.formatCompact(anHi, 1)} MWh)`);
+    } else {
+      addLegend("is-accessible", `Accessible exergy: ${fmtPct(pctExLo)} (${S.formatCompact(exLo, 2)} MWh)`);
+      addLegend("is-anergy", `Inaccessible anergy: ${fmtPct(pctAnLo)} (${S.formatCompact(anLo, 2)} MWh)`);
+    }
+  }
+
   function renderResultsOnly() {
     const summary = S.evaluateBatchPortfolio(rows, dictionary);
     lastSummary = summary;
@@ -123,8 +198,7 @@
       const an = Math.max(0, summary.total_energy_mwh - summary.accessible_exergy_low_mwh);
       $("batch-kpi-anergy").textContent = `${S.formatCompact(an, 2)} MWh`;
     }
-
-
+    renderQualityChart(summary);
   }
 
   function renderTable() {

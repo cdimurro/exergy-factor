@@ -235,5 +235,6 @@ test("compareOptions compares three identical option inputs across generic energ
   assert.equal(C.FUEL_TYPES.bunker_fuel.label, "Bunker fuel");
   assert.equal(C.FUEL_TYPES.methanol.label, "Methanol");
   assert.equal(C.FUEL_TYPES.ammonia.label, "Ammonia");
+  assert.equal(C.FUEL_TYPES.syngas.label, "Syngas");
   assert.equal(C.FUEL_TYPES.district_heat.label, "Heat");
 });

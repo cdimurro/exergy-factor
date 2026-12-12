@@ -51,6 +51,7 @@
     bunkerFuelHhv: ["bunkerFuelLhv", true],
     biomassHhv: ["biomassLhv", true],
     biogasLhv: ["biogasHhv", false],
+    syngasHhv: ["syngasLhv", true],
   };
 
   function applyQueryParams() {

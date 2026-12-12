@@ -202,6 +202,8 @@ const comparePresets = {
   biomassLhv: { label: "Wood / Biomass LHV", unit: "MWh", typedUnit: "MWh_LHV_biomass", fx: 1.15, tier: "F1", basis: "Approximate dry wood/biomass chemical exergy factor (LHV; Szargut-Styrylska)" },
   biogasHhv: { label: "Biogas HHV", unit: "MWh", typedUnit: "MWh_HHV_biogas", fx: 0.94, tier: "F1", basis: "Approximate raw biogas chemical exergy factor on an HHV basis" },
   biogasLhv: { label: "Biogas LHV", unit: "MWh", typedUnit: "MWh_LHV_biogas", fx: 1.04, tier: "F1", basis: "Approximate raw biogas chemical exergy factor on an LHV basis" },
+  syngasHhv: { label: "Syngas HHV", unit: "MWh", typedUnit: "MWh_HHV_syngas", fx: 0.90, tier: "F1", basis: "Approximate CO/H2 synthesis gas chemical exergy factor (HHV; H2:CO ratio matters)" },
+  syngasLhv: { label: "Syngas LHV", unit: "MWh", typedUnit: "MWh_LHV_syngas", fx: 0.97, tier: "F1", basis: "Approximate CO/H2 synthesis gas chemical exergy factor (LHV; H2:CO ratio matters)" },
 
   solar: { label: "Solar radiation", unit: "MWh", typedUnit: "MWh_solar", fx: 0.932, tier: "F2", basis: "Petela radiation Exergy Factor" },
   custom: { label: "Custom", unit: "MWh", typedUnit: "", fx: 0.73, tier: "F1", needsCustomFactor: true, basis: "User-defined Exergy Factor" },
@@ -266,6 +268,10 @@ const fuelBasisGroups = {
   biogas: {
     label: "Biogas",
     keys: { LHV: "biogasLhv", HHV: "biogasHhv" },
+  },
+  syngas: {
+    label: "Syngas",
+    keys: { LHV: "syngasLhv", HHV: "syngasHhv" },
   },
 };
 

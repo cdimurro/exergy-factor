@@ -85,6 +85,8 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.equal(await page.locator("#compare-a-factor").inputValue(), "1.13");
     await page.selectOption("#compare-a-preset", "ammoniaLhv");
     assert.equal(await page.locator("#compare-a-factor").inputValue(), "1.07");
+    await page.selectOption("#compare-a-preset", "syngasLhv");
+    assert.equal(await page.locator("#compare-a-factor").inputValue(), "0.97");
     await page.selectOption("#compare-a-preset", "naturalGasHhv");
     await page.locator("#compare-a-basis-toggle").focus();
     await page.keyboard.press("Space");
@@ -364,13 +366,17 @@ test("multi-stream page evaluates portfolios, sample presets, CSV upload, and an
     assert.equal(await text(page, "#batch-kpi-energy"), "100 MWh");
     assert.equal(await text(page, "#batch-kpi-exergy"), "50.19 MWh");
     assert.equal(await text(page, "#batch-kpi-anergy"), "49.81 MWh");
+    assert.equal(await text(page, "#batch-chart-summary"), "50.2% Accessible · 49.8% Inaccessible");
+    assert.match(await text(page, "#batch-chart-legend"), /Accessible exergy: 50\.2%/);
+    assert.match(await text(page, "#batch-chart-legend"), /Inaccessible anergy: 49\.8%/);
 
     // Switch stream 1 to Methanol (LHV) and verify dropdown includes new energy forms
     const formValues = await page.evaluate(() => [...document.querySelectorAll("#batch-tbody select")][0].options.length);
-    assert.ok(formValues >= 30, `expected expanded batch energy forms, got ${formValues}`);
+    assert.ok(formValues >= 32, `expected expanded batch energy forms, got ${formValues}`);
     await page.locator("#batch-tbody select").first().selectOption("methanol_lhv");
     assert.equal(await text(page, "#batch-kpi-energy"), "100 MWh");
     assert.equal(await text(page, "#batch-kpi-exergy"), "55.39 MWh");
+    assert.equal(await text(page, "#batch-chart-summary"), "55.4% Accessible · 44.6% Inaccessible");
 
     // Download annotated CSV
     const pending = page.waitForEvent("download");
@@ -480,6 +486,8 @@ test("energy cost analysis compares three identical options across units and kee
     assert.equal(bars[2].label, "Methanol · Boiler");
     await page.selectOption("#opt-c-fuel", "ammonia");
     assert.equal((await values())[2].label, "Ammonia · Boiler");
+    await page.selectOption("#opt-c-fuel", "syngas");
+    assert.equal((await values())[2].label, "Syngas · Boiler");
     await page.selectOption("#opt-c-fuel", "bunker_fuel");
     assert.equal((await values())[2].label, "Bunker fuel · Boiler");
     await page.selectOption("#opt-c-fuel", "district_heat");

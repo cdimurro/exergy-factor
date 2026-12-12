@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://exergyfactor.com/batch.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261212a" />
-    <link rel="stylesheet" href="suite.css?v=20261202c" />
+    <link rel="stylesheet" href="suite.css?v=20261212b" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -114,6 +114,19 @@
               <span class="result-label">Inaccessible Anergy</span>
               <strong class="inaccessible" id="batch-kpi-anergy">—</strong>
             </div>
+          </section>
+
+          <section class="batch-quality-chart" id="batch-quality-chart" aria-label="Accessible exergy versus inaccessible anergy percentage" aria-live="polite">
+            <div class="batch-chart-head">
+              <span class="result-label">Accessible Exergy vs. Inaccessible Anergy</span>
+              <strong id="batch-chart-summary">—</strong>
+            </div>
+            <div class="batch-chart-track" role="img" aria-label="Stacked percentage bar of accessible exergy and inaccessible anergy">
+              <div class="batch-chart-seg is-accessible" id="batch-bar-exergy"></div>
+              <div class="batch-chart-seg is-interval" id="batch-bar-interval" hidden></div>
+              <div class="batch-chart-seg is-anergy" id="batch-bar-anergy"></div>
+            </div>
+            <div class="batch-chart-legend" id="batch-chart-legend"></div>
           </section>
 
           <div class="export-actions">

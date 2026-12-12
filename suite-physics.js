@@ -77,6 +77,8 @@
     biomass_hhv: { fx: 1.05, suffix: "_HHV_biomass", label: "Wood / Biomass (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "biomassHhv" },
     biogas_hhv: { fx: 0.94, suffix: "_HHV_biogas", label: "Biogas (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "biogasHhv" },
     biogas_lhv: { fx: 1.04, suffix: "_LHV_biogas", label: "Biogas (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "biogasLhv" },
+    syngas_hhv: { fx: 0.90, suffix: "_HHV_syngas", label: "Syngas (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "syngasHhv" },
+    syngas_lhv: { fx: 0.97, suffix: "_LHV_syngas", label: "Syngas (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "syngasLhv" },
     solar: { fx: null, suffix: "_solar", label: "Solar radiation", tier: "F2", basis: "Petela radiation model (5778 K)", calcForm: "solar" },
   };
 

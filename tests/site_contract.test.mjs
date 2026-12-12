@@ -302,6 +302,10 @@ test("consolidated Exergy Factor suite physics: IAPWS-97, resolver, distinguisha
   assert.equal(resAmmonia.fx, 1.07);
   assert.equal(resAmmonia.typed_unit, "MWh_LHV_NH3");
 
+  const resSyngas = S.resolvePhysicalState({ energy: 50, unit: "MWh", mode: "fuel", fuelKey: "syngas_lhv" }, dict);
+  assert.equal(resSyngas.fx, 0.97);
+  assert.equal(resSyngas.typed_unit, "MWh_LHV_syngas");
+
   const resRadiation = S.resolvePhysicalState({ energy: 100, unit: "MWh", sinkC: 20, mode: "radiation", radiationK: 5778 }, dict);
   assert.equal(resRadiation.fidelity_tier, "F2");
   assert.ok(resRadiation.fx > 0.93 && resRadiation.fx < 0.935);
