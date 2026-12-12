@@ -186,6 +186,22 @@ const comparePresets = {
   coalLhv: { label: "Coal LHV", unit: "MWh", typedUnit: "MWh_LHV_coal", fx: 1.05, tier: "F1", basis: "Lower heating value fuel basis" },
   crudeOilHhv: { label: "Crude oil HHV", unit: "MWh", typedUnit: "MWh_HHV_crude", fx: 1.00, tier: "F1", source: "Local illustrative HHV preset (not generated canonical data)", confidence: "illustrative_reference", basis: "Approximate crude oil chemical exergy factor on a higher heating value basis" },
   crudeOil: { label: "Crude oil", unit: "MWh", typedUnit: "MWh_LHV_crude", fx: 1.06, tier: "F1", basis: "Approximate crude oil chemical exergy factor" },
+  methanolHhv: { label: "Methanol HHV", unit: "MWh", typedUnit: "MWh_HHV_CH3OH", fx: 0.99, tier: "F1", basis: "Higher heating value methanol chemical exergy ratio (Szargut 1988)" },
+  methanolLhv: { label: "Methanol LHV", unit: "MWh", typedUnit: "MWh_LHV_CH3OH", fx: 1.13, tier: "F1", basis: "Lower heating value methanol chemical exergy ratio (Szargut 1988)" },
+  ammoniaHhv: { label: "Ammonia HHV", unit: "MWh", typedUnit: "MWh_HHV_NH3", fx: 0.88, tier: "F1", basis: "Higher heating value ammonia chemical exergy ratio (Szargut 1988)" },
+  ammoniaLhv: { label: "Ammonia LHV", unit: "MWh", typedUnit: "MWh_LHV_NH3", fx: 1.07, tier: "F1", basis: "Lower heating value ammonia chemical exergy ratio (Szargut 1988)" },
+  ethanolHhv: { label: "Ethanol HHV", unit: "MWh", typedUnit: "MWh_HHV_C2H5OH", fx: 0.99, tier: "F1", basis: "Higher heating value ethanol chemical exergy ratio (Szargut 1988)" },
+  ethanolLhv: { label: "Ethanol LHV", unit: "MWh", typedUnit: "MWh_LHV_C2H5OH", fx: 1.10, tier: "F1", basis: "Lower heating value ethanol chemical exergy ratio (Szargut 1988)" },
+  propaneHhv: { label: "Propane / LPG HHV", unit: "MWh", typedUnit: "MWh_HHV_C3H8", fx: 0.97, tier: "F1", basis: "Higher heating value propane/LPG chemical exergy ratio (Szargut 1988)" },
+  propaneLhv: { label: "Propane / LPG LHV", unit: "MWh", typedUnit: "MWh_LHV_C3H8", fx: 1.05, tier: "F1", basis: "Lower heating value propane/LPG chemical exergy ratio (Szargut 1988)" },
+  keroseneHhv: { label: "Kerosene / Jet fuel HHV", unit: "MWh", typedUnit: "MWh_HHV_kerosene", fx: 1.00, tier: "F1", basis: "Approximate kerosene/jet fuel chemical exergy factor on an HHV basis" },
+  keroseneLhv: { label: "Kerosene / Jet fuel LHV", unit: "MWh", typedUnit: "MWh_LHV_kerosene", fx: 1.07, tier: "F1", basis: "Approximate kerosene/jet fuel chemical exergy factor on an LHV basis" },
+  bunkerFuelHhv: { label: "Bunker fuel HHV", unit: "MWh", typedUnit: "MWh_HHV_bunker", fx: 1.00, tier: "F1", basis: "Approximate heavy fuel oil / marine bunker fuel chemical exergy factor (HHV)" },
+  bunkerFuelLhv: { label: "Bunker fuel LHV", unit: "MWh", typedUnit: "MWh_LHV_bunker", fx: 1.06, tier: "F1", basis: "Approximate heavy fuel oil / marine bunker fuel chemical exergy factor (LHV)" },
+  biomassHhv: { label: "Wood / Biomass HHV", unit: "MWh", typedUnit: "MWh_HHV_biomass", fx: 1.05, tier: "F1", basis: "Approximate dry wood/biomass chemical exergy factor (HHV; moisture matters)" },
+  biomassLhv: { label: "Wood / Biomass LHV", unit: "MWh", typedUnit: "MWh_LHV_biomass", fx: 1.15, tier: "F1", basis: "Approximate dry wood/biomass chemical exergy factor (LHV; Szargut-Styrylska)" },
+  biogasHhv: { label: "Biogas HHV", unit: "MWh", typedUnit: "MWh_HHV_biogas", fx: 0.94, tier: "F1", basis: "Approximate raw biogas chemical exergy factor on an HHV basis" },
+  biogasLhv: { label: "Biogas LHV", unit: "MWh", typedUnit: "MWh_LHV_biogas", fx: 1.04, tier: "F1", basis: "Approximate raw biogas chemical exergy factor on an LHV basis" },
 
   solar: { label: "Solar radiation", unit: "MWh", typedUnit: "MWh_solar", fx: 0.932, tier: "F2", basis: "Petela radiation Exergy Factor" },
   custom: { label: "Custom", unit: "MWh", typedUnit: "", fx: 0.73, tier: "F1", needsCustomFactor: true, basis: "User-defined Exergy Factor" },
@@ -218,6 +234,38 @@ const fuelBasisGroups = {
   crudeOil: {
     label: "Crude oil",
     keys: { LHV: "crudeOil", HHV: "crudeOilHhv" },
+  },
+  methanol: {
+    label: "Methanol",
+    keys: { LHV: "methanolLhv", HHV: "methanolHhv" },
+  },
+  ammonia: {
+    label: "Ammonia",
+    keys: { LHV: "ammoniaLhv", HHV: "ammoniaHhv" },
+  },
+  ethanol: {
+    label: "Ethanol",
+    keys: { LHV: "ethanolLhv", HHV: "ethanolHhv" },
+  },
+  propane: {
+    label: "Propane / LPG",
+    keys: { LHV: "propaneLhv", HHV: "propaneHhv" },
+  },
+  kerosene: {
+    label: "Kerosene / Jet fuel",
+    keys: { LHV: "keroseneLhv", HHV: "keroseneHhv" },
+  },
+  bunkerFuel: {
+    label: "Bunker fuel",
+    keys: { LHV: "bunkerFuelLhv", HHV: "bunkerFuelHhv" },
+  },
+  biomass: {
+    label: "Wood / Biomass",
+    keys: { LHV: "biomassLhv", HHV: "biomassHhv" },
+  },
+  biogas: {
+    label: "Biogas",
+    keys: { LHV: "biogasLhv", HHV: "biogasHhv" },
   },
 };
 

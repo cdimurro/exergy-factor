@@ -71,6 +71,20 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     await page.fill("#compare-a-factor", "0.73");
     assert.equal(await text(page, ".accessible >> nth=0"), "0.73 MWh");
     assert.match(await csv(page, "custom-happy"), /0.730/);
+    const btnMetrics = await page.evaluate(() => {
+      const btns = [...document.querySelectorAll("[data-compare-row='a'] .compare-row-action")];
+      return btns.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), top: r.top, height: r.height, width: r.width };
+      });
+    });
+    assert.equal(btnMetrics.length, 3);
+    assert.ok(btnMetrics.every((b) => Math.abs(b.top - btnMetrics[0].top) < 2), "Compare row action buttons should share one row");
+    assert.ok(btnMetrics.every((b) => Math.abs(b.height - btnMetrics[0].height) < 2 && b.width >= 160), "Compare row action buttons should match size");
+    await page.selectOption("#compare-a-preset", "methanolLhv");
+    assert.equal(await page.locator("#compare-a-factor").inputValue(), "1.13");
+    await page.selectOption("#compare-a-preset", "ammoniaLhv");
+    assert.equal(await page.locator("#compare-a-factor").inputValue(), "1.07");
     await page.selectOption("#compare-a-preset", "naturalGasHhv");
     await page.locator("#compare-a-basis-toggle").focus();
     await page.keyboard.press("Space");
@@ -303,6 +317,20 @@ test("processes page handles steam pressure, common processes, supply/return tem
     assert.equal(await page.locator("#resolve-mode").inputValue(), "dictionary");
     assert.match(await text(page, "#resolve-fx-out"), /^0\.\d+–0\.\d+$/);
 
+    // Fuel, cooling setpoint, radiation, and unknown-T estimation methods
+    await page.click("button[data-resolve-example='methanol']");
+    assert.equal(await page.locator("#resolve-mode").inputValue(), "fuel");
+    assert.equal(await text(page, "#resolve-fx-out"), "1.130");
+    await page.selectOption("#resolve-fuel", "ammonia_lhv");
+    assert.equal(await text(page, "#resolve-fx-out"), "1.070");
+    await page.click("button[data-resolve-example='solar']");
+    assert.equal(await page.locator("#resolve-mode").inputValue(), "radiation");
+    assert.match(await text(page, "#resolve-fx-out"), /^0\.93\d$/);
+    await page.selectOption("#resolve-mode", "cooling");
+    assert.match(await text(page, "#resolve-fx-out"), /^0\.0\d+$/);
+    await page.selectOption("#resolve-mode", "unknown");
+    assert.equal(await text(page, "#resolve-fx-out"), "0.000–1.000");
+
     // Calculator handoff from steam mode
     await page.click("button[data-resolve-example='steam10']");
     const calcHref = await page.locator("#resolve-open-calculator").getAttribute("href");
@@ -326,7 +354,7 @@ test("multi-stream page evaluates portfolios, sample presets, CSV upload, and an
     await page.click("button[data-batch-template='district']");
     assert.equal(await text(page, "#batch-kpi-energy"), "605 MWh");
 
-    // Upload custom CSV locally via hidden file input
+    // Upload custom CSV locally via hidden file input (including newly added fuel forms)
     await page.setInputFiles("#batch-csv-file", {
       name: "streams.csv",
       mimeType: "text/csv",
@@ -337,12 +365,19 @@ test("multi-stream page evaluates portfolios, sample presets, CSV upload, and an
     assert.equal(await text(page, "#batch-kpi-exergy"), "50.19 MWh");
     assert.equal(await text(page, "#batch-kpi-anergy"), "49.81 MWh");
 
+    // Switch stream 1 to Methanol (LHV) and verify dropdown includes new energy forms
+    const formValues = await page.evaluate(() => [...document.querySelectorAll("#batch-tbody select")][0].options.length);
+    assert.ok(formValues >= 30, `expected expanded batch energy forms, got ${formValues}`);
+    await page.locator("#batch-tbody select").first().selectOption("methanol_lhv");
+    assert.equal(await text(page, "#batch-kpi-energy"), "100 MWh");
+    assert.equal(await text(page, "#batch-kpi-exergy"), "55.39 MWh");
+
     // Download annotated CSV
     const pending = page.waitForEvent("download");
     await page.click("#batch-export-csv");
     const dl = await pending;
     const content = await fs.readFile(await dl.path(), "utf8");
-    assert.match(content, /Grid Power,electricity,40,MWh/);
+    assert.match(content, /Grid Power,methanol_lhv,40,MWh/);
     assert.match(content, /Hot Water,heat,60,MWh/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -438,6 +473,17 @@ test("energy cost analysis compares three identical options across units and kee
     assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "cop");
     bars = await values();
     assert.equal(bars[2].label, "Propane · Heat pump");
+
+    await page.selectOption("#opt-c-fuel", "methanol");
+    await page.selectOption("#opt-c-equip", "boiler");
+    bars = await values();
+    assert.equal(bars[2].label, "Methanol · Boiler");
+    await page.selectOption("#opt-c-fuel", "ammonia");
+    assert.equal((await values())[2].label, "Ammonia · Boiler");
+    await page.selectOption("#opt-c-fuel", "bunker_fuel");
+    assert.equal((await values())[2].label, "Bunker fuel · Boiler");
+    await page.selectOption("#opt-c-fuel", "district_heat");
+    assert.equal((await values())[2].label, "Heat · Boiler");
 
     // Reset restores defaults.
     await page.click("#reset-example");

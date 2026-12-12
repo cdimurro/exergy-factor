@@ -288,6 +288,24 @@ test("consolidated Exergy Factor suite physics: IAPWS-97, resolver, distinguisha
   assert.equal(resUnknown.fx_high, 1);
   assert.ok(resUnknown.next_question && resUnknown.next_question.length > 10);
 
+  const resCooling = S.resolvePhysicalState({ energy: 25, unit: "MWh", sinkC: 30, mode: "cooling", coldC: 7 }, dict);
+  assert.equal(resCooling.fidelity_tier, "F2");
+  assert.equal(resCooling.stream_type, "cooling");
+  assert.ok(Math.abs(resCooling.fx - (303.15 / 280.15 - 1)) < 1e-12);
+
+  const resMethanol = S.resolvePhysicalState({ energy: 50, unit: "MWh", mode: "fuel", fuelKey: "methanol_lhv" }, dict);
+  assert.equal(resMethanol.fidelity_tier, "F1");
+  assert.equal(resMethanol.fx, 1.13);
+  assert.equal(resMethanol.typed_unit, "MWh_LHV_CH3OH");
+
+  const resAmmonia = S.resolvePhysicalState({ energy: 50, unit: "MWh", mode: "fuel", fuelKey: "ammonia_lhv" }, dict);
+  assert.equal(resAmmonia.fx, 1.07);
+  assert.equal(resAmmonia.typed_unit, "MWh_LHV_NH3");
+
+  const resRadiation = S.resolvePhysicalState({ energy: 100, unit: "MWh", sinkC: 20, mode: "radiation", radiationK: 5778 }, dict);
+  assert.equal(resRadiation.fidelity_tier, "F2");
+  assert.ok(resRadiation.fx > 0.93 && resRadiation.fx < 0.935);
+
   // Distinguishability check
   const sep = S.assessBandDistinguishability({ minC: 60, maxC: 85 }, { minC: 120, maxC: 180 }, 20);
   assert.equal(sep.status, "strictly_separated");

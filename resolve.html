@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/resolve.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261202c" />
+    <link rel="stylesheet" href="styles.css?v=20261212a" />
     <link rel="stylesheet" href="suite.css?v=20261202c" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
@@ -78,6 +78,10 @@
                   <option value="steam" selected>Steam pressure</option>
                   <option value="dictionary">Common process</option>
                   <option value="measured">Supply &amp; return temperatures</option>
+                  <option value="cooling">Cooling setpoint temperature</option>
+                  <option value="fuel">Fuel or energy carrier</option>
+                  <option value="radiation">Solar or thermal radiation (Petela)</option>
+                  <option value="unknown">Unstated temperature (F0 bound)</option>
                 </select>
               </div>
 
@@ -125,6 +129,51 @@
                 <input id="resolve-return" type="number" step="any" value="55" placeholder="Optional" />
               </div>
 
+              <div class="field-row field-row-wide" id="panel-mode-cooling" hidden>
+                <div class="field-label">
+                  <label for="resolve-cold">Cold-Service Temperature</label>
+                </div>
+                <div class="input-pair">
+                  <input id="resolve-cold" type="number" step="any" value="7" />
+                  <select id="resolve-cold-unit" aria-label="Cooling temperature unit">
+                    <option value="C" selected>°C</option>
+                    <option value="F">°F</option>
+                    <option value="K">K</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row field-row-wide" id="panel-mode-fuel" hidden>
+                <div class="field-label">
+                  <label for="resolve-fuel">Fuel or Energy Carrier</label>
+                </div>
+                <select id="resolve-fuel" aria-label="Fuel or energy carrier"></select>
+              </div>
+
+              <div class="field-row" id="panel-mode-radiation-source" hidden>
+                <div class="field-label">
+                  <label for="resolve-radiation-preset">Radiation Source</label>
+                </div>
+                <select id="resolve-radiation-preset" aria-label="Radiation source">
+                  <option value="solar" selected>Solar (5,778 K)</option>
+                  <option value="custom">Custom emitter temperature</option>
+                </select>
+              </div>
+
+              <div class="field-row" id="panel-mode-radiation-temp" hidden>
+                <div class="field-label">
+                  <label for="resolve-radiation-temp">Emitter Temperature</label>
+                </div>
+                <div class="input-pair">
+                  <input id="resolve-radiation-temp" type="number" step="any" value="1200" />
+                  <select id="resolve-radiation-unit" aria-label="Emitter temperature unit">
+                    <option value="C" selected>°C</option>
+                    <option value="K">K</option>
+                    <option value="F">°F</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="field-row">
                 <div class="field-label">
                   <label for="resolve-unit">Unit</label>
@@ -147,7 +196,7 @@
                 <input id="resolve-energy" type="number" min="0" step="any" value="50" />
               </div>
 
-              <div class="field-row field-row-wide">
+              <div class="field-row field-row-wide" id="panel-mode-sink">
                 <div class="field-label">
                   <label for="resolve-sink">Sink Temperature</label>
                 </div>
@@ -204,6 +253,9 @@
           <button type="button" data-resolve-example="spaceheat">Space heating · 80 MWh</button>
           <button type="button" data-resolve-example="glass">Glass melting · 400 MWh</button>
           <button type="button" data-resolve-example="cooling">Chilled water cooling · 100 MWh</button>
+          <button type="button" data-resolve-example="methanol">Methanol fuel · 50 MWh</button>
+          <button type="button" data-resolve-example="ammonia">Ammonia fuel · 50 MWh</button>
+          <button type="button" data-resolve-example="solar">Solar radiation · 100 MWh</button>
         </div>
       </section>
     </main>
@@ -220,7 +272,7 @@
     </footer>
 
     <script src="data/temperature_dictionary.js?v=20261202c"></script>
-    <script src="suite-physics.js?v=20261202c"></script>
-    <script src="resolve.js?v=20261202c"></script>
+    <script src="suite-physics.js?v=20261212a"></script>
+    <script src="resolve.js?v=20261212a"></script>
   </body>
 </html>

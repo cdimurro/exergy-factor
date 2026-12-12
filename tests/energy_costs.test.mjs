@@ -231,4 +231,9 @@ test("compareOptions compares three identical option inputs across generic energ
   const missing = C.compareOptions([{ label: "Gas", price: 12, unit: "scf(natural gas)", heatContent: "", efficiency: "" }], "kWh");
   assert.equal(missing.options[0].inputReason, "Need heat content");
   assert.equal(missing.options[0].delivered, null);
+
+  assert.equal(C.FUEL_TYPES.bunker_fuel.label, "Bunker fuel");
+  assert.equal(C.FUEL_TYPES.methanol.label, "Methanol");
+  assert.equal(C.FUEL_TYPES.ammonia.label, "Ammonia");
+  assert.equal(C.FUEL_TYPES.district_heat.label, "Heat");
 });

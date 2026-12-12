@@ -11,6 +11,7 @@
 
   const FORM_OPTIONS = [
     ["electricity", "Electricity"],
+    ["mechanical", "Mechanical work"],
     ["heat", "Heat"],
     ["sensible_heat", "Heat (supply/return)"],
     ["steam_pressure", "Steam (bar g)"],
@@ -19,11 +20,53 @@
     ["unknown_heat", "Heat (unknown T)"],
     ["natural_gas_hhv", "Natural gas (HHV)"],
     ["natural_gas_lhv", "Natural gas (LHV)"],
-    ["hydrogen_hhv", "Hydrogen"],
-    ["diesel_lhv", "Diesel"],
-    ["coal_lhv", "Coal"],
-    ["solar", "Solar"],
+    ["hydrogen_hhv", "Hydrogen (HHV)"],
+    ["hydrogen_lhv", "Hydrogen (LHV)"],
+    ["methanol_hhv", "Methanol (HHV)"],
+    ["methanol_lhv", "Methanol (LHV)"],
+    ["ammonia_hhv", "Ammonia (HHV)"],
+    ["ammonia_lhv", "Ammonia (LHV)"],
+    ["ethanol_hhv", "Ethanol (HHV)"],
+    ["ethanol_lhv", "Ethanol (LHV)"],
+    ["propane_hhv", "Propane / LPG (HHV)"],
+    ["propane_lhv", "Propane / LPG (LHV)"],
+    ["diesel_lhv", "Diesel (LHV)"],
+    ["diesel_hhv", "Diesel (HHV)"],
+    ["gasoline_lhv", "Gasoline (LHV)"],
+    ["gasoline_hhv", "Gasoline (HHV)"],
+    ["kerosene_lhv", "Kerosene / Jet fuel (LHV)"],
+    ["kerosene_hhv", "Kerosene / Jet fuel (HHV)"],
+    ["bunker_fuel_lhv", "Bunker fuel (LHV)"],
+    ["bunker_fuel_hhv", "Bunker fuel (HHV)"],
+    ["crude_oil", "Crude oil (LHV)"],
+    ["crude_oil_hhv", "Crude oil (HHV)"],
+    ["coal_lhv", "Coal (LHV)"],
+    ["coal_hhv", "Coal (HHV)"],
+    ["biomass_lhv", "Wood / Biomass (LHV)"],
+    ["biomass_hhv", "Wood / Biomass (HHV)"],
+    ["biogas_hhv", "Biogas (HHV)"],
+    ["biogas_lhv", "Biogas (LHV)"],
+    ["solar", "Solar radiation"],
   ];
+
+  const CSV_FORM_ALIASES = {
+    natural_gas: "natural_gas_hhv",
+    hydrogen: "hydrogen_hhv",
+    methanol: "methanol_lhv",
+    ammonia: "ammonia_lhv",
+    ethanol: "ethanol_lhv",
+    propane: "propane_lhv",
+    lpg: "propane_lhv",
+    diesel: "diesel_lhv",
+    gasoline: "gasoline_lhv",
+    kerosene: "kerosene_lhv",
+    jet_fuel: "kerosene_lhv",
+    bunker_fuel: "bunker_fuel_lhv",
+    coal: "coal_lhv",
+    biomass: "biomass_lhv",
+    wood: "biomass_lhv",
+    biogas: "biogas_hhv",
+  };
 
   const UNIT_OPTIONS = ["MWh", "kWh", "GWh", "GJ", "MJ", "MMBtu", "therm", "boe"];
 
@@ -260,17 +303,20 @@
     }
     const ambient = Number($("batch-ambient-c").value);
     const sinkFallback = Number.isFinite(ambient) ? ambient : 20;
-    rows = parsed.map((rec, i) => ({
-      label: rec.label || rec.stream || rec.name || `Stream ${i + 1}`,
-      form: (rec.form || rec.stream_type || "heat").toLowerCase().trim(),
-      quantity: rec.quantity || rec.energy || rec.value || 10,
-      unit: rec.unit || "MWh",
-      source_c: rec.source_c !== undefined ? rec.source_c : (rec.temp_c !== undefined ? rec.temp_c : ""),
-      return_c: rec.return_c !== undefined ? rec.return_c : "",
-      pressure_barg: rec.pressure_barg !== undefined ? rec.pressure_barg : "",
-      process_id: rec.process_id || "",
-      sink_c: rec.sink_c !== undefined && rec.sink_c !== "" ? rec.sink_c : sinkFallback,
-    }));
+    rows = parsed.map((rec, i) => {
+      const rawForm = (rec.form || rec.stream_type || "heat").toLowerCase().trim();
+      return {
+        label: rec.label || rec.stream || rec.name || `Stream ${i + 1}`,
+        form: CSV_FORM_ALIASES[rawForm] || rawForm,
+        quantity: rec.quantity || rec.energy || rec.value || 10,
+        unit: rec.unit || "MWh",
+        source_c: rec.source_c !== undefined ? rec.source_c : (rec.temp_c !== undefined ? rec.temp_c : ""),
+        return_c: rec.return_c !== undefined ? rec.return_c : "",
+        pressure_barg: rec.pressure_barg !== undefined ? rec.pressure_barg : "",
+        process_id: rec.process_id || "",
+        sink_c: rec.sink_c !== undefined && rec.sink_c !== "" ? rec.sink_c : sinkFallback,
+      };
+    });
     status.hidden = false;
     status.className = "inline-notice";
     status.textContent = `Loaded ${rows.length} stream${rows.length === 1 ? "" : "s"} from CSV.`;

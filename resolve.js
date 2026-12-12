@@ -36,12 +36,32 @@
     if (match) select.value = match.process_id;
   }
 
+  function populateFuelSelect() {
+    const select = $("resolve-fuel");
+    if (!select || !S.FUEL_FACTORS) return;
+    select.innerHTML = "";
+    Object.entries(S.FUEL_FACTORS).forEach(([key, meta]) => {
+      if (meta.fx === null) return;
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = `${meta.label} (fx = ${S.formatFx(meta.fx, 3)})`;
+      select.appendChild(opt);
+    });
+    select.value = "natural_gas_hhv";
+  }
+
   function syncModeVisibility() {
     const mode = $("resolve-mode").value;
+    const radPreset = $("resolve-radiation-preset") ? $("resolve-radiation-preset").value : "solar";
     $("panel-mode-steam").hidden = mode !== "steam";
     $("panel-mode-dictionary").hidden = mode !== "dictionary";
     $("panel-mode-measured-supply").hidden = mode !== "measured";
     $("panel-mode-measured-return").hidden = mode !== "measured";
+    $("panel-mode-cooling").hidden = mode !== "cooling";
+    $("panel-mode-fuel").hidden = mode !== "fuel";
+    $("panel-mode-radiation-source").hidden = mode !== "radiation";
+    $("panel-mode-radiation-temp").hidden = mode !== "radiation" || radPreset !== "custom";
+    $("panel-mode-sink").hidden = mode === "fuel";
   }
 
   function formatFxDisplay(res) {
@@ -73,6 +93,40 @@
     return `${S.formatCompact(lo, 3)}–${S.formatCompact(hi, 3)} ${res.unit}`;
   }
 
+  function updateCalcLink(res) {
+    const calcLink = $("resolve-open-calculator");
+    if (res.calc_form) {
+      const params = new URLSearchParams({ form: res.calc_form, qty: String(res.energy), unit: res.unit });
+      calcLink.href = `index.html?${params.toString()}`;
+      calcLink.hidden = false;
+      return;
+    }
+    if (res.stream_type === "solar" && res.source_c === null) {
+      const params = new URLSearchParams({ form: "solar", qty: String(res.energy), unit: res.unit });
+      calcLink.href = `index.html?${params.toString()}`;
+      calcLink.hidden = false;
+      return;
+    }
+    const targetTemp = Number.isFinite(res.source_c)
+      ? res.source_c
+      : Number.isFinite(res.source_c_min)
+        ? res.source_c_min
+        : null;
+    if (targetTemp !== null) {
+      const params = new URLSearchParams({
+        form: res.stream_type === "cooling" ? "cooling" : "heat",
+        qty: String(res.energy),
+        unit: res.unit,
+        source: String(Number(targetTemp.toFixed(2))),
+        sink: String(Number(res.sink_c.toFixed(2))),
+      });
+      calcLink.href = `index.html?${params.toString()}`;
+      calcLink.hidden = false;
+    } else {
+      calcLink.hidden = true;
+    }
+  }
+
   function evaluateResolver() {
     syncModeVisibility();
     const errBox = $("resolve-error");
@@ -93,6 +147,16 @@
       const rVal = $("resolve-return").value;
       payload.measuredC = mVal === "" ? "" : S.toCelsius(mVal, mUnit);
       payload.returnC = rVal === "" ? "" : S.toCelsius(rVal, mUnit);
+    } else if (mode === "cooling") {
+      const cVal = $("resolve-cold").value;
+      payload.coldC = cVal === "" ? "" : S.toCelsius(cVal, $("resolve-cold-unit").value);
+    } else if (mode === "fuel") {
+      payload.fuelKey = $("resolve-fuel").value;
+    } else if (mode === "radiation") {
+      const radPreset = $("resolve-radiation-preset").value;
+      payload.radiationK = radPreset === "solar"
+        ? 5778
+        : S.toCelsius($("resolve-radiation-temp").value, $("resolve-radiation-unit").value) + 273.15;
     }
 
     try {
@@ -100,31 +164,11 @@
       lastResult = res;
       errBox.hidden = true;
       errBox.textContent = "";
-
       $("resolve-fx-out").textContent = formatFxDisplay(res);
       $("resolve-notation-out").textContent = res.notation;
       $("resolve-exergy-out").textContent = formatExergyDisplay(res);
       $("resolve-anergy-out").textContent = formatAnergyDisplay(res);
-
-      const calcLink = $("resolve-open-calculator");
-      const targetTemp = Number.isFinite(res.source_c)
-        ? res.source_c
-        : Number.isFinite(res.source_c_min)
-          ? res.source_c_min
-          : null;
-      if (targetTemp !== null) {
-        const params = new URLSearchParams({
-          form: res.stream_type === "cooling" ? "cooling" : "heat",
-          qty: String(res.energy),
-          unit: res.unit,
-          source: String(Number(targetTemp.toFixed(2))),
-          sink: String(Number(res.sink_c.toFixed(2))),
-        });
-        calcLink.href = `index.html?${params.toString()}`;
-        calcLink.hidden = false;
-      } else {
-        calcLink.hidden = true;
-      }
+      updateCalcLink(res);
     } catch (err) {
       lastResult = null;
       errBox.hidden = false;
@@ -168,6 +212,18 @@
       $("resolve-process").value = "chilled_water_hvac";
       $("resolve-energy").value = "100";
       $("resolve-sink").value = "30";
+    } else if (key === "methanol") {
+      $("resolve-mode").value = "fuel";
+      $("resolve-fuel").value = "methanol_lhv";
+      $("resolve-energy").value = "50";
+    } else if (key === "ammonia") {
+      $("resolve-mode").value = "fuel";
+      $("resolve-fuel").value = "ammonia_lhv";
+      $("resolve-energy").value = "50";
+    } else if (key === "solar") {
+      $("resolve-mode").value = "radiation";
+      $("resolve-radiation-preset").value = "solar";
+      $("resolve-energy").value = "100";
     }
     evaluateResolver();
   }
@@ -185,6 +241,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    populateFuelSelect();
     loadDictionary().then(() => {
       populateProcessSelect();
       const params = new URLSearchParams(window.location.search);
@@ -203,17 +260,10 @@
     });
 
     [
-      "resolve-mode",
-      "resolve-energy",
-      "resolve-unit",
-      "resolve-sink",
-      "resolve-sink-unit",
-      "resolve-pressure",
-      "resolve-pressure-unit",
-      "resolve-process",
-      "resolve-measured",
-      "resolve-return",
-      "resolve-measured-unit",
+      "resolve-mode", "resolve-energy", "resolve-unit", "resolve-sink", "resolve-sink-unit",
+      "resolve-pressure", "resolve-pressure-unit", "resolve-process", "resolve-measured",
+      "resolve-return", "resolve-measured-unit", "resolve-cold", "resolve-cold-unit",
+      "resolve-fuel", "resolve-radiation-preset", "resolve-radiation-temp", "resolve-radiation-unit",
     ].forEach((id) => {
       const el = $(id);
       if (el) {
@@ -229,36 +279,19 @@
     $("resolve-export-csv").addEventListener("click", () => {
       if (!lastResult) return;
       const headers = [
-        "resolution_tier",
-        "fidelity_tier",
-        "evidence_class",
-        "energy",
-        "unit",
-        "sink_c",
-        "fx",
-        "fx_low",
-        "fx_high",
-        "accessible_exergy_low",
-        "accessible_exergy_high",
-        "notation",
-        "method",
-        "citation",
+        "resolution_tier", "fidelity_tier", "evidence_class", "energy", "unit", "sink_c",
+        "fx", "fx_low", "fx_high", "accessible_exergy_low", "accessible_exergy_high",
+        "notation", "method", "citation",
       ];
       const row = [
-        lastResult.resolution_tier,
-        lastResult.fidelity_tier,
-        lastResult.evidence_class,
-        lastResult.energy,
-        lastResult.unit,
-        lastResult.sink_c,
+        lastResult.resolution_tier, lastResult.fidelity_tier, lastResult.evidence_class,
+        lastResult.energy, lastResult.unit, lastResult.sink_c,
         Number.isFinite(lastResult.fx) ? lastResult.fx.toFixed(6) : "",
         Number.isFinite(lastResult.fx_low) ? lastResult.fx_low.toFixed(6) : "",
         Number.isFinite(lastResult.fx_high) ? lastResult.fx_high.toFixed(6) : "",
         Number.isFinite(lastResult.accessible_exergy_low) ? lastResult.accessible_exergy_low.toFixed(6) : "",
         Number.isFinite(lastResult.accessible_exergy_high) ? lastResult.accessible_exergy_high.toFixed(6) : "",
-        lastResult.notation,
-        lastResult.method,
-        lastResult.citation || "",
+        lastResult.notation, lastResult.method, lastResult.citation || "",
       ];
       downloadFile("exergy-factor-process.csv", S.toCsv(headers, [row]), "text/csv;charset=utf-8");
     });

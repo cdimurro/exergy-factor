@@ -36,6 +36,23 @@
     gloss.textContent = `Plain-language equivalent: ${qty} ${unit} of ${desc} can do at most the work of ${workTxt} of electricity.`;
   }
 
+  const PAIRED_FORM_TOGGLE = {
+    naturalGasLhv: ["naturalGasHhv", false],
+    hydrogenLhv: ["hydrogen", false],
+    dieselHhv: ["dieselLhv", true],
+    gasolineHhv: ["gasolineLhv", true],
+    coalHhv: ["coalLhv", true],
+    crudeOilHhv: ["crudeOil", true],
+    methanolHhv: ["methanolLhv", true],
+    ammoniaHhv: ["ammoniaLhv", true],
+    ethanolHhv: ["ethanolLhv", true],
+    propaneHhv: ["propaneLhv", true],
+    keroseneHhv: ["keroseneLhv", true],
+    bunkerFuelHhv: ["bunkerFuelLhv", true],
+    biomassHhv: ["biomassLhv", true],
+    biogasLhv: ["biogasHhv", false],
+  };
+
   function applyQueryParams() {
     const params = new URLSearchParams(window.location.search);
     if (![...params.keys()].length) return;
@@ -50,6 +67,15 @@
       if (hasOpt) {
         $("energy-form").value = form;
         $("energy-form").dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (PAIRED_FORM_TOGGLE[form]) {
+        const [optVal, hhvChecked] = PAIRED_FORM_TOGGLE[form];
+        $("energy-form").value = optVal;
+        $("energy-form").dispatchEvent(new Event("change", { bubbles: true }));
+        const toggle = $("energy-basis-toggle");
+        if (toggle && toggle.checked !== hhvChecked) {
+          toggle.checked = hhvChecked;
+          toggle.dispatchEvent(new Event("change", { bubbles: true }));
+        }
       }
     }
     if (unit && $("energy-unit")) {

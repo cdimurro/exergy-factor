@@ -47,18 +47,37 @@
   };
 
   const FUEL_FACTORS = {
-    electricity: { fx: 1.0, suffix: "_e", label: "Electricity", tier: "F2", basis: "electrical work" },
-    mechanical: { fx: 1.0, suffix: "_m", label: "Mechanical work", tier: "F2", basis: "mechanical shaft work" },
-    natural_gas_hhv: { fx: 0.93, suffix: "_HHV_NG", label: "Natural gas (HHV)", tier: "F1", basis: "higher heating value (HHV)" },
-    natural_gas_lhv: { fx: 1.04, suffix: "_LHV_CH4", label: "Natural gas (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    hydrogen_hhv: { fx: 0.83, suffix: "_HHV_H2", label: "Hydrogen (HHV)", tier: "F1", basis: "higher heating value (HHV)" },
-    hydrogen_lhv: { fx: 0.985, suffix: "_LHV_H2", label: "Hydrogen (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    diesel_lhv: { fx: 1.07, suffix: "_LHV_diesel", label: "Diesel (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    diesel_hhv: { fx: 1.0, suffix: "_HHV_diesel", label: "Diesel (HHV)", tier: "F1", basis: "higher heating value (HHV)" },
-    gasoline_lhv: { fx: 1.07, suffix: "_LHV_gasoline", label: "Gasoline (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    coal_lhv: { fx: 1.09, suffix: "_LHV_coal", label: "Coal (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    crude_oil: { fx: 1.06, suffix: "_LHV_crude", label: "Crude oil (LHV)", tier: "F1", basis: "lower heating value (LHV)" },
-    solar: { fx: null, suffix: "_solar", label: "Solar radiation", tier: "F2", basis: "Petela radiation model (5778 K)" },
+    electricity: { fx: 1.0, suffix: "_e", label: "Electricity", tier: "F2", basis: "electrical work", calcForm: "electricity" },
+    mechanical: { fx: 1.0, suffix: "_m", label: "Mechanical work", tier: "F2", basis: "mechanical shaft work", calcForm: "mechanical" },
+    natural_gas_hhv: { fx: 0.93, suffix: "_HHV_NG", label: "Natural gas (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "naturalGasHhv" },
+    natural_gas_lhv: { fx: 1.04, suffix: "_LHV_CH4", label: "Natural gas (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "naturalGasLhv" },
+    hydrogen_hhv: { fx: 0.83, suffix: "_HHV_H2", label: "Hydrogen (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "hydrogen" },
+    hydrogen_lhv: { fx: 0.985, suffix: "_LHV_H2", label: "Hydrogen (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "hydrogenLhv" },
+    methanol_hhv: { fx: 0.99, suffix: "_HHV_CH3OH", label: "Methanol (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "methanolHhv" },
+    methanol_lhv: { fx: 1.13, suffix: "_LHV_CH3OH", label: "Methanol (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "methanolLhv" },
+    ammonia_hhv: { fx: 0.88, suffix: "_HHV_NH3", label: "Ammonia (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "ammoniaHhv" },
+    ammonia_lhv: { fx: 1.07, suffix: "_LHV_NH3", label: "Ammonia (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "ammoniaLhv" },
+    ethanol_hhv: { fx: 0.99, suffix: "_HHV_C2H5OH", label: "Ethanol (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "ethanolHhv" },
+    ethanol_lhv: { fx: 1.10, suffix: "_LHV_C2H5OH", label: "Ethanol (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "ethanolLhv" },
+    propane_hhv: { fx: 0.97, suffix: "_HHV_C3H8", label: "Propane / LPG (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "propaneHhv" },
+    propane_lhv: { fx: 1.05, suffix: "_LHV_C3H8", label: "Propane / LPG (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "propaneLhv" },
+    diesel_lhv: { fx: 1.07, suffix: "_LHV_diesel", label: "Diesel (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "dieselLhv" },
+    diesel_hhv: { fx: 1.0, suffix: "_HHV_diesel", label: "Diesel (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "dieselHhv" },
+    gasoline_lhv: { fx: 1.07, suffix: "_LHV_gasoline", label: "Gasoline (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "gasolineLhv" },
+    gasoline_hhv: { fx: 1.0, suffix: "_HHV_gasoline", label: "Gasoline (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "gasolineHhv" },
+    kerosene_lhv: { fx: 1.07, suffix: "_LHV_kerosene", label: "Kerosene / Jet fuel (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "keroseneLhv" },
+    kerosene_hhv: { fx: 1.0, suffix: "_HHV_kerosene", label: "Kerosene / Jet fuel (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "keroseneHhv" },
+    bunker_fuel_lhv: { fx: 1.06, suffix: "_LHV_bunker", label: "Bunker fuel (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "bunkerFuelLhv" },
+    bunker_fuel_hhv: { fx: 1.0, suffix: "_HHV_bunker", label: "Bunker fuel (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "bunkerFuelHhv" },
+    coal_lhv: { fx: 1.09, suffix: "_LHV_coal", label: "Coal (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "coalLhv" },
+    coal_hhv: { fx: 0.94, suffix: "_HHV_coal", label: "Coal (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "coalHhv" },
+    crude_oil: { fx: 1.06, suffix: "_LHV_crude", label: "Crude oil (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "crudeOil" },
+    crude_oil_hhv: { fx: 1.0, suffix: "_HHV_crude", label: "Crude oil (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "crudeOilHhv" },
+    biomass_lhv: { fx: 1.15, suffix: "_LHV_biomass", label: "Wood / Biomass (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "biomassLhv" },
+    biomass_hhv: { fx: 1.05, suffix: "_HHV_biomass", label: "Wood / Biomass (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "biomassHhv" },
+    biogas_hhv: { fx: 0.94, suffix: "_HHV_biogas", label: "Biogas (HHV)", tier: "F1", basis: "higher heating value (HHV)", calcForm: "biogasHhv" },
+    biogas_lhv: { fx: 1.04, suffix: "_LHV_biogas", label: "Biogas (LHV)", tier: "F1", basis: "lower heating value (LHV)", calcForm: "biogasLhv" },
+    solar: { fx: null, suffix: "_solar", label: "Solar radiation", tier: "F2", basis: "Petela radiation model (5778 K)", calcForm: "solar" },
   };
 
   function getKernel() {
@@ -222,6 +241,122 @@
     const unit = input.unit || "MWh";
     const sinkC = Number.isFinite(Number(input.sinkC)) ? Number(input.sinkC) : 20.0;
     const mode = input.mode || "auto";
+
+    // Tier 0 / explicit cooling, fuel, or radiation modes
+    if (mode === "cooling") {
+      const coldC = Number(input.coldC);
+      if (!Number.isFinite(coldC)) {
+        throw new RangeError("Enter a finite cooling setpoint temperature.");
+      }
+      const fx = kernel.cooling_exergy_factor_c(coldC, sinkC);
+      const exergy = energy * fx;
+      const typedUnit = `${unit}_cooling`;
+      const bracket = `[Tcold = ${formatCompact(coldC, 1)} °C, T0 = ${formatCompact(sinkC, 1)} °C]`;
+      return {
+        resolution_tier: "measured_temperature",
+        fidelity_tier: "F2",
+        evidence_class: "Reported",
+        stream_type: "cooling",
+        energy,
+        unit,
+        typed_unit: typedUnit,
+        source_c: coldC,
+        return_c: null,
+        sink_c: sinkC,
+        fx,
+        fx_low: fx,
+        fx_high: fx,
+        fx_high_open: false,
+        accessible_exergy: exergy,
+        accessible_exergy_low: exergy,
+        accessible_exergy_high: exergy,
+        inaccessible_anergy: kernel.inaccessible_anergy(energy, exergy),
+        notation: `${formatCompact(energy, 3)} ${typedUnit}, fx = ${formatFx(fx, 3)} ${bracket}`,
+        plain_gloss: formatPlainGloss({ quantity: energy, unit, descriptor: `${formatCompact(coldC, 1)} °C cooling`, fx, sinkC }),
+        method: "Carnot cooling (cold-service setpoint temperature)",
+        citation: "Second-law minimum cooling work: T0 / Tcold - 1.",
+        source_url: null,
+        next_question: null,
+      };
+    }
+
+    if (mode === "fuel") {
+      const fuelKey = String(input.fuelKey || "natural_gas_hhv").trim();
+      const meta = FUEL_FACTORS[fuelKey];
+      if (!meta || meta.fx === null) {
+        throw new RangeError("Select a supported fuel or energy carrier.");
+      }
+      const fx = meta.fx;
+      const exergy = energy * fx;
+      const typedUnit = `${unit}${meta.suffix}`;
+      const refNote = meta.tier === "F2" ? "" : " [Tchem = 25 °C]";
+      return {
+        resolution_tier: "fuel_carrier_lookup",
+        fidelity_tier: meta.tier,
+        evidence_class: "Derived",
+        stream_type: meta.tier === "F2" ? fuelKey : "fuel",
+        fuel_key: fuelKey,
+        calc_form: meta.calcForm || "custom",
+        energy,
+        unit,
+        typed_unit: typedUnit,
+        sink_c: 25,
+        fx,
+        fx_low: fx,
+        fx_high: fx,
+        fx_high_open: false,
+        accessible_exergy: exergy,
+        accessible_exergy_low: exergy,
+        accessible_exergy_high: exergy,
+        inaccessible_anergy: kernel.inaccessible_anergy(energy, exergy),
+        notation: `${formatCompact(energy, 3)} ${typedUnit}, fx = ${formatFx(fx, 3)}${refNote}`,
+        plain_gloss: formatPlainGloss({ quantity: energy, unit, descriptor: meta.label.toLowerCase(), fx, sinkC: 25 }),
+        method: `Carrier chemical/work reference factor (${meta.basis})`,
+        citation: "Standard thermochemical exergy ratio (Szargut 1988; quantity-and-quality carrier presets).",
+        source_url: null,
+        next_question: null,
+      };
+    }
+
+    if (mode === "radiation") {
+      const radK = input.radiationK !== undefined && input.radiationK !== "" && input.radiationK !== null
+        ? Number(input.radiationK)
+        : 5778;
+      const sinkK = sinkC + 273.15;
+      if (!Number.isFinite(radK) || radK <= 0 || radK <= sinkK) {
+        throw new RangeError("Emitter temperature must be above the sink temperature.");
+      }
+      const fx = kernel.petela_exergy_factor(sinkK, radK);
+      const exergy = energy * fx;
+      const isSolar = Math.abs(radK - 5778) < 1;
+      const typedUnit = `${unit}_solar`;
+      const bracket = `[Trad = ${formatCompact(radK, 0)} K, T0 = ${formatCompact(sinkC, 1)} °C]`;
+      return {
+        resolution_tier: "petela_radiation",
+        fidelity_tier: "F2",
+        evidence_class: "Derived",
+        stream_type: "solar",
+        energy,
+        unit,
+        typed_unit: typedUnit,
+        source_c: isSolar ? null : radK - 273.15,
+        sink_c: sinkC,
+        fx,
+        fx_low: fx,
+        fx_high: fx,
+        fx_high_open: false,
+        accessible_exergy: exergy,
+        accessible_exergy_low: exergy,
+        accessible_exergy_high: exergy,
+        inaccessible_anergy: kernel.inaccessible_anergy(energy, exergy),
+        notation: `${formatCompact(energy, 3)} ${typedUnit}, fx = ${formatFx(fx, 3)} ${bracket}`,
+        plain_gloss: formatPlainGloss({ quantity: energy, unit, descriptor: isSolar ? "solar radiation" : `${formatCompact(radK, 0)} K blackbody radiation`, fx, sinkC }),
+        method: "Petela (2003) blackbody radiation exergy factor",
+        citation: "Petela, R. (2003), Exergy of undiluted thermal radiation, Solar Energy 74(6):469-488.",
+        source_url: null,
+        next_question: null,
+      };
+    }
 
     // Tier 1: Measured / setpoint temperature (point or sensible supply/return)
     const measuredC =

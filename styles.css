@@ -594,6 +594,9 @@ select:disabled {
 }
 
 .export-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -602,8 +605,10 @@ select:disabled {
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  min-width: 132px;
+  min-width: 164px;
+  min-height: 40px;
   padding: 10px 18px;
+  white-space: nowrap;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
@@ -779,6 +784,55 @@ button,
 .compare-row select {
   min-height: 38px;
   font-size: 0.92rem;
+}
+
+.compare-row-actions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.compare-add-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.compare-row-action,
+#add-compare-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--teal-deep);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 164px;
+  min-height: 40px;
+  padding: 10px 18px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.compare-row-action:hover:not(:disabled),
+.compare-row-action:focus-visible:not(:disabled),
+#add-compare-row:hover:not(:disabled),
+#add-compare-row:focus-visible:not(:disabled) {
+  background: rgba(15, 118, 110, 0.08);
+  border-color: var(--teal);
+}
+
+.compare-row-action:disabled,
+#add-compare-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .compare-result {
@@ -1309,6 +1363,10 @@ button:disabled {
     grid-column: 2;
   }
 
+  .compare-page .compare-row > .compare-row-actions {
+    grid-column: 2;
+  }
+
   .compare-page .compare-side-label {
     width: 32px;
     height: 32px;
@@ -1443,8 +1501,15 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
-  .compare-page .compare-row > .field-row {
+  .compare-page .compare-row > .field-row,
+  .compare-page .compare-row > .compare-row-actions {
     grid-column: auto;
+  }
+
+  .compare-row-action,
+  #add-compare-row {
+    flex: 1 1 132px;
+    min-width: 0;
   }
 
   .compare-page .compare-side-label {
