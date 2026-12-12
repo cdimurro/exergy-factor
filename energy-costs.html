@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-ERkmV6Ev/E1VMG+AjBonr0KweNfySUwMykLCYgu6vNw='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy Costs | Exergy Factor</title>
+    <meta
+      name="description"
+      content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records."
+    />
+    <link rel="canonical" href="https://exergyfactor.com/energy-costs.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=20260824w" />
+    <link rel="stylesheet" href="suite.css?v=20261202a" />
+    <link rel="stylesheet" href="energy-costs.css?v=20261210a" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exergy Factor" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Energy Costs | Exergy Factor" />
+    <meta property="og:description" content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records." />
+    <meta property="og:url" content="https://exergyfactor.com/energy-costs.html" />
+    <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Energy Costs | Exergy Factor" />
+    <meta name="twitter:description" content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records." />
+    <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/energy-costs.html#webpage","url":"https://exergyfactor.com/energy-costs.html","name":"Energy Costs | Exergy Factor","description":"Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Energy Costs | Exergy Factor","item":"https://exergyfactor.com/energy-costs.html"}]}]}</script>
+  </head>
+  <body class="costs-page">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Exergy Factor calculator">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Exergy Factor</span>
+      </a>
+      <nav aria-label="Page navigation">
+        <a href="index.html">Calculate</a>
+        <a href="compare.html">Compare</a>
+        <a href="energy-costs.html" aria-current="page">Energy Costs</a>
+        <a href="resolve.html">Processes</a>
+        <a href="batch.html">Multi-Stream</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="api-key.html">API</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero costs-hero">
+        <div class="intro">
+          <p class="eyebrow">Energy Costs</p>
+          <h1>What does it cost to get the job done?</h1>
+          <p>
+            One job, three ways to serve it. Enter the rates you actually pay and the cheaper option becomes visible, per unit of work delivered rather than per unit bought.
+            Everything runs in your browser.
+          </p>
+        </div>
+
+        <section class="tool-card costs-card" aria-label="Local cost per job calculator">
+          <div class="costs-card-head">
+            <h2>Cost per job</h2>
+            <span class="costs-badge" id="example-badge">Example</span>
+            <button type="button" class="costs-reset" id="reset-example">Reset to example</button>
+          </div>
+
+          <form id="cost-form" class="costs-form">
+            <section class="input-section costs-inputs">
+              <h3>The job</h3>
+
+              <div class="field-row">
+                <div class="field-label"><label for="job-type">Job</label></div>
+                <select id="job-type">
+                  <option value="wash" selected>Wash water 15 -&gt; 55 C</option>
+                  <option value="space">Space heating 20 -&gt; 45 C</option>
+                  <option value="process">Process heat 80 -&gt; 120 C</option>
+                  <option value="cold">Cold store cooling 2 -&gt; 30 C</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+
+              <div class="field-row">
+                <div class="field-label"><label for="duty-mwh">Duty load</label></div>
+                <div class="input-pair">
+                  <input id="duty-mwh" type="number" min="0" step="any" inputmode="decimal" value="4000" />
+                  <select id="duty-unit" aria-label="Duty unit">
+                    <option value="MWh_th/yr" selected>MWh_th/yr</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-label"><label for="production-litres">Production throughput</label></div>
+                <div class="input-pair">
+                  <input id="production-litres" type="number" min="0" step="any" inputmode="decimal" value="100000000" />
+                  <select id="production-unit" aria-label="Production unit">
+                    <option value="L" selected>L</option>
+                  </select>
+                </div>
+                <p class="costs-hint" id="production-hint">40 kWh_th per 1,000 L processed</p>
+              </div>
+
+              <div class="field-row">
+                <div class="field-label"><label for="cost-scope">Scope</label></div>
+                <select id="cost-scope">
+                  <option value="energy" selected>Energy charges only</option>
+                  <option value="operating">Operating cost</option>
+                  <option value="lifetime">Lifetime cost</option>
+                </select>
+              </div>
+
+              <div class="field-row" id="other-annual-row" hidden>
+                <div class="field-label"><label for="other-annual">Other annual cost</label></div>
+                <div class="input-pair">
+                  <input id="other-annual" type="number" min="0" step="any" inputmode="decimal" value="0" />
+                  <select id="other-annual-unit" aria-label="Other annual cost unit">
+                    <option value="USD/yr" selected>USD/yr</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row" id="capital-annual-row" hidden>
+                <div class="field-label"><label for="capital-annual">Capital recovery</label></div>
+                <div class="input-pair">
+                  <input id="capital-annual" type="number" min="0" step="any" inputmode="decimal" value="0" />
+                  <select id="capital-annual-unit" aria-label="Capital recovery unit">
+                    <option value="USD/yr" selected>USD/yr</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-label"><span>Currency and reference</span></div>
+                <div class="costs-static">
+                  <select id="cost-currency" aria-label="Currency">
+                    <option value="USD" selected>USD</option>
+                  </select>
+                  <span class="costs-chip">T0 = 20 &deg;C</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="input-section costs-inputs">
+              <h3>Option A &middot; Natural gas boiler</h3>
+              <div class="field-row">
+                <div class="field-label"><label for="gas-price">Gas price</label></div>
+                <div class="input-pair">
+                  <input id="gas-price" type="number" min="0" step="any" inputmode="decimal" value="12" />
+                  <select id="gas-unit" aria-label="Gas price unit">
+                    <option value="MMBtu_IT" selected>MMBtu_IT</option>
+                    <option value="MWh">MWh</option>
+                    <option value="kWh">kWh</option>
+                    <option value="therm">therm</option>
+                    <option value="GJ">GJ</option>
+                    <option value="scf(natural gas)">scf(natural gas)</option>
+                    <option value="Mcf(natural gas)">Mcf(natural gas)</option>
+                    <option value="MMcf(natural gas)">MMcf(natural gas)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row" id="gas-heat-content-row" hidden>
+                <div class="field-label"><label for="gas-heat-content">Gas heat content</label></div>
+                <div class="input-pair">
+                  <input id="gas-heat-content" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1036" />
+                  <select id="gas-heat-content-unit" aria-label="Gas heat content unit">
+                    <option value="Btu/scf" selected>Btu/scf</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-label"><label for="gas-efficiency">Conversion efficiency</label></div>
+                <div class="input-pair">
+                  <input id="gas-efficiency" type="number" min="0" max="100" step="any" inputmode="decimal" value="80" />
+                  <select id="gas-efficiency-unit" aria-label="Efficiency unit">
+                    <option value="%" selected>%</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-label">
+                  <span id="gas-basis-label">Boiler basis</span>
+                  <button class="info-button" type="button" aria-label="Boiler basis help" data-tooltip="The basis your gas price and boiler efficiency are stated on. HHV is the higher heating value, the usual US utility basis. LHV needs the LHV/HHV ratio of the fuel to convert an HHV rate.">&#9432;</button>
+                </div>
+                <div class="basis-control">
+                  <span class="basis-control-label">Entered as</span>
+                  <label class="basis-switch">
+                    <span aria-hidden="true">HHV</span>
+                    <input id="gas-basis-toggle" type="checkbox" role="switch" aria-label="Boiler basis" />
+                    <span class="basis-switch-track" aria-hidden="true"></span>
+                    <span aria-hidden="true">LHV</span>
+                  </label>
+                </div>
+              </div>
+              <div class="field-row" id="gas-ratio-row" hidden>
+                <div class="field-label"><label for="gas-ratio">LHV/HHV ratio</label></div>
+                <div class="input-pair">
+                  <input id="gas-ratio" type="number" min="0" max="1" step="any" inputmode="decimal" placeholder="e.g. 0.90" />
+                  <select id="gas-ratio-unit" aria-label="LHV/HHV ratio unit">
+                    <option value="LHV/HHV" selected>LHV/HHV</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="input-section costs-inputs">
+              <h3>Option B &middot; Heat pump on rejected heat</h3>
+              <div class="field-row">
+                <div class="field-label"><label for="electric-price">Electricity price</label></div>
+                <div class="input-pair">
+                  <input id="electric-price" type="number" min="0" step="any" inputmode="decimal" value="0.105" />
+                  <select id="electric-unit" aria-label="Electricity price unit">
+                    <option value="kWh" selected>kWh</option>
+                    <option value="MWh">MWh</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-label">
+                  <label for="cop">COP</label>
+                  <button class="info-button" type="button" aria-label="COP help" data-tooltip="3 units of heat delivered for each unit of electricity used.">&#9432;</button>
+                </div>
+                <input id="cop" type="number" min="0" step="any" inputmode="decimal" value="3" />
+              </div>
+              <div class="field-row">
+                <div class="field-label"><label for="peak-kw">Electric peak check</label></div>
+                <div class="input-pair">
+                  <input id="peak-kw" type="number" min="0" step="any" inputmode="decimal" value="0" placeholder="peak kW" />
+                  <input id="peak-rate" type="number" min="0" step="any" inputmode="decimal" value="15" aria-label="Demand charge per kW-month" />
+                </div>
+                <p class="costs-hint">Billing peak kW &times; $/kW-mo</p>
+              </div>
+            </section>
+
+            <section class="input-section costs-inputs">
+              <h3>Option C &middot; Electric resistance</h3>
+              <div class="field-row">
+                <div class="field-label">
+                  <label class="checkline" for="resistance-toggle">
+                    <input id="resistance-toggle" type="checkbox" checked />
+                    <span>Show resistance comparison</span>
+                  </label>
+                </div>
+                <p class="costs-hint" id="resistance-hint">$0.105/kWh at 100%: $105.00/MWh, $4.20/1,000 L</p>
+              </div>
+            </section>
+          </form>
+
+          <div class="costs-tabs" role="tablist" aria-label="Cost denominator">
+            <button type="button" role="tab" id="tab-fuel" data-denominator="fuel" aria-selected="false">Fuel bought</button>
+            <button type="button" role="tab" id="tab-delivered" data-denominator="delivered" aria-selected="true">Heat delivered</button>
+            <button type="button" role="tab" id="tab-service" data-denominator="service" aria-selected="false">Per 1,000 L processed</button>
+          </div>
+          <p class="costs-cue" id="service-cue" hidden>Enter a production volume above 0 to price the job per 1,000 L processed.</p>
+
+          <div class="costs-bars" id="cost-bars" aria-live="polite"></div>
+          <p class="costs-conclusion" id="cost-conclusion"></p>
+
+          <details class="costs-details">
+            <summary>How we got this</summary>
+            <div id="cost-breakdown"></div>
+          </details>
+
+          <div class="costs-actions">
+            <a class="primary-link" href="energy-costs-desk.html">Check my bill or quote &rarr;</a>
+            <a class="secondary-action-link" href="#browse-data">Browse data</a>
+          </div>
+        </section>
+      </section>
+
+      <section id="browse-data" class="section costs-browse">
+        <div class="section-heading">
+          <p class="eyebrow">Public database</p>
+          <h2>Browse prices, services, equipment and energy records.</h2>
+        </div>
+
+        <div class="browse-shell">
+          <div class="browse-tabs" role="tablist" aria-label="Database tables" id="browse-tabs">
+            <button type="button" role="tab" data-table="price" aria-selected="false">Prices</button>
+            <button type="button" role="tab" data-table="service" aria-selected="true">Services</button>
+            <button type="button" role="tab" data-table="equipment" aria-selected="false">Equipment &amp; projects</button>
+            <button type="button" role="tab" data-table="available_heat" aria-selected="false">Available heat</button>
+            <button type="button" role="tab" data-table="record" aria-selected="false">Energy records</button>
+          </div>
+
+          <div class="browse-toolbar">
+            <label class="browse-field">
+              <span>Region / State</span>
+              <select id="filter-geo"><option value="">All regions</option></select>
+            </label>
+            <label class="browse-field">
+              <span>Carrier</span>
+              <select id="filter-carrier"><option value="">All carriers</option></select>
+            </label>
+            <label class="browse-field">
+              <span>Max temp (&deg;C)</span>
+              <input id="filter-max-temp" type="number" step="any" inputmode="decimal" placeholder="any" />
+            </label>
+            <label class="browse-field browse-field-wide">
+              <span>Search</span>
+              <input id="filter-search" type="search" placeholder="place, utility, job, equipment" />
+            </label>
+            <div class="browse-toolbar-actions">
+              <button type="button" id="clear-filters" class="browse-button">Clear filters</button>
+              <button type="button" id="export-visible-csv" class="browse-button">Export CSV</button>
+            </div>
+          </div>
+
+          <p class="browse-status" id="browse-status" aria-live="polite"></p>
+
+          <div class="browse-table-wrap">
+            <table class="browse-table" id="browse-table">
+              <thead id="browse-head"></thead>
+              <tbody id="browse-body"></tbody>
+            </table>
+          </div>
+
+          <div class="browse-empty" id="browse-empty" hidden>
+            <strong>0 results</strong>
+            <button type="button" class="browse-button" id="clear-filters-empty">Clear filters</button>
+          </div>
+
+          <div class="browse-detail" id="browse-detail" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="paper-strip">
+      <div>
+        <h2>Download the full dataset</h2>
+        <p>
+          Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.
+        </p>
+        <p class="legal-links"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p>
+      </div>
+      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+    </footer>
+
+    <script src="energy-costs-core.js?v=20261210a"></script>
+    <script src="data/companion_snapshot.js?v=20261210a"></script>
+    <script src="energy-costs.js?v=20261210a"></script>
+  </body>
+</html>

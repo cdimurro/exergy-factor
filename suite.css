@@ -1,5 +1,29 @@
 /* Minimal extensions matching styles.css Calculate & Compare layout */
 
+/* Seven destinations share one row now that Energy Costs sits after Compare.
+   The shared nav gap scales with the window, which pushed the row past the
+   header on a 1280 px desktop, so the suite tightens it and keeps the links on
+   one line until the header stacks at its own breakpoint. */
+@media (min-width: 721px) {
+  nav {
+    gap: clamp(12px, 1.6vw, 30px);
+    padding-right: clamp(0px, 1.4vw, 22px);
+    font-size: clamp(0.86rem, 0.78vw + 0.2rem, 1rem);
+  }
+}
+
+.costs-context-link {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.costs-context-link a {
+  color: var(--teal-deep);
+  font-weight: 650;
+}
+
 .suite-calc-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

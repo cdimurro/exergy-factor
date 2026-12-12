@@ -62,6 +62,21 @@ def sync(ledger_root: Path) -> None:
         encoding="utf-8",
     )
 
+    # The companion snapshot (prices, service benchmarks, equipment maps) is
+    # optional: the Energy Costs browser falls back to the checked-in starter
+    # snapshot when the ledger has not published one yet.
+    companion_files = {}
+    for name in ("companion_snapshot.json", "companion_snapshot.js"):
+        source = ledger_root / "web" / "data" / name
+        if not source.is_file():
+            continue
+        if name.endswith(".json"):
+            payload = json.loads(source.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                raise SystemExit(f"{name} is not a JSON object")
+        shutil.copy2(source, data_dir / name)
+        companion_files[name] = sha256_file(data_dir / name)
+
     manifest = {
         "synced_from": str(ledger_root.name),
         "spec_version": bundle_payload.get("meta", {}).get("spec_version", "0.2"),
@@ -75,6 +90,8 @@ def sync(ledger_root: Path) -> None:
             "exergy_ledger.parquet": sha256_file(parquet_dst),
         },
     }
+    if companion_files:
+        manifest["files"].update(companion_files)
     (data_dir / "suite_data_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )

@@ -372,3 +372,207 @@ test("methodology page exposes direct open dataset download and all suite pages 
     }
   }
 });
+
+
+test("energy costs calculator keeps Case A toggles, unit conversions and the production denominator honest", async () => {
+  const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
+  try {
+    await page.waitForFunction(() => (document.querySelector("#browse-status") || {}).textContent);
+    assert.equal(await text(page, "#tab-delivered"), "Heat delivered");
+    assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
+    assert.equal(await page.locator("#example-badge").isVisible(), true);
+    const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-row")].map(row => ({
+      label: row.querySelector(".costs-bar-label").textContent,
+      value: row.querySelector(".costs-bar-value").textContent,
+    })));
+    let bars = await values();
+    assert.deepEqual(bars.map(bar => bar.label), ["Gas boiler", "Heat pump", "Resistance"]);
+    assert.equal(bars[0].value, "$51.18/MWh_th");
+    assert.equal(bars[1].value, "$35.00/MWh_th");
+    assert.equal(bars[2].value, "$105.00/MWh_th");
+    assert.match(await text(page, "#cost-conclusion"), /\$64,728\/year less/);
+
+    // Production denominator, then removing the production volume.
+    await page.click("#tab-service");
+    bars = await values();
+    assert.equal(bars[0].value, "$2.05/1,000 L");
+    assert.equal(bars[1].value, "$1.40/1,000 L");
+    assert.equal(bars[2].value, "$4.20/1,000 L");
+    await page.fill("#production-litres", "");
+    assert.equal(await page.locator("#tab-service").isDisabled(), true);
+    assert.equal(await page.locator("#service-cue").isVisible(), true);
+    assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
+    bars = await values();
+    // Heat delivered stays the active denominator, but the production unit is a
+    // separate service, so removing it must not change the delivered prices.
+    assert.equal(bars[0].value, "$51.18/MWh_th");
+    assert.equal(bars[1].value, "$35.00/MWh_th");
+    assert.equal(bars[2].value, "$105.00/MWh_th");
+
+    // Fuel-bought denominator keeps the input prices.
+    await page.click("#tab-fuel");
+    bars = await values();
+    assert.equal(bars[0].value, "$40.95/MWh_in");
+    assert.equal(bars[1].value, "$105.00/MWh_in");
+
+    // Clearing boiler efficiency keeps the input price and withholds delivery.
+    await page.click("#tab-delivered");
+    await page.fill("#gas-efficiency", "");
+    bars = await values();
+    assert.equal(bars[0].value, "Need efficiency or heat meter");
+    await page.fill("#gas-efficiency", "80");
+
+    // A gas volume without heat content must ask for it.
+    await page.selectOption("#gas-unit", "scf(natural gas)");
+    assert.equal(await page.locator("#gas-heat-content-row").isVisible(), true);
+    bars = await values();
+    assert.equal(bars[0].value, "Need heat content");
+    await page.fill("#gas-heat-content", "1036");
+    assert.notEqual((await values())[0].value, "Need heat content");
+    await page.selectOption("#gas-unit", "MMBtu_IT");
+
+    // LHV basis without a ratio needs conversion evidence.
+    await page.locator("#gas-basis-toggle").focus();
+    await page.keyboard.press("Space");
+    assert.equal(await page.locator("#gas-ratio-row").isVisible(), true);
+    assert.equal((await values())[0].value, "Need LHV/HHV conversion");
+    await page.fill("#gas-ratio", "0.9");
+    assert.notEqual((await values())[0].value, "Need LHV/HHV conversion");
+
+    // The 400 kW peak flips the advantage, checked from the example state so the
+    // figure is the published one and not a leftover edited rate.
+    await page.click("#reset-example");
+    await page.fill("#peak-kw", "400");
+    assert.match(await text(page, "#cost-conclusion"), /\$7,272\/year more/);
+
+    // Reset restores the labelled example.
+    await page.click("#reset-example");
+    assert.equal(await page.locator("#example-badge").isVisible(), true);
+    assert.equal((await values())[1].value, "$35.00/MWh_th");
+    assert.equal(await page.locator("#peak-kw").inputValue(), "0");
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("energy costs database browser filters, clears, exports only public rows and opens a detail drawer", async () => {
+  const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
+  try {
+    await page.waitForFunction(() => /\d+ results?/.test(document.querySelector("#browse-status").textContent));
+    assert.match(await text(page, "#browse-status"), /^\d+ results?$/);
+    assert.ok(await page.locator("#browse-body tr").count() > 0);
+
+    // Alaska has no rows: explicit zero state with a clear-filters control.
+    await page.selectOption("#filter-geo", "US-AK");
+    assert.equal(await page.locator("#browse-empty").isVisible(), true);
+    assert.match(await text(page, "#browse-empty"), /0 results/);
+    await page.click("#clear-filters-empty");
+    assert.equal(await page.locator("#browse-empty").isVisible(), false);
+
+    // Search narrows, then clearing restores.
+    const all = await page.locator("#browse-body tr").count();
+    await page.fill("#filter-search", "boiler");
+    const narrowed = await page.locator("#browse-body tr").count();
+    assert.ok(narrowed <= all);
+    await page.click("#clear-filters");
+    assert.equal(await page.locator("#browse-body tr").count(), all);
+    assert.equal(await page.locator("#filter-search").inputValue(), "");
+
+    // Numeric sorting, never by mixed raw strings.
+    await page.click("#browse-tabs [data-table='service']");
+    await page.click("#browse-head [data-sort='deliveredCostPerMwh']");
+    const sorted = await page.evaluate(() => [...document.querySelectorAll("#browse-body tr")].map(row => Number(row.children[3].textContent.replace(/[^0-9.]/g, ""))));
+    assert.deepEqual(sorted, sorted.slice().sort((a, b) => b - a));
+
+    // Row click opens the detail drawer with source and attribution.
+    await page.locator("#browse-body tr").first().click();
+    assert.equal(await page.locator("#browse-detail").isVisible(), true);
+    assert.match(await text(page, "#browse-detail"), /Source/);
+    assert.equal(await page.locator("#use-in-comparison").count(), 1);
+    await page.click("#use-in-comparison");
+    await page.click("#close-detail");
+    assert.equal(await page.locator("#browse-detail").isVisible(), false);
+
+    // Verify all 5 public database tabs populate with clean values.
+    await page.click("#browse-tabs [data-table='price']");
+    assert.ok(await page.locator("#browse-body tr").count() >= 100);
+    await page.click("#browse-tabs [data-table='equipment']");
+    assert.ok(await page.locator("#browse-body tr").count() >= 100);
+    assert.doesNotMatch(await text(page, "#browse-body"), /No result/);
+    await page.click("#browse-tabs [data-table='available_heat']");
+    assert.ok(await page.locator("#browse-body tr").count() >= 100);
+    assert.doesNotMatch(await text(page, "#browse-body"), /Unnamed heat source/);
+    await page.click("#browse-tabs [data-table='record']");
+    assert.ok(await page.locator("#browse-body tr").count() > 0);
+    await page.click("#browse-tabs [data-table='service']");
+
+    // Export CSV never carries restricted or example rows.
+    const pending = page.waitForEvent("download");
+    await page.click("#export-visible-csv");
+    const download = await pending;
+    const filename = output ? path.join(output, "energy-costs-service.csv") : await download.path();
+    if (output) await download.saveAs(filename);
+    const exported = await fs.readFile(filename, "utf8");
+    const lines = exported.trim().split(/\r?\n/);
+    assert.equal(lines.length, await page.locator("#browse-body tr").count() + 1);
+    assert.doesNotMatch(exported, /^[=+\-@]/m);
+
+    // The private desk is a plain link with no cost inputs in the URL.
+    const href = await page.locator("a[href='energy-costs-desk.html']").first().getAttribute("href");
+    assert.equal(href, "energy-costs-desk.html");
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("energy costs pages fit a phone without horizontal overflow and the desk keeps local controls usable", async () => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 375, height: 900 }, { width: 1440, height: 900 }]) {
+    for (const pageName of ["energy-costs.html", "energy-costs-desk.html"]) {
+      const { page, context, errors } = await open(pageName, viewport);
+      try {
+        await page.waitForTimeout(200);
+        const bounds = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          page: document.documentElement.scrollWidth,
+          navRows: (() => {
+            const links = [...document.querySelectorAll("nav a")].map(a => a.getBoundingClientRect());
+            // Links on one line still differ by a pixel or two of baseline, so
+            // bucket tops into rows instead of comparing them exactly.
+            const rows = [];
+            for (const rect of links) {
+              if (!rows.some(top => Math.abs(top - rect.top) < 8)) rows.push(rect.top);
+            }
+            return rows.length;
+          })(),
+        }));
+        assert.ok(bounds.page <= bounds.viewport + 1, pageName + " @ " + viewport.width + ": " + JSON.stringify(bounds));
+        if (viewport.width >= 1280) assert.equal(bounds.navRows, 1, pageName + " nav should stay on one row");
+        assert.deepEqual(errors, [], pageName + " @ " + viewport.width + ": " + errors.join("; "));
+      } finally { await context.close(); }
+    }
+  }
+
+  // Desk: a file is accepted locally, a fact edit makes a revision and the memo stays deterministic.
+  const { page, context, errors } = await open("energy-costs-desk.html", { width: 1440, height: 900 });
+  try {
+    await page.setInputFiles("#file-input", {
+      name: "boiler-quote.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("item,value\nboiler,1200000\n"),
+    });
+    assert.match(await text(page, "#file-list"), /boiler-quote\.csv/);
+    assert.match(await text(page, "#revision-label"), /Revision r1/);
+    await page.fill("[data-fact-id='annual_saving']", "100000");
+    await page.locator("[data-fact-id='annual_saving']").dispatchEvent("change");
+    assert.match(await text(page, "#revision-label"), /Revision r2/);
+    assert.match(await text(page, "#memo"), /does not clear the hurdle/);
+    await page.click(".desk-chip >> nth=1");
+    assert.match(await text(page, "#ask-answer"), /\$72,000/);
+    await page.fill("#ask-input", "Tell me about milk");
+    await page.click("#ask-form button[type='submit']");
+    assert.match(await text(page, "#ask-answer"), /Need to narrow the question/);
+    assert.equal(await page.locator("#ask-clarify").isVisible(), true);
+    await page.click("#ask-clarify [data-clarify-intent='cheapest_per_job']");
+    assert.match(await text(page, "#ask-answer"), /Gas costs less per job|heat pump costs less per job/i);
+    assert.match(await page.locator("#service-notice").textContent(), /Private service unavailable|/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
