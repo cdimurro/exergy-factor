@@ -10,6 +10,7 @@
     <link rel="canonical" href="https://exergyfactor.com/privacy.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20260824j" />
+    <link rel="stylesheet" href="suite.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -34,9 +35,13 @@
         <span class="brand-mark" aria-hidden="true"></span><span>Exergy Factor</span>
       </a>
       <nav aria-label="Page navigation">
-        <a href="index.html">Calculate</a><a href="compare.html">Compare</a>
-        <a href="methodology.html">Methodology</a><a href="api-key.html">API</a>
-        <a href="paper/quantity-and-quality-standard-reporting-framework.pdf">Paper</a>
+        <a href="index.html">Calculate</a>
+        <a href="compare.html">Compare</a>
+        <a href="energy-costs.html">Energy Costs</a>
+        <a href="resolve.html">Processes</a>
+        <a href="batch.html">Multi-Stream</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="api-key.html">API</a>
       </nav>
     </header>
     <main>
@@ -46,12 +51,14 @@
       </section>
       <section class="section"><div class="method-stack">
         <article><h2>Calculator data</h2><p>The calculator runs in your browser. The site does not send calculator inputs or results to an Exergy Factor server and does not currently use advertising, analytics, tracking cookies, or browser storage.</p></article>
+        <article><h2>Energy Costs calculator</h2><p>The Energy Costs calculator and database browser also run entirely in your browser. Entered prices, efficiencies, production volumes and filters are never sent to a server and are not stored between visits.</p></article>
+        <article><h2>Private workspace</h2><p>The Energy Costs private workspace is a separate members-only application. Files you choose to submit there are governed by its own notice, shown before submission, and are not part of the public calculator. This page does not cover them, and nothing entered on a public page is transferred to it automatically.</p></article>
         <article><h2>Hosting records</h2><p>The hosting provider may retain ordinary request logs such as IP address, browser information, requested URL, and timestamp for security and operations under its own policies.</p></article>
         <article><h2>Hosted API</h2><p>The public beta is keyless and does not collect email addresses, names, organizations, or API-key requests. Calculation requests are processed to return deterministic results. The hosting provider may retain ordinary request logs such as IP address, user agent, requested URL, timestamp, and operational status under its own policies. Do not submit sensitive personal, regulated, or confidential information.</p></article>
         <article><h2>Retention and choices</h2><p>Hosted API logs are retained by the hosting provider as reasonably needed for service operation, security, and abuse prevention. The browser calculator does not send its inputs or results to the API. Contact <a href="mailto:chrisdimurro@gmail.com">chrisdimurro@gmail.com</a> with questions about this site.</p></article>
         <article><h2>Changes</h2><p>Material changes will be posted on this page with a revised effective date before new data-collection behavior is enabled.</p></article>
       </div></section>
     </main>
-    <footer class="paper-strip"><div><h2>Quantity and Quality</h2><p>Read the proposed Exergy-Factor reporting framework.</p><p class="legal-links"><a href="privacy.html" aria-current="page">Privacy</a> · <a href="terms.html">Terms</a></p></div><a class="primary-link" href="paper/quantity-and-quality-standard-reporting-framework.pdf">Download the paper</a></footer>
+    <footer class="paper-strip"><div><h2>Download the full dataset</h2><p>Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.</p><p class="legal-links"><a href="privacy.html" aria-current="page">Privacy</a> · <a href="terms.html">Terms</a></p></div><a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a></footer>
   </body>
 </html>

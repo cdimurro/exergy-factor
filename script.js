@@ -110,7 +110,7 @@ function formatEnergyNotation(quantityValue, unit, exergyFactor, precision = 3) 
   const factor = finiteNumber(exergyFactor, "exergy_factor");
   if (quantity < 0 || factor < 0) throw new RangeError("quantity and exergy factor must be nonnegative");
   if (!unit) throw new TypeError("unit is required");
-  const quantityText = quantity.toFixed(precision).replace(/\.?0+$/, "") || "0";
+  const quantityText = precision === 0 ? quantity.toFixed(0) : quantity.toFixed(precision).replace(/\.?0+$/, "") || "0";
   const factorText = Number.isInteger(factor) ? factor.toFixed(1) : factor.toFixed(precision);
   return `${quantityText} ${unit}, fx = ${factorText}`;
 }
@@ -178,13 +178,13 @@ const comparePresets = {
   // LHV presets. Use an assay- or composition-specific chemical-exergy model
   // for engineering work; the basis switch must never imply a universal fuel
   // factor for grade-dependent products.
-  dieselHhv: { label: "Diesel HHV", unit: "MWh", typedUnit: "MWh_HHV_diesel", fx: 0.98, tier: "F1", basis: "Approximate chemical exergy divided by higher heating value" },
+  dieselHhv: { label: "Diesel HHV", unit: "MWh", typedUnit: "MWh_HHV_diesel", fx: 0.98, tier: "F1", source: "Local illustrative HHV preset (not generated canonical data)", confidence: "illustrative_reference", basis: "Approximate chemical exergy divided by higher heating value" },
   dieselLhv: { label: "Diesel LHV", unit: "MWh", typedUnit: "MWh_LHV_diesel", fx: 1.06, tier: "F1", basis: "Lower heating value fuel basis" },
-  gasolineHhv: { label: "Gasoline HHV", unit: "MWh", typedUnit: "MWh_HHV_gasoline", fx: 1.00, tier: "F1", basis: "Approximate chemical exergy divided by higher heating value" },
+  gasolineHhv: { label: "Gasoline HHV", unit: "MWh", typedUnit: "MWh_HHV_gasoline", fx: 1.00, tier: "F1", source: "Local illustrative HHV preset (not generated canonical data)", confidence: "illustrative_reference", basis: "Approximate chemical exergy divided by higher heating value" },
   gasolineLhv: { label: "Gasoline LHV", unit: "MWh", typedUnit: "MWh_LHV_gasoline", fx: 1.07, tier: "F1", basis: "Lower heating value fuel basis" },
-  coalHhv: { label: "Coal HHV", unit: "MWh", typedUnit: "MWh_HHV_coal", fx: 0.94, tier: "F1", basis: "Approximate chemical exergy divided by higher heating value; grade and moisture matter" },
+  coalHhv: { label: "Coal HHV", unit: "MWh", typedUnit: "MWh_HHV_coal", fx: 0.94, tier: "F1", source: "Local illustrative HHV preset (not generated canonical data)", confidence: "illustrative_reference", basis: "Approximate chemical exergy divided by higher heating value; grade and moisture matter" },
   coalLhv: { label: "Coal LHV", unit: "MWh", typedUnit: "MWh_LHV_coal", fx: 1.05, tier: "F1", basis: "Lower heating value fuel basis" },
-  crudeOilHhv: { label: "Crude oil HHV", unit: "MWh", typedUnit: "MWh_HHV_crude", fx: 1.00, tier: "F1", basis: "Approximate crude oil chemical exergy factor on a higher heating value basis" },
+  crudeOilHhv: { label: "Crude oil HHV", unit: "MWh", typedUnit: "MWh_HHV_crude", fx: 1.00, tier: "F1", source: "Local illustrative HHV preset (not generated canonical data)", confidence: "illustrative_reference", basis: "Approximate crude oil chemical exergy factor on a higher heating value basis" },
   crudeOil: { label: "Crude oil", unit: "MWh", typedUnit: "MWh_LHV_crude", fx: 1.06, tier: "F1", basis: "Approximate crude oil chemical exergy factor" },
 
   solar: { label: "Solar radiation", unit: "MWh", typedUnit: "MWh_solar", fx: 0.932, tier: "F2", basis: "Petela radiation Exergy Factor" },
@@ -334,6 +334,14 @@ function decodeStateEnvelope(raw) {
 }
 
 const fields = {};
+let exportReady = false;
+
+function setExportReady(valid) {
+  exportReady = valid;
+  ["export-csv", "export-png"].forEach((id) => {
+    if (fields[id]) fields[id].disabled = !valid;
+  });
+}
 
 function applyCanonicalReferenceData(presets, canonicalPresets) {
   if (!canonicalPresets) return;
@@ -349,6 +357,8 @@ function applyCanonicalReferenceData(presets, canonicalPresets) {
     if (canonical.boundary) preset.boundary = canonical.boundary;
     if (canonical.calculation) preset.calculation = canonical.calculation;
     if (canonical.adoption_note) preset.adoptionNote = canonical.adoption_note;
+    if (canonical.source) preset.source = canonical.source;
+    if (canonical.confidence) preset.confidence = canonical.confidence;
     if (Number.isFinite(canonical.sourceC)) preset.sourceC = canonical.sourceC;
     if (Number.isFinite(canonical.sinkC)) preset.sinkC = canonical.sinkC;
   });
@@ -439,8 +449,12 @@ function cacheFields() {
   });
 }
 
+function inputNumber(value) {
+  return value == null || String(value).trim() === "" ? NaN : Number(value);
+}
+
 function tempToK(value, unit) {
-  const number = Number(value);
+  const number = inputNumber(value);
   if (!Number.isFinite(number)) return NaN;
   if (unit === "K") return number;
   if (unit === "C") return number + 273.15;
@@ -515,7 +529,7 @@ function declarationBracket({ preset, sourceC, sinkC, coldC, returnC }) {
   if (Number.isFinite(returnC) && Number.isFinite(sourceC) && Number.isFinite(sinkC)) {
     return ` [Ts = ${formatBracketTemp(sourceC)}, Tr = ${formatBracketTemp(returnC)}, T0 = ${formatBracketTemp(sinkC)}]`;
   }
-  if (Number.isFinite(sourceC) && Number.isFinite(sinkC) && sourceC > sinkC) {
+  if (Number.isFinite(sourceC) && Number.isFinite(sinkC) && sourceC >= sinkC) {
     return ` [Th = ${formatBracketTemp(sourceC)}, T0 = ${formatBracketTemp(sinkC)}]`;
   }
   const basis = /_(HHV|LHV)_/.exec(preset?.typedUnit || "");
@@ -612,15 +626,17 @@ function applyFixedValuesForUnit() {
   if (!fixed) {
     if (unitHelp) unitHelp.dataset.tooltip = ENERGY_UNIT_TOOLTIPS[selectedUnit] || unitHelp.dataset.defaultTooltip || "";
     form.disabled = false;
+    updateFuelBasisControl("calculator", currentPresetKey("calculator"));
     return;
   }
 
   // The unit names the fuel, so the carrier is not a free choice any more.
-  if (form.value !== fixed.form) {
+  if (currentPresetKey("calculator") !== fixed.form) {
     form.value = fixed.form;
     syncPresetSelection("calculator");
     applyCalculatorForm();
   }
+  updateFuelBasisControl("calculator", fixed.form);
   form.disabled = true;
   if (unitHelp) unitHelp.dataset.tooltip = fuelVolumeTooltip(fixed);
 }
@@ -630,6 +646,41 @@ function tierDescription(tier) {
   const match = Array.isArray(tiers) ? tiers.find((item) => item.tier === tier) : null;
   if (!match) return tier || "F1";
   return `${match.tier} ${match.name}`;
+}
+
+function resultEvidence(preset, unit, method = "", tier = preset.tier || "F1") {
+  let source = preset.source || "Exergy Factor browser model";
+  let limits;
+  if (preset.needsTemperature === "heat") {
+    limits = "Ideal Carnot work potential at the stated temperatures; not equipment output or a finite-stream heat-recovery calculation.";
+    method ||= "Thermal Carnot factor from stated source and reference temperatures.";
+    source = "Carnot relation and user-entered temperatures";
+  } else if (preset.needsTemperature === "cooling") {
+    limits = "Ideal minimum work for the stated cooling service; not actual chiller electricity use or COP.";
+    method ||= "Cooling-service factor from stated cold and ambient temperatures.";
+    source = "Reversible cooling relation and user-entered temperatures";
+  } else if (preset.needsCustomFactor) {
+    limits = "User-defined factor; source, reference conditions and boundary not supplied or independently validated.";
+    method ||= "User-defined Exergy Factor.";
+    source = "User input";
+  } else if (/_(HHV|LHV)_/.test(preset.typedUnit || "")) {
+    limits = preset.confidence === "illustrative_reference"
+      ? "Illustrative screening preset; use measured heating value and composition-specific chemical exergy for engineering studies."
+      : "Reference screening factor; not a fuel assay or guaranteed work output. Declare composition for engineering studies.";
+    method ||= preset.calculation || "Approximate chemical exergy divided by declared heating value.";
+  } else if (preset === comparePresets.solar) {
+    limits = "Reference solar radiation factor at 20 °C; not PV output or site-specific radiation quality.";
+    method ||= preset.calculation;
+  } else {
+    limits = "Work potential at the stated delivery boundary; conversion losses are separate.";
+    method ||= preset.calculation;
+  }
+  const fixed = FUEL_VOLUME_UNITS[unit];
+  if (fixed) {
+    source += `; ${fixed.display}`;
+    limits += " Volume conversion is an estimated average, not a measured heating value.";
+  }
+  return { tier: tierDescription(tier), method, basis: preset.basis, source, limits };
 }
 
 function hasAdvancedSourceOverride() {
@@ -673,14 +724,14 @@ function calculateFactor() {
     if (preset.needsTemperature === "cooling") {
       const coldC = toCelsius(fields["source-temp"]?.value, sourceUnit());
       const ambientC = toCelsius(fields["sink-temp"]?.value, sinkUnit());
-      if (!Number.isFinite(coldC) || !Number.isFinite(ambientC)) {
+      if (!Number.isFinite(coldC) || !Number.isFinite(ambientC) || coldC <= -273.15 || ambientC <= -273.15) {
         return { factor: NaN, method: "Enter the temperature you are cooling to, and the ambient you reject heat to.", tier: "F2" };
       }
       if (coldC > ambientC) {
         return { factor: NaN, method: "A cooling service cannot be warmer than the ambient it is rejected to.", tier: "F2" };
       }
       return {
-        factor: (ambientC + 273.15) / (coldC + 273.15) - 1,
+        factor: coolingExergyFactorC(coldC, ambientC),
         method: "F2 cooling factor from your service and ambient temperatures.",
         tier: "F2",
         coldC,
@@ -767,7 +818,7 @@ function calculateFactor() {
 }
 
 function currentEnergyJ() {
-  const quantity = Number(fields["energy-value"].value);
+  const quantity = inputNumber(fields["energy-value"].value);
   const unit = fields["energy-unit"].value;
   if (!Number.isFinite(quantity) || quantity < 0 || !ENERGY_TO_J[unit]) return NaN;
   return quantity * ENERGY_TO_J[unit];
@@ -804,8 +855,8 @@ function renderConversions(energyJ, exergyJ) {
 // whose factor is a property of the fuel rather than of your site.
 function compareRowTemperatures(side, preset) {
   if (!preset.needsTemperature) return {};
-  const sourceC = Number(fields[`compare-${side}-source`]?.value);
-  const sinkC = Number(fields[`compare-${side}-sink`]?.value);
+  const sourceC = fields[`compare-${side}-source`]?.value;
+  const sinkC = fields[`compare-${side}-sink`]?.value;
   const sourceUnit = fields[`compare-${side}-source-unit`]?.value || "C";
   const sinkUnit = fields[`compare-${side}-sink-unit`]?.value || "C";
   const sourceK = tempToK(sourceC, sourceUnit);
@@ -814,7 +865,7 @@ function compareRowTemperatures(side, preset) {
   const sinkCelsius = toCelsius(sinkC, sinkUnit);
   if (!Number.isFinite(sourceK) || !Number.isFinite(sinkK)) return { factor: NaN };
   if (preset.needsTemperature === "cooling") {
-    if (sourceK >= sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
+    if (sourceK > sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
     return { factor: sinkK / sourceK - 1, coldC: sourceCelsius, sinkC: sinkCelsius };
   }
   // A filled return temperature switches this heat row to the glide-aware
@@ -823,7 +874,7 @@ function compareRowTemperatures(side, preset) {
   // reports plain Carnot at the same temperatures.
   const returnRaw = fields[`compare-${side}-return`]?.value?.trim() ?? "";
   if (returnRaw !== "") {
-    const returnC = Number(fields[`compare-${side}-return`]?.value);
+    const returnC = fields[`compare-${side}-return`]?.value;
     const returnUnitValue = fields[`compare-${side}-return-unit`]?.value || "C";
     const returnCelsius = toCelsius(returnC, returnUnitValue);
     if (!Number.isFinite(returnCelsius)) return { factor: NaN };
@@ -839,7 +890,7 @@ function compareRowTemperatures(side, preset) {
       throw error;
     }
   }
-  if (sourceK <= sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
+  if (sourceK < sinkK || sourceK <= 0 || sinkK <= 0) return { factor: NaN };
   return { factor: 1 - sinkK / sourceK, sourceC: sourceCelsius, sinkC: sinkCelsius };
 }
 
@@ -847,23 +898,29 @@ function compareRow(side) {
   const prefix = `compare-${side}`;
   const presetKey = currentPresetKey(side);
   const preset = comparePresets[presetKey] || comparePresets.custom;
-  const quantity = Number(fields[`${prefix}-quantity`].value);
+  const quantity = inputNumber(fields[`${prefix}-quantity`].value);
   const unit = fields[`${prefix}-unit`].value;
   const derived = compareRowTemperatures(side, preset);
-  const factor = preset.needsTemperature ? derived.factor : Number(fields[`${prefix}-factor`].value);
-  const energyJ = Number.isFinite(quantity) && quantity >= 0 && ENERGY_TO_J[unit]
+  const factor = preset.needsTemperature ? derived.factor : inputNumber(fields[`${prefix}-factor`].value);
+  const fixed = FUEL_VOLUME_UNITS[unit];
+  const compatible = !fixed || presetKey === fixed.form;
+  const energyJ = compatible && Number.isFinite(quantity) && quantity >= 0 && ENERGY_TO_J[unit]
     ? quantity * ENERGY_TO_J[unit]
     : NaN;
+  const reportUnit = fixed ? fixed.reportIn : unit;
+  const reportQuantity = fixed ? energyJ / ENERGY_TO_J[reportUnit] : quantity;
   const exergyJ = Number.isFinite(energyJ) && Number.isFinite(factor) && factor >= 0
     ? energyJ * factor
     : NaN;
   return {
     side: side.toUpperCase(),
+    evidence: resultEvidence(preset, unit),
     presetKey,
     label: preset.label,
     quantity,
     unit,
-    displayUnit: displayUnit(unit, preset),
+    reportQuantity,
+    displayUnit: displayUnit(reportUnit, preset),
     // Now that a heat or cooling row carries its own temperatures, it has a full
     // declaration to publish like everything else.
     bracket: declarationBracket({ preset, ...derived }),
@@ -874,8 +931,8 @@ function compareRow(side) {
     factor,
     energyJ,
     exergyJ,
-    exergyInUnit: exergyJ / ENERGY_TO_J[unit],
-    exergyUnit: displayExergyUnit(unit),
+    exergyInUnit: exergyJ / ENERGY_TO_J[reportUnit],
+    exergyUnit: displayExergyUnit(reportUnit),
     mwhEx: exergyJ / ENERGY_TO_J.MWh,
   };
 }
@@ -883,6 +940,7 @@ function compareRow(side) {
 function renderCompare() {
   if (!hasCompare()) return;
 
+  setExportReady(false);
   const rows = compareSides().map(compareRow);
   if (rows.some((row) => !Number.isFinite(row.exergyJ))) {
     fields["compare-bars"].innerHTML = "";
@@ -890,6 +948,8 @@ function renderCompare() {
     if (hasField("compare-equivalence")) fields["compare-equivalence"].textContent = "";
     return;
   }
+
+  setExportReady(true);
 
   fields["compare-bars"].innerHTML = `
     <div class="compare-result-head">
@@ -905,12 +965,12 @@ function renderCompare() {
       const factorLabel = formatFactor(row.factor);
       const factorGradientId = `compare-factor-gradient-${row.side.toLowerCase()}`;
       const factorClipId = `compare-factor-clip-${row.side.toLowerCase()}`;
-      const inaccessibleInUnit = inaccessibleAnergy(row.energyJ, row.exergyJ) / ENERGY_TO_J[row.unit];
+      const inaccessibleInUnit = inaccessibleAnergy(row.energyJ, row.exergyJ) / ENERGY_TO_J[row.exergyUnit];
       const bracket = row.bracket.trim();
       return `
         <div class="compare-result-row">
           <div class="compare-result-side">${row.side}</div>
-          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.quantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
+          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
           <div class="compare-result-factor">
             <span class="compare-factor-meter" tabindex="0" role="meter" aria-label="${factorLabel} Exergy Factor" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${factorOnScale}" aria-valuetext="${factorLabel}" data-tooltip="Exergy Factor: ${factorLabel}">
               <svg class="compare-factor-chart" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -928,8 +988,8 @@ function renderCompare() {
               </svg>
             </span>
           </div>
-          <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.unit}</strong>
-          <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.unit}</strong>
+          <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}</strong>
+          <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.exergyUnit}</strong>
         </div>
       `;
     }).join("")}
@@ -1046,6 +1106,14 @@ function calculatorReverseMode() {
 }
 
 function renderCalculatorError(method, tier, preset) {
+  setExportReady(false);
+  window.__exergyLatestEvidence = {
+    tier: tierDescription(tier),
+    method,
+    basis: preset.basis || "No basis",
+    source: "No result",
+    limits: "No valid result to export.",
+  };
   renderNotation(fields["notation-output"], "Check the inputs");
   if (hasField("fx-output")) fields["fx-output"].textContent = "No result";
   if (hasField("work-output")) fields["work-output"].textContent = "No result";
@@ -1064,6 +1132,7 @@ function updateCalculator() {
     return;
   }
 
+  setExportReady(false);
   applyFixedValuesForUnit();
 
   const reverse = calculatorReverseMode();
@@ -1077,7 +1146,7 @@ function updateCalculator() {
     // In target mode the quantity is the unknown. Everything downstream —
     // notation, work/anergy breakdown, conversions — consumes energyJ, so the
     // solve is one division ahead of the forward path.
-    const targetValue = Number(fields["target-exergy"]?.value);
+    const targetValue = inputNumber(fields["target-exergy"]?.value);
     const targetUnit = fields["target-unit"]?.value || "MWh";
     const targetJ = Number.isFinite(targetValue) && targetValue > 0 && ENERGY_TO_J[targetUnit]
       ? targetValue * ENERGY_TO_J[targetUnit]
@@ -1093,7 +1162,7 @@ function updateCalculator() {
     energyJ = targetJ / derived.factor;
     energy = energyJ / ENERGY_TO_J[fields["energy-unit"].value];
   } else {
-    energy = Number(fields["energy-value"].value);
+    energy = inputNumber(fields["energy-value"].value);
     energyJ = currentEnergyJ();
   }
 
@@ -1142,6 +1211,14 @@ function updateCalculator() {
     : inaccessibleJ / ENERGY_TO_J[fields["energy-unit"].value];
   const exergyUnit = fixedForUnit ? fixedForUnit.reportIn : displayExergyUnit(energyUnit);
 
+  const evidence = resultEvidence(preset, energyUnit, method, tier);
+  window.__exergyLatestEvidence = {
+    tier: tierDescription(tier),
+    method,
+    basis: evidence.basis || method,
+    source: evidence.source,
+    limits: evidence.limits,
+  };
   renderNotation(fields["notation-output"], notation, bracket);
   if (hasField("fx-output")) fields["fx-output"].textContent = formatFactor(factor);
   if (hasField("work-output")) fields["work-output"].textContent = `${formatDisplayEnergy(exergyInInputUnit)} ${exergyUnit}`;
@@ -1149,9 +1226,10 @@ function updateCalculator() {
   if (hasField("exergy-output")) fields["exergy-output"].textContent = `${formatDisplayEnergy(exergyInInputUnit)} ${exergyUnit}`;
   if (hasField("method-output")) fields["method-output"].textContent = method;
   if (hasField("tier-output")) fields["tier-output"].textContent = tierDescription(tier);
-  if (hasField("basis-output")) fields["basis-output"].textContent = preset.basis || method;
+  if (hasField("basis-output")) fields["basis-output"].textContent = evidence.basis || method;
   if (hasField("calculator-result")) fields["calculator-result"].hidden = false;
   renderConversions(energyJ, exergyJ);
+  setExportReady(true);
   renderCompare();
 }
 
@@ -1183,6 +1261,12 @@ function applyComparePreset(side) {
     const cooling = preset.needsTemperature === "cooling";
     const source = fields[`compare-${side}-source`];
     const sink = fields[`compare-${side}-sink`];
+    const sourceLabel = tempsRow?.querySelector(`label[for="compare-${side}-source"]`);
+    const sinkLabel = tempsRow?.querySelector(`label[for="compare-${side}-sink"]`);
+    if (sourceLabel) sourceLabel.textContent = cooling ? "Cooling Temperature" : "Source Temperature";
+    if (sinkLabel) sinkLabel.textContent = cooling ? "Ambient Temperature" : "Sink Temperature";
+    if (source) source.setAttribute("aria-label", `Comparison ${side.toUpperCase()} ${cooling ? "cooling" : "source"} temperature`);
+    if (sink) sink.setAttribute("aria-label", `Comparison ${side.toUpperCase()} ${cooling ? "ambient" : "reference"} temperature`);
     // Two bare boxes give no clue which is which, and a placeholder of "7" or
     // "80" only looks like a value someone forgot to type. They say what they are.
     if (source) {
@@ -1875,6 +1959,7 @@ function applyStateFromLocation() {
 
 /** What is currently on screen, in one shape both exporters can use. */
 function exportModel() {
+  if (!exportReady) return null;
   const stamp = new Date().toISOString().slice(0, 19).replace("T", " ") + " UTC";
 
   if (hasCalculator()) {
@@ -1912,6 +1997,11 @@ function exportModel() {
         ["Exergy Factor Notation", fields["notation-output"].textContent.trim()],
         ["Accessible Exergy", fields["work-output"].textContent.trim()],
         ["Inaccessible Anergy", fields["anergy-output"]?.textContent.trim() || ""],
+        ["Fidelity Tier", fields["tier-output"]?.textContent.trim() || window.__exergyLatestEvidence?.tier || ""],
+        ["Method", fields["method-output"]?.textContent.trim() || window.__exergyLatestEvidence?.method || ""],
+        ["Basis", fields["basis-output"]?.textContent.trim() || window.__exergyLatestEvidence?.basis || ""],
+        ["Source", fields["source-output"]?.textContent.trim() || window.__exergyLatestEvidence?.source || ""],
+        ["Limits", fields["limits-output"]?.textContent.trim() || window.__exergyLatestEvidence?.limits || ""],
       ],
       stamp,
     };
@@ -1924,11 +2014,12 @@ function exportModel() {
       title: "Exergy Factor — comparison",
       rows: rows.map((row) => ({
         side: row.side,
+        evidence: row.evidence,
         carrier: row.label,
         quantity: row.quantity,
         unit: row.unit,
         factor: row.factor,
-        notation: `${format(row.quantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${row.bracket}`,
+        notation: `${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${row.bracket}`,
         exergy: `${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}`,
       })),
       results: [
@@ -1963,9 +2054,9 @@ function exportCsv() {
   if (!model) return;
   let lines;
   if (model.kind === "compare") {
-    lines = [["side", "carrier", "quantity", "unit", "exergy_factor", "notation", "accessible_exergy"].join(",")];
+    lines = [["side", "carrier", "quantity", "unit", "exergy_factor", "notation", "accessible_exergy", "fidelity_tier", "method", "basis", "source", "limits"].join(",")];
     for (const row of model.rows) {
-      lines.push([row.side, row.carrier, row.quantity, row.unit, formatFactor(row.factor), row.notation, row.exergy].map(csvCell).join(","));
+      lines.push([row.side, row.carrier, row.quantity, row.unit, formatFactor(row.factor), row.notation, row.exergy, row.evidence.tier, row.evidence.method, row.evidence.basis, row.evidence.source, row.evidence.limits].map(csvCell).join(","));
     }
   } else {
     lines = [["field", "value"].join(",")];
@@ -2002,6 +2093,10 @@ function exportPng() {
       blocks.push({ type: "label", text: `Side ${row.side} — ${row.carrier}` });
       blocks.push({ type: "value", text: row.notation });
       blocks.push({ type: "value", text: `Accessible exergy: ${row.exergy}` });
+      blocks.push({ type: "value", text: `${row.evidence.tier} · ${row.evidence.method}` });
+      blocks.push({ type: "value", text: `Basis: ${row.evidence.basis}` });
+      blocks.push({ type: "value", text: `Source: ${row.evidence.source}` });
+      blocks.push({ type: "value", text: row.evidence.limits });
       blocks.push({ type: "gap" });
     }
   } else {
@@ -2013,24 +2108,44 @@ function exportPng() {
     blocks.push({ type: "value", text: value });
   }
 
-  // ONE definition of how far each block advances, used to size the canvas and
-  // again to draw it. Two separate guesses left a band of empty white above the
-  // footer that grew with the number of rows.
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const fontFor = (type) => ({
+    title: "700 24px Arial, Helvetica, sans-serif",
+    label: "600 13px Arial, Helvetica, sans-serif",
+    pair: "600 15px Arial, Helvetica, sans-serif",
+    value: "600 17px Arial, Helvetica, sans-serif",
+  })[type];
+  for (const block of blocks) {
+    if (block.type === "gap") continue;
+    ctx.font = fontFor(block.type);
+    const maxWidth = width - 2 * pad - (block.type === "pair" ? 250 : 0);
+    const text = block.type === "label" ? block.text.toUpperCase() : String(block.text);
+    block.lines = [];
+    let line = "";
+    for (const word of text.split(/\s+/)) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        block.lines.push(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    block.lines.push(line);
+  }
+
   const advanceFor = (block) => {
     if (block.type === "gap") return 14;
     if (block.type === "title") return lineGap + 6;
     if (block.type === "label") return lineGap - 8;
-    return lineGap;
+    return lineGap * block.lines.length;
   };
   const height = pad * 2 + 8 + blocks.reduce((total, block) => total + advanceFor(block), 0);
 
-  const canvas = document.createElement("canvas");
   canvas.width = width * scale;
   canvas.height = height * scale;
-  const ctx = canvas.getContext("2d");
-  // Nothing to draw on. Better to leave the page alone than to throw out of a
-  // click handler and take the rest of the script with it.
-  if (!ctx) return;
   ctx.scale(scale, scale);
 
   ctx.fillStyle = "#ffffff";
@@ -2054,11 +2169,11 @@ function exportPng() {
       ctx.fillText(block.key, pad, y);
       ctx.fillStyle = "#1d2b2b";
       ctx.font = "600 15px Arial, Helvetica, sans-serif";
-      ctx.fillText(String(block.text), pad + 250, y);
+      block.lines.forEach((line, index) => ctx.fillText(line, pad + 250, y + index * lineGap));
     } else if (block.type === "value") {
       ctx.fillStyle = "#1d2b2b";
       ctx.font = "600 17px Arial, Helvetica, sans-serif";
-      ctx.fillText(block.text, pad, y);
+      block.lines.forEach((line, index) => ctx.fillText(line, pad, y + index * lineGap));
     }
     y += advanceFor(block);
   }

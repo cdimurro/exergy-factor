@@ -4,3 +4,10 @@ node_modules/
 dist/
 build/
 
+# Coverage and local tool output stay on disk, out of version control.
+.coverage
+coverage.xml
+htmlcov/
+__pycache__/
+*.py[cod]
+

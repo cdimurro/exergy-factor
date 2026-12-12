@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-4nyybEbUwUN7O+hVgf6htw+0S+I1BrPC0Hoxa/1YKtM='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multi-Stream Calculator | Exergy Factor</title>
+    <meta
+      name="description"
+      content="Combine multiple energy streams or import a CSV spreadsheet to calculate weighted Exergy Factor and accessible exergy locally in your browser."
+    />
+    <link rel="canonical" href="https://exergyfactor.com/batch.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=20261202c" />
+    <link rel="stylesheet" href="suite.css?v=20261202c" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exergy Factor" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Multi-Stream Calculator | Exergy Factor" />
+    <meta property="og:description" content="Combine multiple energy streams or import a CSV spreadsheet to calculate weighted Exergy Factor and accessible exergy locally in your browser." />
+    <meta property="og:url" content="https://exergyfactor.com/batch.html" />
+    <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Multi-Stream Calculator | Exergy Factor" />
+    <meta name="twitter:description" content="Combine multiple energy streams or import a CSV spreadsheet to calculate weighted Exergy Factor and accessible exergy locally in your browser." />
+    <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/batch.html#webpage","url":"https://exergyfactor.com/batch.html","name":"Multi-Stream Calculator | Exergy Factor","description":"Combine multiple energy streams or import a CSV spreadsheet to calculate weighted Exergy Factor and accessible exergy locally in your browser.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Multi-Stream Calculator | Exergy Factor","item":"https://exergyfactor.com/batch.html"}]}]}</script>
+  </head>
+  <body class="compare-page batch-page">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Exergy Factor">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Exergy Factor</span>
+      </a>
+      <nav aria-label="Page navigation">
+        <a href="index.html">Calculate</a>
+        <a href="compare.html">Compare</a>
+        <a href="energy-costs.html">Energy Costs</a>
+        <a href="resolve.html">Processes</a>
+        <a href="batch.html" aria-current="page">Multi-Stream</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="api-key.html">API</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <p class="eyebrow">Multi-stream tool</p>
+          <h1>Combine Multiple Energy Streams Into One Total.</h1>
+          <p>
+            Add electricity, fuels, heat, cooling, steam, or common processes—or import a CSV file—to calculate combined accessible exergy locally in your browser.
+          </p>
+        </div>
+
+        <section class="calculator-panel tool-card" aria-label="Multi-stream calculator">
+          <div class="panel-head">
+            <div>
+              <h2>Multi-Stream Calculator</h2>
+            </div>
+          </div>
+
+          <section class="input-section required-inputs batch-input-section">
+            <div class="batch-section-head">
+              <h3>Energy Streams</h3>
+              <div class="batch-controls">
+                <label class="batch-ambient" for="batch-ambient-c">
+                  <span>Sink (°C)</span>
+                  <input id="batch-ambient-c" type="number" step="any" value="20" />
+                </label>
+                <button type="button" class="batch-add-btn" id="batch-add-row">+ Add stream</button>
+              </div>
+            </div>
+
+            <div class="batch-table-wrap">
+              <table class="batch-table">
+                <thead>
+                  <tr>
+                    <th class="col-label">Stream</th>
+                    <th class="col-form">Energy Form</th>
+                    <th class="col-qty">Quantity</th>
+                    <th class="col-unit">Unit</th>
+                    <th class="col-state">Condition</th>
+                    <th class="col-act"></th>
+                  </tr>
+                </thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div id="batch-import-status" class="inline-notice" hidden></div>
+
+          <section class="calculator-result compare-answers" aria-live="polite">
+            <div class="answer-item">
+              <span class="result-label">Weighted Exergy Factor</span>
+              <strong id="batch-kpi-fx">—</strong>
+            </div>
+            <div class="answer-item">
+              <span class="result-label">Total Energy</span>
+              <strong id="batch-kpi-energy">—</strong>
+            </div>
+            <div class="answer-item">
+              <span class="result-label">Accessible Exergy</span>
+              <strong class="accessible" id="batch-kpi-exergy">—</strong>
+            </div>
+            <div class="answer-item">
+              <span class="result-label">Inaccessible Anergy</span>
+              <strong class="inaccessible" id="batch-kpi-anergy">—</strong>
+            </div>
+          </section>
+
+          <div class="export-actions">
+            <label class="secondary-action-link" for="batch-csv-file">Import CSV</label>
+            <input id="batch-csv-file" type="file" accept=".csv,.tsv,text/csv,text/plain" class="visually-hidden" />
+            <button type="button" id="batch-export-csv">Export CSV</button>
+            <button type="button" id="batch-export-json">Export JSON</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="section examples-section">
+        <div class="section-heading">
+          <p class="eyebrow">Start from a sample portfolio</p>
+          <h2>Examples</h2>
+        </div>
+        <div class="example-grid">
+          <button type="button" data-batch-template="industrial">Industrial plant · 5 streams</button>
+          <button type="button" data-batch-template="district">District energy · 4 streams</button>
+          <button type="button" data-batch-template="heavy">Heavy industry · 4 streams</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="paper-strip">
+      <div>
+        <h2>Download the full dataset</h2>
+        <p>
+          Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.
+        </p>
+        <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+      </div>
+      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+    </footer>
+
+    <script src="data/temperature_dictionary.js?v=20261202c"></script>
+    <script src="suite-physics.js?v=20261202c"></script>
+    <script src="batch.js?v=20261202c"></script>
+  </body>
+</html>

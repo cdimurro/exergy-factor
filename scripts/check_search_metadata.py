@@ -9,7 +9,18 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://exergyfactor.com'
-PAGES = ['index.html', 'compare.html', 'methodology.html', 'api-key.html', 'privacy.html', 'terms.html']
+PAGES = [
+    'index.html',
+    'compare.html',
+    'energy-costs.html',
+    'ledger.html',
+    'resolve.html',
+    'batch.html',
+    'methodology.html',
+    'api-key.html',
+    'privacy.html',
+    'terms.html',
+]
 
 class Head(HTMLParser):
     def __init__(self):
@@ -48,4 +59,4 @@ assert image[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', image[16:24]) 
 xml = ET.parse(ROOT / 'sitemap.xml')
 assert len(xml.findall('{*}url')) == len(PAGES)
 assert (ROOT / 'llms.txt').is_file()
-print('Passed search metadata, structured data, CSP and image checks for six public pages.')
+print(f'Passed search metadata, structured data, CSP and image checks for {len(PAGES)} public pages.')
