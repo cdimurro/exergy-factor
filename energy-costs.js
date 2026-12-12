@@ -86,8 +86,6 @@
       peakKw: $("peak-kw").value,
       peakRate: $("peak-rate").value,
       resistanceIncluded: $("resistance-toggle").checked,
-      // Fixed by the page rather than entered: the reference environment and
-      // currency are stated, not chosen, so they still count for the example badge.
       t0: C.CANONICAL_T0_C,
       currency: $("cost-currency").value,
     };
@@ -114,15 +112,6 @@
     $("peak-rate").value = s.peakRate;
     $("resistance-toggle").checked = s.resistanceIncluded !== false;
     syncConditionalRows();
-  }
-
-  function isExample(settings) {
-    const keys = Object.keys(C.DEFAULTS);
-    return keys.every(function (key) {
-      const left = settings[key];
-      const right = C.DEFAULTS[key];
-      return String(left === undefined ? "" : left) === String(right === null ? "" : right);
-    });
   }
 
   function syncConditionalRows() {
@@ -177,7 +166,6 @@
     const pump = denominatorValue(result.pump);
     const resistance = denominatorValue(result.resistance);
 
-    $("example-badge").hidden = !isExample(settings);
     $("production-hint").textContent = result.serviceUnits
       ? C.formatNumber(result.mwhPerServiceUnit * 1000, 0) + " kWh_th per 1,000 L processed"
       : "Add a production volume to price the job per 1,000 L";

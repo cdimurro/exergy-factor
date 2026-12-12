@@ -380,7 +380,7 @@ test("energy costs calculator keeps Case A toggles, unit conversions and the pro
     await page.waitForFunction(() => (document.querySelector("#browse-status") || {}).textContent);
     assert.equal(await text(page, "#tab-delivered"), "Heat delivered");
     assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
-    assert.equal(await page.locator("#example-badge").isVisible(), true);
+    assert.equal(await page.locator("#example-badge").count(), 0);
     const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-row")].map(row => ({
       label: row.querySelector(".costs-bar-label").textContent,
       value: row.querySelector(".costs-bar-value").textContent,
@@ -445,9 +445,9 @@ test("energy costs calculator keeps Case A toggles, unit conversions and the pro
     await page.fill("#peak-kw", "400");
     assert.match(await text(page, "#cost-conclusion"), /\$7,272\/year more/);
 
-    // Reset restores the labelled example.
+    // Reset restores the defaults.
     await page.click("#reset-example");
-    assert.equal(await page.locator("#example-badge").isVisible(), true);
+    assert.equal(await page.locator("#example-badge").count(), 0);
     assert.equal((await values())[1].value, "$35.00/MWh_th");
     assert.equal(await page.locator("#peak-kw").inputValue(), "0");
     assert.deepEqual(errors, []);

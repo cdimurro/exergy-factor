@@ -23,18 +23,6 @@
   font-size: clamp(1.3rem, 2.2vw, 1.8rem);
 }
 
-.costs-badge {
-  padding: 2px 9px;
-  border: 1px solid rgba(182, 109, 18, 0.4);
-  border-radius: 999px;
-  background: rgba(182, 109, 18, 0.1);
-  color: var(--amber);
-  font-size: 0.72rem;
-  font-weight: 850;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .costs-reset {
   min-height: 32px;
   margin-left: auto;
