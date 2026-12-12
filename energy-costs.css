@@ -1,8 +1,16 @@
-/* Energy Costs: calculator bars, database browser and the private desk shell.
+/* Energy Cost Analysis: calculator bars and public database browser.
    Only additive rules; styles.css keeps the shared tokens and layout. */
 
 .costs-page .costs-hero {
-  grid-template-columns: minmax(0, 0.62fr) minmax(420px, 1.38fr);
+  grid-template-columns: 1fr;
+  max-width: 1160px;
+  margin: 0 auto;
+  gap: 20px;
+}
+
+.costs-page .intro {
+  position: static;
+  max-width: 720px;
 }
 
 .costs-card {
@@ -14,7 +22,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -24,29 +32,45 @@
 }
 
 .costs-reset {
-  min-height: 32px;
   margin-left: auto;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--teal-deep);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.costs-reset:hover,
-.costs-reset:focus-visible {
-  border-color: var(--teal);
-  background: rgba(15, 118, 110, 0.08);
+  min-width: 96px;
 }
 
 .costs-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.costs-compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.costs-compare-bar .costs-tabs {
+  flex: 1 1 320px;
+}
+
+.costs-unit-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.costs-unit-select select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
 }
 
 .costs-inputs {
@@ -493,7 +517,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .costs-form {
     grid-template-columns: 1fr;
   }

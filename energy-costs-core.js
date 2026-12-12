@@ -408,13 +408,73 @@
     return number.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
+  const UNIT_LABELS = {
+    kWh: "kWh",
+    MWh: "MWh",
+    MMBtu_IT: "MMBtu",
+    therm: "therm",
+    GJ: "GJ",
+  };
+
+  const OPTION_DEFAULTS = {
+    displayUnit: "kWh",
+    options: [
+      { key: "a", label: "Natural gas", price: 12, unit: "MMBtu_IT", heatContent: "", efficiency: 80, efficiencyType: "pct" },
+      { key: "b", label: "Heat pump", price: 0.105, unit: "kWh", heatContent: "", efficiency: 3, efficiencyType: "cop" },
+      { key: "c", label: "Electricity", price: 0.105, unit: "kWh", heatContent: "", efficiency: 100, efficiencyType: "pct" },
+    ],
+  };
+
+  function compareOptions(options, displayUnit) {
+    const unit = displayUnit && (displayUnit in MWH_PER_UNIT) ? displayUnit : "kWh";
+    const factor = MWH_PER_UNIT[unit];
+    const items = (options || []).map(function (opt, index) {
+      const label = String(opt.label || "").trim() || ("Option " + String.fromCharCode(65 + index));
+      const inputMwh = pricePerInputMwh(opt.price, opt.unit, opt.heatContent);
+      const isVol = opt.unit in VOLUME_MULTIPLIER;
+      const inputReason = inputMwh === null
+        ? (isVol && mwhFromVolume(opt.unit, opt.heatContent) === null ? "Need heat content" : "Need price")
+        : null;
+      const rawEff = finite(opt.efficiency);
+      const isCop = opt.efficiencyType === "cop";
+      const eff = rawEff !== null && rawEff > 0 ? (isCop ? rawEff : rawEff / 100) : null;
+      const effReason = eff === null ? (isCop ? "Need COP" : "Need efficiency") : null;
+      const deliveredMwh = inputMwh !== null && eff !== null ? inputMwh / eff : null;
+      return {
+        key: opt.key || String.fromCharCode(97 + index),
+        label: label,
+        unit: opt.unit,
+        efficiency: rawEff,
+        efficiencyType: isCop ? "cop" : "pct",
+        efficiencyRatio: eff,
+        inputMwh: inputMwh,
+        deliveredMwh: deliveredMwh,
+        purchased: inputMwh !== null ? inputMwh * factor : null,
+        delivered: deliveredMwh !== null ? deliveredMwh * factor : null,
+        inputReason: inputReason,
+        reason: inputReason || effReason,
+      };
+    });
+    const ranked = items.filter(function (item) { return item.delivered !== null; })
+      .slice()
+      .sort(function (left, right) { return left.delivered - right.delivered; });
+    return {
+      displayUnit: unit,
+      unitLabel: UNIT_LABELS[unit] || unit,
+      options: items,
+      ranked: ranked,
+    };
+  }
+
   root.EXERGY_FACTOR_ENERGY_COSTS = {
     MWH_PER_UNIT: MWH_PER_UNIT,
+    UNIT_LABELS: UNIT_LABELS,
     VOLUME_MULTIPLIER: VOLUME_MULTIPLIER,
     BTU_IT_TO_MWH: BTU_IT_TO_MWH,
     CANONICAL_T0_C: CANONICAL_T0_C,
     JOBS: JOBS,
     DEFAULTS: DEFAULTS,
+    OPTION_DEFAULTS: OPTION_DEFAULTS,
     energyPerUnit: energyPerUnit,
     mwhFromVolume: mwhFromVolume,
     pricePerInputMwh: pricePerInputMwh,
@@ -422,6 +482,7 @@
     qualityFactor: qualityFactor,
     optionCosts: optionCosts,
     computeScenario: computeScenario,
+    compareOptions: compareOptions,
     caseB: caseB,
     caseC: caseC,
     normalizeRows: normalizeRows,

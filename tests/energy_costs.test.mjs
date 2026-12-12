@@ -204,3 +204,23 @@ test("available heat and energy records exclude synthetic symbols and keep open 
   assert.equal(records[0].fxHigh, null);
   assert.equal(records[0].tempC, 1000);
 });
+
+test("compareOptions compares three identical option inputs across generic energy units", () => {
+  const kwh = C.compareOptions(C.OPTION_DEFAULTS.options, "kWh");
+  assert.equal(kwh.unitLabel, "kWh");
+  close(kwh.options[0].delivered, 0.051182125, 1e-6, "gas delivered kWh");
+  close(kwh.options[1].delivered, 0.035, 1e-9, "heat pump delivered kWh");
+  close(kwh.options[2].delivered, 0.105, 1e-9, "electricity delivered kWh");
+  assert.equal(kwh.ranked[0].label, "Heat pump");
+
+  const mwh = C.compareOptions(C.OPTION_DEFAULTS.options, "MWh");
+  close(mwh.options[0].purchased, 40.9457, 5e-5, "gas purchased MWh");
+  close(mwh.options[0].delivered, 51.182125, 1e-6, "gas delivered MWh");
+
+  const mmbtu = C.compareOptions([{ label: "Propane", price: 2.5, unit: "therm", efficiency: 85, efficiencyType: "pct" }], "MMBtu_IT");
+  close(mmbtu.options[0].purchased, (2.5 / C.energyPerUnit("therm")) * C.energyPerUnit("MMBtu_IT"), 1e-6, "therm to MMBtu");
+
+  const missing = C.compareOptions([{ label: "Gas", price: 12, unit: "scf(natural gas)", heatContent: "", efficiency: "" }], "kWh");
+  assert.equal(missing.options[0].inputReason, "Need heat content");
+  assert.equal(missing.options[0].delivered, null);
+});

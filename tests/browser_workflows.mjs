@@ -374,82 +374,65 @@ test("methodology page exposes direct open dataset download and all suite pages 
 });
 
 
-test("energy costs calculator keeps Case A toggles, unit conversions and the production denominator honest", async () => {
+test("energy cost analysis compares three identical options across units and keeps missing inputs honest", async () => {
   const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
   try {
     await page.waitForFunction(() => (document.querySelector("#browse-status") || {}).textContent);
-    assert.equal(await text(page, "#tab-delivered"), "Heat delivered");
+    assert.equal(await text(page, "#tab-delivered"), "Useful energy delivered");
     assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
-    assert.equal(await page.locator("#example-badge").count(), 0);
+    assert.equal(await page.locator("#reset-example").textContent(), "Reset");
+    assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
     const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-row")].map(row => ({
       label: row.querySelector(".costs-bar-label").textContent,
       value: row.querySelector(".costs-bar-value").textContent,
     })));
     let bars = await values();
-    assert.deepEqual(bars.map(bar => bar.label), ["Gas boiler", "Heat pump", "Resistance"]);
-    assert.equal(bars[0].value, "$51.18/MWh_th");
-    assert.equal(bars[1].value, "$35.00/MWh_th");
-    assert.equal(bars[2].value, "$105.00/MWh_th");
-    assert.match(await text(page, "#cost-conclusion"), /\$64,728\/year less/);
+    assert.deepEqual(bars.map(bar => bar.label), ["Natural gas", "Heat pump", "Electricity"]);
+    assert.equal(bars[0].value, "$0.051/kWh");
+    assert.equal(bars[1].value, "$0.035/kWh");
+    assert.equal(bars[2].value, "$0.105/kWh");
+    assert.match(await text(page, "#cost-conclusion"), /Heat pump is lowest/);
 
-    // Production denominator, then removing the production volume.
-    await page.click("#tab-service");
+    // Switch output unit to MWh and check both tabs.
+    await page.selectOption("#display-unit", "MWh");
     bars = await values();
-    assert.equal(bars[0].value, "$2.05/1,000 L");
-    assert.equal(bars[1].value, "$1.40/1,000 L");
-    assert.equal(bars[2].value, "$4.20/1,000 L");
-    await page.fill("#production-litres", "");
-    assert.equal(await page.locator("#tab-service").isDisabled(), true);
-    assert.equal(await page.locator("#service-cue").isVisible(), true);
-    assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
-    bars = await values();
-    // Heat delivered stays the active denominator, but the production unit is a
-    // separate service, so removing it must not change the delivered prices.
-    assert.equal(bars[0].value, "$51.18/MWh_th");
-    assert.equal(bars[1].value, "$35.00/MWh_th");
-    assert.equal(bars[2].value, "$105.00/MWh_th");
+    assert.equal(bars[0].value, "$51.18/MWh");
+    assert.equal(bars[1].value, "$35.00/MWh");
+    assert.equal(bars[2].value, "$105.00/MWh");
 
-    // Fuel-bought denominator keeps the input prices.
-    await page.click("#tab-fuel");
+    await page.click("#tab-purchased");
     bars = await values();
-    assert.equal(bars[0].value, "$40.95/MWh_in");
-    assert.equal(bars[1].value, "$105.00/MWh_in");
+    assert.equal(bars[0].value, "$40.95/MWh");
+    assert.equal(bars[1].value, "$105.00/MWh");
 
-    // Clearing boiler efficiency keeps the input price and withholds delivery.
+    // Clearing efficiency keeps the purchased price and withholds delivered cost.
     await page.click("#tab-delivered");
-    await page.fill("#gas-efficiency", "");
+    await page.fill("#opt-a-eff", "");
     bars = await values();
-    assert.equal(bars[0].value, "Need efficiency or heat meter");
-    await page.fill("#gas-efficiency", "80");
+    assert.equal(bars[0].value, "Need efficiency");
+    await page.fill("#opt-a-eff", "80");
 
-    // A gas volume without heat content must ask for it.
-    await page.selectOption("#gas-unit", "scf(natural gas)");
-    assert.equal(await page.locator("#gas-heat-content-row").isVisible(), true);
+    // A gas volume without heat content asks for it.
+    await page.selectOption("#opt-a-unit", "scf(natural gas)");
+    assert.equal(await page.locator("#opt-a-heat-row").isVisible(), true);
     bars = await values();
     assert.equal(bars[0].value, "Need heat content");
-    await page.fill("#gas-heat-content", "1036");
+    await page.fill("#opt-a-heat", "1036");
     assert.notEqual((await values())[0].value, "Need heat content");
-    await page.selectOption("#gas-unit", "MMBtu_IT");
 
-    // LHV basis without a ratio needs conversion evidence.
-    await page.locator("#gas-basis-toggle").focus();
-    await page.keyboard.press("Space");
-    assert.equal(await page.locator("#gas-ratio-row").isVisible(), true);
-    assert.equal((await values())[0].value, "Need LHV/HHV conversion");
-    await page.fill("#gas-ratio", "0.9");
-    assert.notEqual((await values())[0].value, "Need LHV/HHV conversion");
+    // Customizing Option C label and switching efficiency mode to COP works identically.
+    await page.fill("#opt-c-label", "Propane");
+    await page.selectOption("#opt-c-eff-type", "cop");
+    await page.fill("#opt-c-eff", "2");
+    bars = await values();
+    assert.equal(bars[2].label, "Propane");
+    assert.equal(bars[2].value, "$52.50/MWh");
 
-    // The 400 kW peak flips the advantage, checked from the example state so the
-    // figure is the published one and not a leftover edited rate.
+    // Reset restores defaults.
     await page.click("#reset-example");
-    await page.fill("#peak-kw", "400");
-    assert.match(await text(page, "#cost-conclusion"), /\$7,272\/year more/);
-
-    // Reset restores the defaults.
-    await page.click("#reset-example");
-    assert.equal(await page.locator("#example-badge").count(), 0);
-    assert.equal((await values())[1].value, "$35.00/MWh_th");
-    assert.equal(await page.locator("#peak-kw").inputValue(), "0");
+    bars = await values();
+    assert.equal(bars[0].label, "Natural gas");
+    assert.equal(bars[1].value, "$0.035/kWh");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -522,8 +505,8 @@ test("energy costs database browser filters, clears, exports only public rows an
   } finally { await context.close(); }
 });
 
-test("cost analysis page fits a phone without horizontal overflow", async () => {
-  for (const viewport of [{ width: 360, height: 800 }, { width: 375, height: 900 }, { width: 1440, height: 900 }]) {
+test("energy cost analysis page fits phone and desktop without horizontal overflow", async () => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 375, height: 900 }, { width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
     const pageName = "energy-costs.html";
     const { page, context, errors } = await open(pageName, viewport);
     try {
