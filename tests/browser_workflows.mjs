@@ -516,63 +516,35 @@ test("energy costs database browser filters, clears, exports only public rows an
     assert.equal(lines.length, await page.locator("#browse-body tr").count() + 1);
     assert.doesNotMatch(exported, /^[=+\-@]/m);
 
-    // The private desk is a plain link with no cost inputs in the URL.
-    const href = await page.locator("a[href='energy-costs-desk.html']").first().getAttribute("href");
-    assert.equal(href, "energy-costs-desk.html");
+    assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
+    assert.equal(await page.locator("a[href='energy-costs-desk.html']").count(), 0);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
-test("energy costs pages fit a phone without horizontal overflow and the desk keeps local controls usable", async () => {
+test("cost analysis page fits a phone without horizontal overflow", async () => {
   for (const viewport of [{ width: 360, height: 800 }, { width: 375, height: 900 }, { width: 1440, height: 900 }]) {
-    for (const pageName of ["energy-costs.html", "energy-costs-desk.html"]) {
-      const { page, context, errors } = await open(pageName, viewport);
-      try {
-        await page.waitForTimeout(200);
-        const bounds = await page.evaluate(() => ({
-          viewport: document.documentElement.clientWidth,
-          page: document.documentElement.scrollWidth,
-          navRows: (() => {
-            const links = [...document.querySelectorAll("nav a")].map(a => a.getBoundingClientRect());
-            // Links on one line still differ by a pixel or two of baseline, so
-            // bucket tops into rows instead of comparing them exactly.
-            const rows = [];
-            for (const rect of links) {
-              if (!rows.some(top => Math.abs(top - rect.top) < 8)) rows.push(rect.top);
-            }
-            return rows.length;
-          })(),
-        }));
-        assert.ok(bounds.page <= bounds.viewport + 1, pageName + " @ " + viewport.width + ": " + JSON.stringify(bounds));
-        if (viewport.width >= 1280) assert.equal(bounds.navRows, 1, pageName + " nav should stay on one row");
-        assert.deepEqual(errors, [], pageName + " @ " + viewport.width + ": " + errors.join("; "));
-      } finally { await context.close(); }
-    }
+    const pageName = "energy-costs.html";
+    const { page, context, errors } = await open(pageName, viewport);
+    try {
+      await page.waitForTimeout(200);
+      const bounds = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        page: document.documentElement.scrollWidth,
+        navRows: (() => {
+          const links = [...document.querySelectorAll("nav a")].map(a => a.getBoundingClientRect());
+          // Links on one line still differ by a pixel or two of baseline, so
+          // bucket tops into rows instead of comparing them exactly.
+          const rows = [];
+          for (const rect of links) {
+            if (!rows.some(top => Math.abs(top - rect.top) < 8)) rows.push(rect.top);
+          }
+          return rows.length;
+        })(),
+      }));
+      assert.ok(bounds.page <= bounds.viewport + 1, pageName + " @ " + viewport.width + ": " + JSON.stringify(bounds));
+      if (viewport.width >= 1280) assert.equal(bounds.navRows, 1, pageName + " nav should stay on one row");
+      assert.deepEqual(errors, [], pageName + " @ " + viewport.width + ": " + errors.join("; "));
+    } finally { await context.close(); }
   }
-
-  // Desk: a file is accepted locally, a fact edit makes a revision and the memo stays deterministic.
-  const { page, context, errors } = await open("energy-costs-desk.html", { width: 1440, height: 900 });
-  try {
-    await page.setInputFiles("#file-input", {
-      name: "boiler-quote.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("item,value\nboiler,1200000\n"),
-    });
-    assert.match(await text(page, "#file-list"), /boiler-quote\.csv/);
-    assert.match(await text(page, "#revision-label"), /Revision r1/);
-    await page.fill("[data-fact-id='annual_saving']", "100000");
-    await page.locator("[data-fact-id='annual_saving']").dispatchEvent("change");
-    assert.match(await text(page, "#revision-label"), /Revision r2/);
-    assert.match(await text(page, "#memo"), /does not clear the hurdle/);
-    await page.click(".desk-chip >> nth=1");
-    assert.match(await text(page, "#ask-answer"), /\$72,000/);
-    await page.fill("#ask-input", "Tell me about milk");
-    await page.click("#ask-form button[type='submit']");
-    assert.match(await text(page, "#ask-answer"), /Need to narrow the question/);
-    assert.equal(await page.locator("#ask-clarify").isVisible(), true);
-    await page.click("#ask-clarify [data-clarify-intent='cheapest_per_job']");
-    assert.match(await text(page, "#ask-answer"), /Gas costs less per job|heat pump costs less per job/i);
-    assert.match(await page.locator("#service-notice").textContent(), /Private service unavailable|/);
-    assert.deepEqual(errors, []);
-  } finally { await context.close(); }
 });

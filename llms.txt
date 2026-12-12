@@ -7,7 +7,7 @@ Exergy Factor includes a single-stream calculator, side-by-side comparison tool,
 ## Public pages
 - [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy.
 - [Compare](https://exergyfactor.com/compare.html): compare two energy forms side by side.
-- [Energy Costs](https://exergyfactor.com/energy-costs.html): compare what one job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks, equipment and energy records.
+- [Cost Analysis](https://exergyfactor.com/energy-costs.html): analyze the cost of the energy you use by comparing useful output delivered, and browse open energy data.
 - [Ledger](https://exergyfactor.com/ledger.html): compatibility link to the data browser and methodology.
 - [Processes](https://exergyfactor.com/resolve.html): estimate Exergy Factor from steam pressure, common processes, or supply and return temperatures.
 - [Multi-Stream](https://exergyfactor.com/batch.html): combine multiple energy streams or upload a CSV locally in the browser.

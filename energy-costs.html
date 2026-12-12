@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-ERkmV6Ev/E1VMG+AjBonr0KweNfySUwMykLCYgu6vNw='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-1VzYyd6czJYVU0Ac6y0G7mwBcpIoBEwTBIH/Jl4cgfE='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Energy Costs | Exergy Factor</title>
+    <title>Cost Analysis | Exergy Factor</title>
     <meta
       name="description"
-      content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records."
+      content="Analyze the cost of the energy you use by comparing useful output delivered across fuel, heat pump, and electric options."
     />
     <link rel="canonical" href="https://exergyfactor.com/energy-costs.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -19,19 +19,19 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Energy Costs | Exergy Factor" />
-    <meta property="og:description" content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records." />
+    <meta property="og:title" content="Cost Analysis | Exergy Factor" />
+    <meta property="og:description" content="Analyze the cost of the energy you use by comparing useful output delivered across fuel, heat pump, and electric options." />
     <meta property="og:url" content="https://exergyfactor.com/energy-costs.html" />
     <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Energy Costs | Exergy Factor" />
-    <meta name="twitter:description" content="Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records." />
+    <meta name="twitter:title" content="Cost Analysis | Exergy Factor" />
+    <meta name="twitter:description" content="Analyze the cost of the energy you use by comparing useful output delivered across fuel, heat pump, and electric options." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/energy-costs.html#webpage","url":"https://exergyfactor.com/energy-costs.html","name":"Energy Costs | Exergy Factor","description":"Compare what a job costs on gas, a heat pump or electric resistance, and browse open energy prices, service benchmarks and equipment records.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Energy Costs | Exergy Factor","item":"https://exergyfactor.com/energy-costs.html"}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/energy-costs.html#webpage","url":"https://exergyfactor.com/energy-costs.html","name":"Cost Analysis | Exergy Factor","description":"Analyze the cost of the energy you use by comparing useful output delivered across fuel, heat pump, and electric options.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Cost Analysis | Exergy Factor","item":"https://exergyfactor.com/energy-costs.html"}]}]}</script>
   </head>
   <body class="costs-page">
     <header class="site-header">
@@ -42,7 +42,7 @@
       <nav aria-label="Page navigation">
         <a href="index.html">Calculate</a>
         <a href="compare.html">Compare</a>
-        <a href="energy-costs.html" aria-current="page">Energy Costs</a>
+        <a href="energy-costs.html" aria-current="page">Cost Analysis</a>
         <a href="resolve.html">Processes</a>
         <a href="batch.html">Multi-Stream</a>
         <a href="methodology.html">Methodology</a>
@@ -53,26 +53,26 @@
     <main>
       <section class="hero costs-hero">
         <div class="intro">
-          <p class="eyebrow">Energy Costs</p>
-          <h1>What does it cost to get the job done?</h1>
+          <p class="eyebrow">Cost Analysis</p>
+          <h1>Analyze the cost of the energy you use.</h1>
           <p>
-            One job, three ways to serve it. Enter the rates you actually pay and the cheaper option becomes visible, per unit of work delivered rather than per unit bought.
-            Everything runs in your browser.
+            Compare energy options on useful output delivered rather than fuel or power bought.
+            Enter your rates and efficiencies to see what each option costs. Everything runs in your browser.
           </p>
         </div>
 
-        <section class="tool-card costs-card" aria-label="Local cost per job calculator">
+        <section class="tool-card costs-card" aria-label="Energy cost analysis calculator">
           <div class="costs-card-head">
-            <h2>Cost per job</h2>
-            <button type="button" class="costs-reset" id="reset-example">Reset to example</button>
+            <h2>Cost analysis</h2>
+            <button type="button" class="costs-reset" id="reset-example">Reset defaults</button>
           </div>
 
           <form id="cost-form" class="costs-form">
             <section class="input-section costs-inputs">
-              <h3>The job</h3>
+              <h3>Energy use</h3>
 
               <div class="field-row">
-                <div class="field-label"><label for="job-type">Job</label></div>
+                <div class="field-label"><label for="job-type">Application</label></div>
                 <select id="job-type">
                   <option value="wash" selected>Wash water 15 -&gt; 55 C</option>
                   <option value="space">Space heating 20 -&gt; 45 C</option>
@@ -259,13 +259,12 @@
           <p class="costs-conclusion" id="cost-conclusion"></p>
 
           <details class="costs-details">
-            <summary>How we got this</summary>
+            <summary>View Assumptions</summary>
             <div id="cost-breakdown"></div>
           </details>
 
           <div class="costs-actions">
-            <a class="primary-link" href="energy-costs-desk.html">Check my bill or quote &rarr;</a>
-            <a class="secondary-action-link" href="#browse-data">Browse data</a>
+            <a class="secondary-action-link" href="#browse-data">Browse open energy data</a>
           </div>
         </section>
       </section>
@@ -273,7 +272,7 @@
       <section id="browse-data" class="section costs-browse">
         <div class="section-heading">
           <p class="eyebrow">Public database</p>
-          <h2>Browse prices, services, equipment and energy records.</h2>
+          <h2>Browse open energy data.</h2>
         </div>
 
         <div class="browse-shell">
