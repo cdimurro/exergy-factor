@@ -79,7 +79,8 @@
       options: OPTION_KEYS.map(function (key) {
         return {
           key: key,
-          label: $("opt-" + key + "-label").value,
+          fuel: $("opt-" + key + "-fuel").value,
+          equipment: $("opt-" + key + "-equip").value,
           price: $("opt-" + key + "-price").value,
           unit: $("opt-" + key + "-unit").value,
           heatContent: $("opt-" + key + "-heat").value,
@@ -95,7 +96,8 @@
     $("display-unit").value = d.displayUnit || "kWh";
     (d.options || C.OPTION_DEFAULTS.options).forEach(function (opt, index) {
       const key = opt.key || OPTION_KEYS[index];
-      $("opt-" + key + "-label").value = opt.label;
+      $("opt-" + key + "-fuel").value = opt.fuel || "custom";
+      $("opt-" + key + "-equip").value = opt.equipment || "custom";
       $("opt-" + key + "-price").value = opt.price;
       $("opt-" + key + "-unit").value = opt.unit;
       $("opt-" + key + "-heat").value = opt.heatContent || "";
@@ -103,6 +105,26 @@
       $("opt-" + key + "-eff-type").value = opt.efficiencyType || "pct";
     });
     syncConditionalRows();
+  }
+
+  function applyEquipmentDefaults(key) {
+    const fuel = $("opt-" + key + "-fuel").value;
+    const equip = $("opt-" + key + "-equip").value;
+    const preset = C.defaultEfficiencyFor(fuel, equip);
+    $("opt-" + key + "-eff").value = preset.efficiency;
+    $("opt-" + key + "-eff-type").value = preset.efficiencyType;
+  }
+
+  function applyFuelDefaults(key) {
+    const fuel = $("opt-" + key + "-fuel").value;
+    const equip = $("opt-" + key + "-equip").value;
+    const unitEl = $("opt-" + key + "-unit");
+    if (fuel === "electricity" && (unitEl.value in C.VOLUME_MULTIPLIER)) {
+      unitEl.value = "kWh";
+    } else if (C.FUEL_TYPES[fuel] && C.FUEL_TYPES[fuel].defaultUnit) {
+      unitEl.value = C.FUEL_TYPES[fuel].defaultUnit;
+    }
+    if (equip === "water_heater") applyEquipmentDefaults(key);
   }
 
   function syncConditionalRows() {
@@ -344,17 +366,18 @@
     if (row.kind === "service") pricePerMwh = row.inputPrice;
     if (pricePerMwh === null || pricePerMwh === undefined) return;
     if (row.kind === "service" && row.cop) {
-      $("opt-b-label").value = row.title || "Heat pump";
+      $("opt-b-fuel").value = "electricity";
+      $("opt-b-equip").value = "heat_pump";
       $("opt-b-price").value = (pricePerMwh / 1000).toFixed(5);
       $("opt-b-unit").value = "kWh";
       $("opt-b-eff").value = row.cop;
       $("opt-b-eff-type").value = "cop";
     } else if (row.carrier && GAS_CARRIERS[String(row.carrier).toLowerCase()]) {
-      $("opt-a-label").value = row.title || "Natural gas";
+      $("opt-a-fuel").value = "natural_gas";
       $("opt-a-price").value = pricePerMwh.toFixed(2);
       $("opt-a-unit").value = "MWh";
     } else {
-      $("opt-c-label").value = row.title || "Electricity";
+      $("opt-c-fuel").value = "electricity";
       $("opt-c-price").value = (pricePerMwh / 1000).toFixed(5);
       $("opt-c-unit").value = "kWh";
     }
@@ -403,6 +426,18 @@
   }
 
   function bind() {
+    OPTION_KEYS.forEach(function (key) {
+      $("opt-" + key + "-fuel").addEventListener("change", function () {
+        applyFuelDefaults(key);
+        syncConditionalRows();
+        renderCalculator();
+      });
+      $("opt-" + key + "-equip").addEventListener("change", function () {
+        applyEquipmentDefaults(key);
+        syncConditionalRows();
+        renderCalculator();
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#cost-form input, #cost-form select, #display-unit"), function (element) {
       element.addEventListener("input", renderCalculator);
       element.addEventListener("change", function () { syncConditionalRows(); renderCalculator(); });

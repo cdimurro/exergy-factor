@@ -211,7 +211,12 @@ test("compareOptions compares three identical option inputs across generic energ
   close(kwh.options[0].delivered, 0.051182125, 1e-6, "gas delivered kWh");
   close(kwh.options[1].delivered, 0.035, 1e-9, "heat pump delivered kWh");
   close(kwh.options[2].delivered, 0.105, 1e-9, "electricity delivered kWh");
-  assert.equal(kwh.ranked[0].label, "Heat pump");
+  assert.equal(kwh.ranked[0].label, "Electricity · Heat pump");
+  assert.equal(C.defaultEfficiencyFor("natural_gas", "furnace").efficiency, 85);
+  assert.equal(C.defaultEfficiencyFor("natural_gas", "furnace").efficiencyType, "pct");
+  assert.equal(C.defaultEfficiencyFor("electricity", "heat_pump").efficiency, 3);
+  assert.equal(C.defaultEfficiencyFor("electricity", "heat_pump").efficiencyType, "cop");
+  assert.equal(C.defaultEfficiencyFor("electricity", "water_heater").efficiency, 95);
 
   const mwh = C.compareOptions(C.OPTION_DEFAULTS.options, "MWh");
   close(mwh.options[0].purchased, 40.9457, 5e-5, "gas purchased MWh");

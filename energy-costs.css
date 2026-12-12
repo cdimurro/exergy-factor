@@ -78,6 +78,10 @@
   align-content: start;
 }
 
+.costs-inputs .input-pair {
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 0.52fr);
+}
+
 .costs-hint {
   margin: 0;
   color: var(--muted);

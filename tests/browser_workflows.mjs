@@ -387,11 +387,15 @@ test("energy cost analysis compares three identical options across units and kee
       value: row.querySelector(".costs-bar-value").textContent,
     })));
     let bars = await values();
-    assert.deepEqual(bars.map(bar => bar.label), ["Natural gas", "Heat pump", "Electricity"]);
+    assert.deepEqual(bars.map(bar => bar.label), [
+      "Natural gas · Boiler",
+      "Electricity · Heat pump",
+      "Electricity · Electric resistance",
+    ]);
     assert.equal(bars[0].value, "$0.051/kWh");
     assert.equal(bars[1].value, "$0.035/kWh");
     assert.equal(bars[2].value, "$0.105/kWh");
-    assert.match(await text(page, "#cost-conclusion"), /Heat pump is lowest/);
+    assert.match(await text(page, "#cost-conclusion"), /Electricity · Heat pump is lowest/);
 
     // Switch output unit to MWh and check both tabs.
     await page.selectOption("#display-unit", "MWh");
@@ -420,18 +424,21 @@ test("energy cost analysis compares three identical options across units and kee
     await page.fill("#opt-a-heat", "1036");
     assert.notEqual((await values())[0].value, "Need heat content");
 
-    // Customizing Option C label and switching efficiency mode to COP works identically.
-    await page.fill("#opt-c-label", "Propane");
-    await page.selectOption("#opt-c-eff-type", "cop");
-    await page.fill("#opt-c-eff", "2");
+    // Fuel and equipment dropdowns work and prefill efficiency automatically.
+    await page.selectOption("#opt-c-fuel", "propane");
+    await page.selectOption("#opt-c-equip", "furnace");
+    assert.equal(await page.locator("#opt-c-eff").inputValue(), "85");
+    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "pct");
+    await page.selectOption("#opt-c-equip", "heat_pump");
+    assert.equal(await page.locator("#opt-c-eff").inputValue(), "3");
+    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "cop");
     bars = await values();
-    assert.equal(bars[2].label, "Propane");
-    assert.equal(bars[2].value, "$52.50/MWh");
+    assert.equal(bars[2].label, "Propane · Heat pump");
 
     // Reset restores defaults.
     await page.click("#reset-example");
     bars = await values();
-    assert.equal(bars[0].label, "Natural gas");
+    assert.equal(bars[0].label, "Natural gas · Boiler");
     assert.equal(bars[1].value, "$0.035/kWh");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }

@@ -416,12 +416,52 @@
     GJ: "GJ",
   };
 
+  const FUEL_TYPES = {
+    natural_gas: { label: "Natural gas", defaultUnit: "MMBtu_IT" },
+    electricity: { label: "Electricity", defaultUnit: "kWh" },
+    propane: { label: "Propane", defaultUnit: "MMBtu_IT" },
+    fuel_oil: { label: "Fuel oil", defaultUnit: "MMBtu_IT" },
+    diesel: { label: "Diesel", defaultUnit: "MMBtu_IT" },
+    biomass: { label: "Wood / Biomass", defaultUnit: "MMBtu_IT" },
+    hydrogen: { label: "Hydrogen", defaultUnit: "MWh" },
+    district_heat: { label: "District heat", defaultUnit: "MWh" },
+    custom: { label: "Custom", defaultUnit: "kWh" },
+  };
+
+  const EQUIPMENT_TYPES = {
+    boiler: { label: "Boiler", efficiency: 80, efficiencyType: "pct" },
+    furnace: { label: "Furnace", efficiency: 85, efficiencyType: "pct" },
+    heat_pump: { label: "Heat pump", efficiency: 3, efficiencyType: "cop" },
+    electric_resistance: { label: "Electric resistance", efficiency: 100, efficiencyType: "pct" },
+    water_heater: { label: "Water heater", efficiency: 80, efficiencyType: "pct", electricEfficiency: 95 },
+    chp: { label: "Combined heat and power", efficiency: 75, efficiencyType: "pct" },
+    engine: { label: "Engine / Generator", efficiency: 35, efficiencyType: "pct" },
+    custom: { label: "Custom", efficiency: 100, efficiencyType: "pct" },
+  };
+
+  function defaultEfficiencyFor(fuel, equipment) {
+    const preset = EQUIPMENT_TYPES[equipment] || EQUIPMENT_TYPES.custom;
+    if (equipment === "water_heater" && fuel === "electricity") {
+      return { efficiency: preset.electricEfficiency, efficiencyType: "pct" };
+    }
+    return { efficiency: preset.efficiency, efficiencyType: preset.efficiencyType };
+  }
+
+  function optionDisplayLabel(opt, index) {
+    if (opt.label && String(opt.label).trim()) return String(opt.label).trim();
+    const fuel = FUEL_TYPES[opt.fuel] ? FUEL_TYPES[opt.fuel].label : (opt.fuel || "");
+    const equip = EQUIPMENT_TYPES[opt.equipment] ? EQUIPMENT_TYPES[opt.equipment].label : (opt.equipment || "");
+    if (fuel && equip && opt.equipment !== "custom") return fuel + " \u00B7 " + equip;
+    if (fuel) return fuel;
+    return "Option " + String.fromCharCode(65 + index);
+  }
+
   const OPTION_DEFAULTS = {
     displayUnit: "kWh",
     options: [
-      { key: "a", label: "Natural gas", price: 12, unit: "MMBtu_IT", heatContent: "", efficiency: 80, efficiencyType: "pct" },
-      { key: "b", label: "Heat pump", price: 0.105, unit: "kWh", heatContent: "", efficiency: 3, efficiencyType: "cop" },
-      { key: "c", label: "Electricity", price: 0.105, unit: "kWh", heatContent: "", efficiency: 100, efficiencyType: "pct" },
+      { key: "a", fuel: "natural_gas", equipment: "boiler", price: 12, unit: "MMBtu_IT", heatContent: "", efficiency: 80, efficiencyType: "pct" },
+      { key: "b", fuel: "electricity", equipment: "heat_pump", price: 0.105, unit: "kWh", heatContent: "", efficiency: 3, efficiencyType: "cop" },
+      { key: "c", fuel: "electricity", equipment: "electric_resistance", price: 0.105, unit: "kWh", heatContent: "", efficiency: 100, efficiencyType: "pct" },
     ],
   };
 
@@ -429,7 +469,7 @@
     const unit = displayUnit && (displayUnit in MWH_PER_UNIT) ? displayUnit : "kWh";
     const factor = MWH_PER_UNIT[unit];
     const items = (options || []).map(function (opt, index) {
-      const label = String(opt.label || "").trim() || ("Option " + String.fromCharCode(65 + index));
+      const label = optionDisplayLabel(opt, index);
       const inputMwh = pricePerInputMwh(opt.price, opt.unit, opt.heatContent);
       const isVol = opt.unit in VOLUME_MULTIPLIER;
       const inputReason = inputMwh === null
@@ -442,6 +482,8 @@
       const deliveredMwh = inputMwh !== null && eff !== null ? inputMwh / eff : null;
       return {
         key: opt.key || String.fromCharCode(97 + index),
+        fuel: opt.fuel || "custom",
+        equipment: opt.equipment || "custom",
         label: label,
         unit: opt.unit,
         efficiency: rawEff,
@@ -469,12 +511,15 @@
   root.EXERGY_FACTOR_ENERGY_COSTS = {
     MWH_PER_UNIT: MWH_PER_UNIT,
     UNIT_LABELS: UNIT_LABELS,
+    FUEL_TYPES: FUEL_TYPES,
+    EQUIPMENT_TYPES: EQUIPMENT_TYPES,
     VOLUME_MULTIPLIER: VOLUME_MULTIPLIER,
     BTU_IT_TO_MWH: BTU_IT_TO_MWH,
     CANONICAL_T0_C: CANONICAL_T0_C,
     JOBS: JOBS,
     DEFAULTS: DEFAULTS,
     OPTION_DEFAULTS: OPTION_DEFAULTS,
+    defaultEfficiencyFor: defaultEfficiencyFor,
     energyPerUnit: energyPerUnit,
     mwhFromVolume: mwhFromVolume,
     pricePerInputMwh: pricePerInputMwh,
