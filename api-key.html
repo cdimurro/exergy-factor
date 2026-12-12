@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://exergyfactor.com/api-key.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20260824j" />
-    <link rel="stylesheet" href="suite.css?v=20261202a" />
+    <link rel="stylesheet" href="suite.css?v=20261212a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -52,11 +52,10 @@
     <main>
       <section class="page-hero">
         <p class="eyebrow">Developer API</p>
-        <h1>The public Exergy Factor API is live.</h1>
+        <h1>Exergy Factor API commands.</h1>
         <p>
-          Run deterministic quantity, Exergy Factor, accessible-exergy, and
-          end-use accounting calculations over HTTP. The public beta is
-          keyless: no email, account, or API key is required.
+          Copy and run deterministic HTTP commands against the live public API.
+          No API key, account, or email is required.
         </p>
       </section>
 
@@ -88,35 +87,111 @@
           </article>
 
           <aside class="api-info">
-            <p class="eyebrow">What the API Provides</p>
-            <h2>One stream-calculation contract.</h2>
-            <p>
-              Discover the accepted inputs, then calculate energy quantity,
-              Exergy Factor, and accessible exergy. The same JSON request works
-              through Python, the CLI, and HTTP.
-            </p>
-            <pre><code>GET  /v1/health
-GET  /v1/capabilities
-GET  /v1/calculate/schema
-POST /v1/calculate
-GET  /v1/accounting/schema
-POST /v1/account</code></pre>
-            <p>
-              Install <code>quantity-and-quality[api]</code> and run
-              <code>quantity-quality serve-api</code> for a local deployment,
-              or use the hosted beta directly. Results retain units, reference
-              conditions, basis, boundary, Fidelity Tier, assumptions, and
-              warnings.
-            </p>
-            <pre><code>POST https://exergy-factor-api.onrender.com/v1/calculate
-Content-Type: application/json
+            <p class="eyebrow">Quick Start</p>
+            <h2>Health, capabilities, and local server.</h2>
+            <pre><code># Health &amp; supported stream types
+curl -s https://exergy-factor-api.onrender.com/v1/health
+curl -s https://exergy-factor-api.onrender.com/v1/capabilities
 
-{"stream_type":"heat","quantity":1,"unit":"MWh_th","source_c":80,"sink_c":20}</code></pre>
+# JSON schemas for request validation
+curl -s https://exergy-factor-api.onrender.com/v1/calculate/schema
+curl -s https://exergy-factor-api.onrender.com/v1/accounting/schema
+
+# Run the same API locally
+pip install "quantity-and-quality[api]"
+quantity-quality serve-api</code></pre>
           </aside>
         </div>
       </section>
 
+      <section class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Commands</p>
+          <h2>Run calculations from the terminal</h2>
+        </div>
 
+        <div class="api-commands-grid">
+          <article class="tool-card api-command-card">
+            <h3>Heat, sensible heat &amp; cooling</h3>
+            <p class="api-command-label">Constant-temperature heat (80 °C against 20 °C)</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"heat","quantity":1,"unit":"MWh_th","source_c":80,"sink_c":20}'</code></pre>
+
+            <p class="api-command-label">Sensible heat with supply &amp; return temperatures</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"heat","quantity":10,"unit":"MWh_th","source_c":90,"return_c":60,"sink_c":20}'</code></pre>
+
+            <p class="api-command-label">Cooling (7 °C chilled water against 30 °C ambient)</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"cooling","quantity":1,"unit":"MWh_cooling","cold_service_c":7,"ambient_sink_c":30}'</code></pre>
+          </article>
+
+          <article class="tool-card api-command-card">
+            <h3>Fuels &amp; expanded carriers</h3>
+            <p class="api-command-label">Standard fuel (natural gas, hydrogen, diesel, coal)</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"fuel","fuel":"natural gas","basis":"HHV","quantity":10,"unit":"MWh"}'</code></pre>
+
+            <p class="api-command-label">Syngas, methanol, ammonia, biomass, or biogas</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"fuel","fuel":"syngas","basis":"LHV","quantity":10,"unit":"MWh","fx":0.97}'</code></pre>
+
+            <p class="api-command-label">Methanol or ammonia from chemical exergy &amp; heating value</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"fuel","fuel":"methanol","basis":"HHV","quantity":10,"unit":"MWh","chemical_exergy":718.0,"energy_basis_value":726.1}'</code></pre>
+          </article>
+
+          <article class="tool-card api-command-card">
+            <h3>Electricity, solar, radiation &amp; fluids</h3>
+            <p class="api-command-label">Electricity from power &amp; duration</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"electricity","power":100,"power_unit":"kW","duration_hours":8}'</code></pre>
+
+            <p class="api-command-label">Solar from irradiance, collector area &amp; hours</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"solar","irradiance_w_m2":800,"area_m2":50,"duration_hours":6}'</code></pre>
+
+            <p class="api-command-label">Thermal radiation &amp; pressurized fluid streams</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"radiation","quantity":1,"unit":"MWh_rad","radiation_model":"blackbody","source_temperature_c":900,"reference_c":20}'
+
+curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"fluid","fluid":"Air","mass":100,"temperature_c":40,"pressure_pa":700000,"reference_temperature_c":20,"reference_pressure_pa":101325}'</code></pre>
+          </article>
+
+          <article class="tool-card api-command-card">
+            <h3>End-use accounting, mechanical &amp; custom</h3>
+            <p class="api-command-label">Multi-stage energy &amp; applied-exergy chain (<code>POST /v1/account</code>)</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+  -H "Content-Type: application/json" \
+  -d '{"label":"Heat pump","primary":{"quantity":2.5,"unit":"MWh_fuel","fx":1.04},"final":{"quantity":1,"unit":"MWh_e","fx":1.0},"useful":{"quantity":3.2,"unit":"MWh_th","fx":0.145},"service":{"name":"Space heating","quantity":1200,"unit":"m2_day","category":"building comfort"}}'</code></pre>
+
+            <p class="api-command-label">Applied exergy from final stream &amp; efficiency</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+  -H "Content-Type: application/json" \
+  -d '{"label":"Industrial motor","final":{"quantity":10,"unit":"MWh_e","fx":1.0},"end_use_exergy_efficiency":0.88}'</code></pre>
+
+            <p class="api-command-label">Mechanical shaft work &amp; custom stream</p>
+            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"mechanical","mechanical_mode":"shaft","torque_nm":500,"rotational_speed_rpm":1800,"duration_hours":2}'
+
+curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"stream_type":"custom","quantity":5,"unit":"MWh","fx":0.73}'</code></pre>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer class="paper-strip">
