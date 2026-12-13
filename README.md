@@ -42,7 +42,7 @@ dependencies, served directly by GitHub Pages.
 
 | Page | What it does |
 |---|---|
-| `index.html` | Single-stream calculator producing `quantity, fx = value`, plain-language work equivalents, and CSV/PNG exports |
+| `index.html` | Single-stream calculator producing `quantity, fx = value`, plain-language work equivalents, an Exergy Match Meter, and CSV/PNG exports |
 | `compare.html` | Side-by-side comparison of two energy sources by accessible exergy |
 | `energy-costs.html` | Delivered energy cost comparison by fuel type and browser for the open Exergy Ledger dataset |
 | `resolve.html` | Steam pressure and common-process estimator when a temperature reading is missing, with expandable technical details |
@@ -111,7 +111,7 @@ calculation are available from the `API` page on the website.
 
 ## One Product Stack
 
-Exergy Factor is the browser entry point to the four-repo MIT-licensed **Exergy Lab** suite:
+Exergy Factor is the browser entry point to the five-repo MIT-licensed **Exergy Lab** suite:
 
 | Product | Use it when |
 |---|---|
@@ -119,6 +119,26 @@ Exergy Factor is the browser entry point to the four-repo MIT-licensed **Exergy 
 | **[Quantity and Quality](https://github.com/cdimurro/quantity-and-quality)** | You need the canonical `fx` calculation kernel, CLI, schemas, and keyless MCP server (`quantity-and-quality`). |
 | **[Exergy Ledger](https://github.com/cdimurro/exergy-ledger)** | You need the open glocal physical-state energy-quality database, SQLite views, Parquet exports, and MCP server (`exergy-ledger`). |
 | **[The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative)** | You need to turn utility, telemetry, or ledger data into prioritized losses, emissions, public-health benefit screening, economics, and reports (`exergy-imperative`). |
+| **[Information Physics](https://github.com/cdimurro/information-physics)** | You need *The Physics of Information Capital*: observation channels, identifiability, Value of Information, and vector Real-Value Accounts (`information-physics`). |
+
+## Exergy Matching
+
+The Match Meter on the calculator compares the quality of the source
+(`fx_source`) with the quality the task needs (`fx_demand`). The accounting is
+Gouy-Stodola:
+
+```text
+X_dest = X_source - X_demand = T0 * S_gen
+entropy_generated_mj_per_k = exergy_destroyed_mwh * 3600 / (sink_c + 273.15)
+matching_efficiency = X_demand / X_source
+```
+
+Source energy is the useful demand divided by the device's first-law efficiency,
+or by its COP for a heat pump (a COP above 1 is physical because the device moves
+heat rather than creating it). The Second Law still forbids any COP that would
+deliver more exergy than the source carries, and the meter reports that instead
+of a number. The meter is a screening guide: it does not predict actual equipment
+output.
 
 ## License
 

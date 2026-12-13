@@ -803,6 +803,103 @@
     return { fx, fx_low: fxLow, fx_high: fxHigh, fx_high_open: fxHighOpen, exergy_mwh: ex, exergy_mwh_low: exLow, exergy_mwh_high: exHigh };
   }
 
+  // Exergy matching: pair a source's quality with the quality a task needs.
+  // Gouy-Stodola fixes the accounting: X_dest = X_source - X_demand = T0 * S_gen.
+  const MATCH_MAX_FX = 1.2;
+  const MATCH_SECOND_LAW_TOLERANCE = 1e-12;
+  const KELVIN_OFFSET = 273.15;
+
+  function matchNumber(value, field) {
+    const number = typeof value === "string" || typeof value === "boolean" ? NaN : Number(value);
+    if (!Number.isFinite(number)) throw new RangeError(`${field} must be a finite number`);
+    return number;
+  }
+
+  function matchExergyFactor(value, field) {
+    const number = matchNumber(value, field);
+    if (number < 0 || number > MATCH_MAX_FX) {
+      throw new RangeError(`${field} must be between 0 and ${MATCH_MAX_FX}`);
+    }
+    return number;
+  }
+
+  function matchSinkKelvin(sinkC) {
+    const kelvin = matchNumber(sinkC, "sink_c") + KELVIN_OFFSET;
+    if (kelvin <= 0) throw new RangeError("sink_c must be above absolute zero");
+    return kelvin;
+  }
+
+  function matchGrade(sourceFx, demandFx, efficiency, upgraded) {
+    if (sourceFx < demandFx && !upgraded) return "under_qualified";
+    if (efficiency >= 0.7) return "well_matched";
+    if (efficiency >= 0.35) return "moderate_mismatch";
+    return "severe_mismatch";
+  }
+
+  function matchRecommendation(grade, sourceFx, demandFx) {
+    if (grade === "under_qualified") {
+      return "Source quality is below demand quality: use a heat pump or mechanical vapor recompression (MVR), or supply a higher-temperature source.";
+    }
+    if (grade === "well_matched") return "Use the source directly; little work potential is lost in the match.";
+    if (grade === "moderate_mismatch") {
+      return "Serve lower-temperature demands first with a thermal cascade, and reserve the high-quality source for the highest-temperature task.";
+    }
+    if (sourceFx > demandFx) {
+      return "Source quality far exceeds the demand: cascade the source through several stages, or use a lower-quality source such as ambient heat with a heat pump.";
+    }
+    return "Quality ranges are close but the match is poor; check the demand energy and sink.";
+  }
+
+  // Mirrors quantity-and-quality assess_exergy_match: demand energy is the
+  // useful output, so source energy is demand / efficiency, and the loss is the
+  // exergy gap between them. A COP may exceed 1 (it moves heat, not creates it);
+  // the Second-Law guard still rejects a COP delivering more exergy than the
+  // source carries.
+  function assessExergyMatch(sourceFx, demandFx, demandEnergy = 1, firstLawEff = 1, sinkC = 20, cop = null) {
+    const sourceFactor = matchExergyFactor(sourceFx, "source_fx");
+    const demandFactor = matchExergyFactor(demandFx, "demand_fx");
+    const demand = matchNumber(demandEnergy, "demand_energy");
+    if (demand < 0) throw new RangeError("demand_energy must be nonnegative");
+    const sinkK = matchSinkKelvin(sinkC);
+    let efficiency;
+    if (cop !== null && cop !== undefined) {
+      efficiency = matchNumber(cop, "cop");
+      if (efficiency <= 0) throw new RangeError("cop must be positive");
+    } else {
+      efficiency = matchNumber(firstLawEff, "first_law_efficiency");
+      if (!(efficiency > 0 && efficiency <= 1)) {
+        throw new RangeError("first_law_efficiency must be between 0 and 1; use cop for > 1");
+      }
+    }
+    const sourceEnergy = demand / efficiency;
+    const sourceExergy = sourceEnergy * sourceFactor;
+    const demandExergy = demand * demandFactor;
+    if (demandExergy > sourceExergy + MATCH_SECOND_LAW_TOLERANCE) {
+      throw new RangeError(
+        `demand_exergy (${demandExergy}) exceeds source_exergy (${sourceExergy}): the Second Law forbids creating exergy`
+      );
+    }
+    const exergyDestroyed = Math.max(0, sourceExergy - demandExergy);
+    const matchingEfficiency = sourceExergy > 0 ? demandExergy / sourceExergy : 0;
+    const grade = matchGrade(sourceFactor, demandFactor, matchingEfficiency, cop !== null && cop !== undefined);
+    return {
+      source_fx: sourceFactor,
+      demand_fx: demandFactor,
+      quality_mismatch: sourceFactor - demandFactor,
+      source_energy: sourceEnergy,
+      demand_energy: demand,
+      source_exergy: sourceExergy,
+      demand_exergy: demandExergy,
+      exergy_destroyed: exergyDestroyed,
+      entropy_generated_mj_per_k: (exergyDestroyed * 3600) / sinkK,
+      matching_efficiency: matchingEfficiency,
+      first_law_efficiency: efficiency,
+      match_grade: grade,
+      recommendation: matchRecommendation(grade, sourceFactor, demandFactor),
+      sink_c: Number(sinkC),
+    };
+  }
+
   function evaluateBatchPortfolio(rows, dictionary = []) {
     const kernel = getKernel();
     const evaluated = [];
@@ -1029,6 +1126,7 @@
     formatPlainGloss,
     resolvePhysicalState,
     assessBandDistinguishability,
+    assessExergyMatch,
     parseAndVerifyNotation,
     recomputeLedgerRecordAtT0,
     evaluateBatchPortfolio,

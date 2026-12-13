@@ -5,7 +5,7 @@
 Exergy Factor includes a single-stream calculator, side-by-side comparison tool, steam and common-process estimator, local multi-stream CSV calculator, and an open downloadable energy-quality dataset on the methodology page. All browser tools run locally with no analytics or tracking cookies.
 
 ## Public pages
-- [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy.
+- [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy, with an Exergy Match Meter that scores source quality against task quality.
 - [Compare](https://exergyfactor.com/compare.html): compare two energy forms side by side.
 - [Energy Cost Analysis](https://exergyfactor.com/energy-costs.html): view how much your energy would cost by different fuel types, and browse open energy data.
 - [Ledger](https://exergyfactor.com/ledger.html): compatibility link to the data browser and methodology.
@@ -16,8 +16,13 @@ Exergy Factor includes a single-stream calculator, side-by-side comparison tool,
 - [Privacy](https://exergyfactor.com/privacy.html)
 - [Terms](https://exergyfactor.com/terms.html)
 
-## Exergy Lab suite (MIT)
+## Exergy Lab suite (5 MIT-licensed repositories)
 - [Exergy Factor](https://exergyfactor.com/): free browser calculator, energy cost browser, and keyless hosted HTTP API.
 - [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
 - [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): open glocal physical-state energy-quality database (20,098 records, 9 public sources, 15 SQLite views, Parquet exports, and MCP server).
 - [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.
+- [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`): The Physics of Information Capital - observation channels, identifiability, Value of Information, and vector Real-Value Accounts.
+
+## Exergy Matching
+
+Exergy Matching pairs the thermodynamic quality of a source (`fx_source`) with the quality a task actually needs (`fx_demand`), so work potential is not destroyed by a mismatched pair. The Gouy-Stodola relation fixes the accounting: `X_dest = X_source - X_demand = T0 * S_gen`, with `1 MWh = 3600 MJ`, so `entropy_generated_mj_per_k = exergy_destroyed_mwh * 3600 / (sink_c + 273.15)`. Matching efficiency is `X_demand / X_source`; a high-quality source serving a low-temperature task is better cascaded, and a task above the source quality needs a heat pump or mechanical vapor recompression.

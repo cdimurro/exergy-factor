@@ -285,6 +285,73 @@
             Analyzing what your energy costs? <a href="energy-costs.html">Open Energy Cost Analysis</a>.
           </p>
         </section>
+        <!-- Exergy Match Meter: the quality of the source against the quality the
+             task needs. It reads the same inputs as the calculator above and
+             reports the Gouy-Stodola cost of the mismatch; it is a screening
+             hint, not a certified equipment design. -->
+        <section class="calculator-panel tool-card match-meter" id="match-meter" aria-label="Exergy Match Meter">
+          <div class="panel-head">
+            <div>
+              <h2>Exergy Match Meter</h2>
+              <p class="match-meter-subtitle">Source quality against task quality, and what the mismatch costs.</p>
+            </div>
+          </div>
+
+          <div class="match-meter-inputs">
+            <div class="field-row">
+              <div class="field-label">
+                <label for="match-demand-fx">Task Exergy Factor</label>
+                <button class="info-button" type="button" aria-label="Task exergy factor help" data-tooltip="The quality the task actually needs, as an Exergy Factor. A 60 °C process against 20 °C is 0.120; drying at 150 °C is 0.307. Leave it empty to treat the source temperature as the task temperature.">ⓘ</button>
+              </div>
+              <input id="match-demand-fx" type="number" min="0" max="1.2" step="any" inputmode="decimal" placeholder="0.120" />
+            </div>
+            <div class="field-row">
+              <div class="field-label">
+                <label for="match-conversion">Conversion</label>
+                <button class="info-button" type="button" aria-label="Conversion help" data-tooltip="How the source is turned into the task service. A gas boiler is about 0.85 first-law efficiency; a heat pump is stated as its coefficient of performance (COP), which can exceed 1 because it moves heat instead of creating it.">ⓘ</button>
+              </div>
+              <div class="input-pair">
+                <select id="match-conversion" aria-label="Conversion device">
+                  <option value="boiler" selected>Gas boiler (85%)</option>
+                  <option value="resistance">Electric resistance (99%)</option>
+                  <option value="heatpump">Heat pump (COP)</option>
+                </select>
+                <input id="match-cop" type="number" min="0.1" step="any" inputmode="decimal" value="4" aria-label="Heat pump coefficient of performance" hidden />
+              </div>
+            </div>
+          </div>
+
+          <div class="match-meter-grid" aria-live="polite">
+            <div class="match-item">
+              <span class="result-label">Source fx</span>
+              <strong id="match-source-fx">0.214</strong>
+            </div>
+            <div class="match-item">
+              <span class="result-label">Task fx</span>
+              <strong id="match-demand-fx-output">0.214 (from source)</strong>
+            </div>
+            <div class="match-item">
+              <span class="result-label">Exergy Destroyed</span>
+              <strong class="inaccessible" id="match-exergy-destroyed">0.189 MWh_ex</strong>
+            </div>
+            <div class="match-item">
+              <span class="result-label">Entropy Generated</span>
+              <strong id="match-entropy">2.323 MJ/K</strong>
+            </div>
+            <div class="match-item">
+              <span class="result-label">Matching Efficiency</span>
+              <strong class="accessible" id="match-efficiency">85.0 %</strong>
+            </div>
+            <div class="match-item">
+              <span class="result-label">Match Grade</span>
+              <strong id="match-grade" class="match-grade" data-grade="well_matched">Well matched</strong>
+            </div>
+          </div>
+
+          <p class="match-recommendation" id="match-recommendation">
+            Use the source directly; little work potential is lost in the match.
+          </p>
+        </section>
       </section>
 
       <section id="examples" class="section examples-section">
@@ -340,6 +407,7 @@
     </footer>
 
     <script src="data/reference_examples.js?v=20260824j"></script>
+    <script src="suite-physics.js?v=20261212a"></script>
     <script src="script.js?v=20260824x"></script>
     <script src="calc-suite-bridge.js?v=20261202a"></script>
   </body>
