@@ -251,7 +251,7 @@ test("consolidated Exergy Factor suite physics: IAPWS-97, resolver, distinguisha
   const dict = JSON.parse(fs.readFileSync(path.join(root, "data", "temperature_dictionary.json"), "utf8")).entries;
   const bundle = JSON.parse(fs.readFileSync(path.join(root, "data", "ledger_bundle.json"), "utf8"));
   assert.equal(dict.length, 24);
-  assert.equal(bundle.meta.total_records, 18708);
+  assert.equal(bundle.meta.total_records, 20098);
   assert.ok(fs.existsSync(path.join(root, "data", "exergy_ledger.parquet")));
 
   const suiteSandbox = {

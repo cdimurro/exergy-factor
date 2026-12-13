@@ -44,10 +44,11 @@ dependencies, served directly by GitHub Pages.
 |---|---|
 | `index.html` | Single-stream calculator producing `quantity, fx = value`, plain-language work equivalents, and CSV/PNG exports |
 | `compare.html` | Side-by-side comparison of two energy sources by accessible exergy |
+| `energy-costs.html` | Delivered energy cost comparison by fuel type and browser for the open Exergy Ledger dataset |
 | `resolve.html` | Steam pressure and common-process estimator when a temperature reading is missing, with expandable technical details |
 | `batch.html` | Local multi-stream and CSV spreadsheet calculator with combined totals and chart |
 | `methodology.html` | Thermodynamic definitions, reference conditions, calculation basis, and full dataset download |
-| `api-key.html` | Keyless public HTTP API and open dataset download |
+| `api-key.html` | Keyless public HTTP API, local MCP setup, and open dataset download |
 
 The canonical framework paper is available at
 [`paper/quantity-and-quality-standard-reporting-framework.pdf`](paper/quantity-and-quality-standard-reporting-framework.pdf).
@@ -108,11 +109,16 @@ Interactive documentation is at
 <https://exergy-factor-api.onrender.com/docs>. A health check and sample
 calculation are available from the `API` page on the website.
 
-## Scope
+## One Product Stack
 
-This is a tool for reporting energy quantity, Exergy Factor, and accessible
-exergy. For downstream process, technology, emissions, health, and economic
-analysis, see [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative).
+Exergy Factor is the browser entry point to the four-repo MIT-licensed **Exergy Lab** suite:
+
+| Product | Use it when |
+|---|---|
+| **Exergy Factor** | You need a free, no-install browser calculator, cost analyzer, and keyless hosted HTTP API. |
+| **[Quantity and Quality](https://github.com/cdimurro/quantity-and-quality)** | You need the canonical `fx` calculation kernel, CLI, schemas, and keyless MCP server (`quantity-and-quality`). |
+| **[Exergy Ledger](https://github.com/cdimurro/exergy-ledger)** | You need the open glocal physical-state energy-quality database, SQLite views, Parquet exports, and MCP server (`exergy-ledger`). |
+| **[The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative)** | You need to turn utility, telemetry, or ledger data into prioritized losses, emissions, public-health benefit screening, economics, and reports (`exergy-imperative`). |
 
 ## License
 

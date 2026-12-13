@@ -2,13 +2,13 @@
   "synced_from": "exergy-ledger",
   "spec_version": "0.2",
   "canonical_t0_c": 20.0,
-  "total_records": 18708,
-  "total_chains": 13209,
+  "total_records": 20098,
+  "total_chains": 14798,
   "temperature_dictionary_entries": 24,
   "files": {
     "temperature_dictionary.json": "f39979062bf0fa56a519fb9d25e83b899ce7e8c49dc0ab2ed32b9d0934913623",
-    "ledger_bundle.json": "1e9fd579e2aaa53292b612c353a4a6cc3d3c9b7ebe6d1f7808d0f672977e72fc",
-    "exergy_ledger.parquet": "758193028a3fea8e8a5fb4187cb7f4308e11052ecd0c6fdb1d6461c62ce53a3b",
+    "ledger_bundle.json": "b6fd95633d34550bb699008fc82755fefd8605befb2f4055bd909037fd7da55a",
+    "exergy_ledger.parquet": "6d72281dd9ad27da1d341edbe6914acb45b578014d8630f8484fc5b4e7d4e4d1",
     "companion_snapshot.json": "b3c564bc5e3ac8b411d87994df545ae429f1f8e129681bbcae480667c7fa0e56",
     "companion_snapshot.js": "622d809072c8db0a5fb1d40e4c4b8420e261ac41d319bdd255e8d76a827e36e7"
   }

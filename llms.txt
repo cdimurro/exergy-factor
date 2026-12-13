@@ -16,5 +16,8 @@ Exergy Factor includes a single-stream calculator, side-by-side comparison tool,
 - [Privacy](https://exergyfactor.com/privacy.html)
 - [Terms](https://exergyfactor.com/terms.html)
 
-## Companion project
-- [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative): downstream process, emissions, health, and economic analysis.
+## Exergy Lab suite (MIT)
+- [Exergy Factor](https://exergyfactor.com/): free browser calculator, energy cost browser, and keyless hosted HTTP API.
+- [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
+- [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): open glocal physical-state energy-quality database (20,098 records, 9 public sources, 15 SQLite views, Parquet exports, and MCP server).
+- [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.

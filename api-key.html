@@ -190,6 +190,19 @@ curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"custom","quantity":5,"unit":"MWh","fx":0.73}'</code></pre>
           </article>
+
+          <article class="tool-card api-command-card">
+            <h3>Local Python &amp; zero-dependency MCP servers</h3>
+            <p class="api-command-label">Install all three Exergy Lab Python packages (MIT, zero conflicting MCP deps)</p>
+            <pre><code>pip install quantity-and-quality exergy-ledger exergy-imperative</code></pre>
+
+            <p class="api-command-label">Run keyless local MCP servers over stdio for AI agents</p>
+            <pre><code>quantity-quality-mcp
+exergy-ledger-mcp --db exergy_ledger.sqlite
+exergy-mcp</code></pre>
+
+            <p class="api-command-label">Download <code>exergy_ledger.sqlite</code> from the <a href="https://github.com/cdimurro/exergy-ledger/releases">exergy-ledger GitHub Release</a> or build it locally with <code>exergy-ledger build</code>.</p>
+          </article>
         </div>
       </section>
     </main>
@@ -198,7 +211,7 @@ curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
       <div>
         <h2>Download the full dataset</h2>
         <p>
-          Download the 18,708-record open energy-quality dataset compiled from 8 public sources, ready for Python, R, SQL, or spreadsheets.
+          Download the 20,098-record open energy-quality dataset compiled from 9 public sources, ready for Python, R, SQL, or spreadsheets.
         </p>
         <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
