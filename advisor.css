@@ -1337,20 +1337,22 @@ textarea.composer-input:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  gap: 6px;
   height: 36px;
-  padding: 0;
+  padding: 0 15px 0 16px;
   border: 0;
   border-radius: 999px;
   background: var(--teal);
   color: #ffffff;
+  font: 600 0.87rem/1 Inter, ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
   transition: background 120ms ease;
 }
 
 .composer-send-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .composer-send-btn:hover,

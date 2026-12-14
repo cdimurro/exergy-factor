@@ -454,15 +454,13 @@
     state.streaming = active;
     if (!els.sendBtn) return;
     if (active) {
-      els.sendBtn.innerHTML = ICONS.stop;
+      els.sendBtn.innerHTML = `<span>Stop</span>${ICONS.stop}`;
       els.sendBtn.setAttribute("aria-label", "Stop generating");
-      els.sendBtn.setAttribute("data-tooltip", "Stop");
       els.sendBtn.classList.add("stop-mode");
       els.sendBtn.type = "button";
     } else {
-      els.sendBtn.innerHTML = ICONS.send;
+      els.sendBtn.innerHTML = `<span>Send</span>${ICONS.send}`;
       els.sendBtn.setAttribute("aria-label", "Send message");
-      els.sendBtn.setAttribute("data-tooltip", "Send");
       els.sendBtn.classList.remove("stop-mode");
       els.sendBtn.type = "submit";
     }
