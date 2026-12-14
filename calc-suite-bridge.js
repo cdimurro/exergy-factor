@@ -114,19 +114,5 @@
     document.querySelectorAll("[data-example]").forEach((btn) => {
       btn.addEventListener("click", () => setTimeout(updatePlainGloss, 0));
     });
-
-    const copyBtn = $("copy-notation");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", () => {
-        const notation = ($("notation-output")?.textContent || "").trim();
-        if (!notation || !navigator.clipboard) return;
-        navigator.clipboard.writeText(notation).then(() => {
-          copyBtn.textContent = "Copied";
-          setTimeout(() => {
-            copyBtn.textContent = "Copy notation";
-          }, 1200);
-        });
-      });
-    }
   });
 })();

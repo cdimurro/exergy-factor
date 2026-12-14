@@ -482,7 +482,9 @@ function cacheFields() {
     "basis-output",
     "conversion-grid",
     "copy-notation",
+    "copy-notations",
     "copy-link",
+    "copy-status",
     "send-to-compare",
   ].forEach((id) => {
     fields[id] = byId(id);
@@ -1758,6 +1760,8 @@ function wireCompareRow(side) {
 
 function initCompareControls() {
   fields["add-compare-row"]?.addEventListener("click", addCompareRow);
+  fields["copy-notations"]?.addEventListener("click", copyCompareNotations);
+  fields["copy-link"]?.addEventListener("click", copyShareLink);
   compareSides().forEach(wireCompareRow);
   updateCompareControls();
 }
@@ -1801,8 +1805,12 @@ function displayedNotationText() {
   return (fields["notation-output"]?.textContent || "").replace(/\s+/g, " ").trim();
 }
 
+function copyStatusRegion() {
+  return fields["copy-status"] || null;
+}
+
 async function copyCalculatorNotation() {
-  await copyTextToClipboard(displayedNotationText(), fields["calculator-result"]);
+  await copyTextToClipboard(displayedNotationText(), copyStatusRegion());
 }
 
 function compareRowNotationText(side) {
@@ -1813,7 +1821,20 @@ function compareRowNotationText(side) {
 }
 
 async function copyCompareNotation(side) {
-  await copyTextToClipboard(compareRowNotationText(side), fields["compare-result"]);
+  await copyTextToClipboard(compareRowNotationText(side), copyStatusRegion());
+}
+
+// One line per rendered row, in row order, so the whole comparison can be
+// pasted into a report without copying each row separately.
+function compareNotationsText() {
+  return compareSides()
+    .map((side) => compareRowNotationText(side))
+    .filter((text) => text.length > 0)
+    .join("\n");
+}
+
+async function copyCompareNotations() {
+  await copyTextToClipboard(compareNotationsText(), copyStatusRegion());
 }
 
 function stateFromLocation() {
@@ -1835,7 +1856,7 @@ async function copyShareLink() {
   const state = hasCalculator()
     ? { v: STATE_VERSION, page: "calc", record: captureCalculatorRecord() }
     : { v: STATE_VERSION, page: "compare", records: compareSides().map(captureCompareRecord) };
-  await copyTextToClipboard(currentUrlWithState(state), hasCalculator() ? fields["calculator-result"] : fields["compare-result"]);
+  await copyTextToClipboard(currentUrlWithState(state), copyStatusRegion());
 }
 
 function sendRecordToCompare() {

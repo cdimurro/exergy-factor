@@ -757,6 +757,20 @@ select:disabled {
   border-color: var(--teal);
 }
 
+/* Copy feedback gets its own live region: pointing the old status at
+   #calculator-result / #compare-result overwrote the rendered result. */
+.copy-status {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--teal-deep);
+}
+
+.copy-status:empty {
+  display: none;
+}
+
 .advanced-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-color: var(--line);
@@ -1838,6 +1852,10 @@ button:disabled {
   .export-actions button {
     flex: 1 1 132px;
     min-width: 0;
+  }
+
+  .copy-status {
+    text-align: left;
   }
 }
 

@@ -51,15 +51,30 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
       const inputs = [...document.querySelectorAll("#calculator-form input:not([type='checkbox']), #calculator-form select")]
         .filter((el) => el.offsetParent !== null);
       const btns = [...document.querySelectorAll(".calculator-row-actions .compare-row-action")];
+      const footerBtns = [...document.querySelectorAll(".results-footer-bar .export-actions button")];
       return {
         heights: inputs.map((el) => Math.round(el.getBoundingClientRect().height)),
         btnTops: btns.map((el) => Math.round(el.getBoundingClientRect().top)),
         btnCount: btns.length,
+        footerLabels: footerBtns.map((el) => el.textContent.trim()),
+        footerTops: footerBtns.map((el) => Math.round(el.getBoundingClientRect().top)),
       };
     });
     assert.ok(calcLayout.heights.every((h) => h === 40), `expected uniform 40px calculator controls, got ${JSON.stringify(calcLayout.heights)}`);
-    assert.equal(calcLayout.btnCount, 3);
-    assert.ok(calcLayout.btnTops.every((t) => Math.abs(t - calcLayout.btnTops[0]) < 2), "Calculate row action buttons should share one row");
+    assert.equal(calcLayout.btnCount, 1);
+    assert.deepEqual(calcLayout.footerLabels, ["Copy notation", "Copy link", "Export CSV", "Export PNG"]);
+    assert.ok(
+      calcLayout.footerTops.every((t) => Math.abs(t - calcLayout.footerTops[0]) < 2),
+      "Copy and export actions should share one row"
+    );
+    // Copying reports into the footer status line and leaves the result intact.
+    const copyStatus = page.locator("#copy-status");
+    assert.equal(await copyStatus.textContent(), "");
+    await page.click("#copy-notation");
+    await page.waitForFunction(() => document.querySelector("#copy-status").textContent.trim().length > 0);
+    assert.match(await copyStatus.textContent(), /Copied|Copy failed/);
+    assert.equal(await text(page, "#work-output"), "0.214 MWh");
+    assert.equal(await page.locator("#notation-output .exergy-notation-main").count(), 1);
     await page.fill("#energy-value", "1");
     await page.fill("#source-temp", "80");
     assert.equal(await text(page, "#fx-output"), "0.170");
@@ -89,6 +104,16 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     await page.fill("#compare-a-factor", "0.73");
     assert.equal(await text(page, ".accessible >> nth=0"), "0.73 MWh");
     assert.match(await csv(page, "custom-happy"), /0.730/);
+    const compareFooter = await page.evaluate(() =>
+      [...document.querySelectorAll(".results-footer-bar .export-actions button")].map((el) => el.textContent.trim())
+    );
+    assert.deepEqual(compareFooter, ["Copy notations", "Copy link", "Export CSV", "Export PNG"]);
+    const barsBefore = await page.locator("#compare-bars .compare-result-notation").count();
+    assert.ok(barsBefore >= 2, `expected rendered comparison rows before copying, got ${barsBefore}`);
+    await page.click("#copy-notations");
+    await page.waitForFunction(() => document.querySelector("#copy-status").textContent.trim().length > 0);
+    assert.match(await page.locator("#copy-status").textContent(), /Copied|Copy failed/);
+    assert.equal(await page.locator("#compare-bars .compare-result-notation").count(), barsBefore);
     const btnMetrics = await page.evaluate(() => {
       const btns = [...document.querySelectorAll("[data-compare-row='a'] .compare-row-action")];
       return btns.map((el) => {

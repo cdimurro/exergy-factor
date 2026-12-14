@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261214c" />
+    <link rel="stylesheet" href="styles.css?v=20261214d" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
@@ -185,8 +185,6 @@
 
             <div class="calculator-row-actions">
               <button type="button" id="send-to-compare" class="compare-row-action">Send to Compare</button>
-              <button type="button" id="copy-notation" class="compare-row-action">Copy notation</button>
-              <button type="button" id="copy-link" class="compare-row-action">Copy link</button>
             </div>
           </form>
 
@@ -240,9 +238,12 @@
               Have a question? Ask the <a href="advisor.html">Energy Advisor</a>
             </p>
             <div class="export-actions">
+              <button type="button" id="copy-notation">Copy notation</button>
+              <button type="button" id="copy-link">Copy link</button>
               <button type="button" id="export-csv">Export CSV</button>
               <button type="button" id="export-png">Export PNG</button>
             </div>
+            <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
           </div>
         </section>
 
@@ -301,7 +302,7 @@
     </footer>
 
     <script src="data/reference_examples.js?v=20260824j"></script>
-    <script src="script.js?v=20261214d"></script>
-    <script src="calc-suite-bridge.js?v=20261202a"></script>
+    <script src="script.js?v=20261214e"></script>
+    <script src="calc-suite-bridge.js?v=20261214a"></script>
   </body>
 </html>
