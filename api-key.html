@@ -14,6 +14,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20260824j" />
     <link rel="stylesheet" href="suite.css?v=20261212a" />
+    <link rel="stylesheet" href="api-docs.css?v=20261214a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -48,163 +49,602 @@
       </nav>
     </header>
 
-    <main>
-      <section class="page-hero">
-        <p class="eyebrow">Developer API</p>
-        <h1>Exergy Factor API commands.</h1>
-        <p>
-          Copy and run deterministic HTTP commands against the live public API.
-          No API key, account, or email is required.
-        </p>
-      </section>
+    <div class="docs-root" data-menu-open="false">
+      <div class="docs-mobilebar">
+        <button
+          type="button"
+          class="docs-icon-button"
+          data-docs-menu-toggle
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <span>Menu</span>
+        </button>
+        <p class="docs-mobilebar__title">API Documentation</p>
+        <button type="button" class="docs-icon-button" data-docs-search-open aria-label="Search documentation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+      </div>
 
-      <section class="section api-key-section">
-        <div class="api-key-layout">
-          <article class="tool-card api-key-form">
-            <div class="panel-head">
-              <div>
-                <h2>Public beta access</h2>
-                <p class="panel-kicker">No API key required</p>
+      <div class="docs-layout">
+        <aside id="docs-sidebar" class="docs-sidebar" aria-label="API documentation navigation">
+          <button type="button" class="docs-search-trigger" data-docs-search-open>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Search docs</span>
+            <kbd class="docs-kbd">Ctrl K</kbd>
+          </button>
+
+          <div class="docs-sidebar__group">
+            <p class="docs-sidebar__heading">Getting started</p>
+            <a href="#overview" class="docs-sidebar__link" aria-current="page">Overview</a>
+            <a href="#quick-start" class="docs-sidebar__link">Quick start</a>
+            <a href="#local-server" class="docs-sidebar__link">Local server</a>
+          </div>
+
+          <div class="docs-sidebar__group">
+            <p class="docs-sidebar__heading">HTTP reference</p>
+            <a href="#endpoints" class="docs-sidebar__link">Endpoints</a>
+            <a href="#heat-cooling" class="docs-sidebar__link">Heat &amp; cooling</a>
+            <a href="#fuels-carriers" class="docs-sidebar__link">Fuels &amp; carriers</a>
+            <a href="#electricity-solar-fluids" class="docs-sidebar__link">Electricity, solar &amp; fluids</a>
+            <a href="#mechanical-custom" class="docs-sidebar__link">Mechanical &amp; custom</a>
+            <a href="#end-use-accounting" class="docs-sidebar__link">End-use accounting</a>
+          </div>
+
+          <div class="docs-sidebar__group">
+            <p class="docs-sidebar__heading">Packages &amp; agents</p>
+            <a href="#python-packages" class="docs-sidebar__link">Python packages</a>
+            <a href="#mcp-servers" class="docs-sidebar__link">Local MCP servers</a>
+            <a
+              href="https://exergy-factor-api.onrender.com/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="docs-sidebar__link docs-sidebar__external"
+            >
+              OpenAPI Explorer
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
+            </a>
+          </div>
+        </aside>
+
+        <main class="docs-main">
+          <article class="docs-article">
+            <header id="overview" data-doc-group="Getting started">
+              <p class="docs-eyebrow">Exergy Factor developer docs</p>
+              <h1 class="docs-title">Exergy Factor API</h1>
+              <p class="docs-lead">
+                Deterministic HTTP endpoints for energy quantity, Exergy Factor, and end-use accounting. Copy and run commands against the live public service with no API key or account.
+              </p>
+              <div class="docs-meta">
+                <span class="docs-pill docs-pill--accent">Public beta · No API key required</span>
+                <span class="docs-pill">REST / JSON</span>
+                <span class="docs-pill">OpenAPI 3.1</span>
+                <span class="docs-pill">MIT open source</span>
               </div>
+            </header>
+
+            <section class="docs-portal-card" aria-label="Hosted API base URL and live check">
+              <div class="docs-portal-card__top">
+                <div>
+                  <p class="docs-portal-card__label">Hosted base URL</p>
+                  <div class="docs-portal-card__url">
+                    <code>https://exergy-factor-api.onrender.com/v1</code>
+                    <button
+                      type="button"
+                      class="docs-btn docs-btn--subtle"
+                      data-copy-text="https://exergy-factor-api.onrender.com/v1"
+                    >
+                      Copy URL
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="docs-portal-card__actions">
+                <button id="api-health-check" class="docs-btn docs-btn--primary" type="button">
+                  Check live API
+                </button>
+                <a
+                  class="docs-btn docs-btn--secondary"
+                  href="https://exergy-factor-api.onrender.com/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open OpenAPI docs
+                </a>
+              </div>
+
+              <p class="docs-status" id="api-health-status" aria-live="polite">
+                Ready to check the hosted service.
+              </p>
+              <p class="docs-portal-card__legal">
+                No API key required. Use is subject to the <a href="terms.html">API Terms</a> and
+                <a href="privacy.html">Privacy Notice</a>.
+              </p>
+            </section>
+
+            <div class="docs-cards" aria-label="Quick navigation cards">
+              <a href="#heat-cooling" class="docs-card">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <h3>Calculate a stream</h3>
+                <p>Compute Exergy Factor and accessible exergy for heat, cooling, fuels, electricity, solar, radiation, fluids, or shaft work.</p>
+              </a>
+
+              <a href="#end-use-accounting" class="docs-card">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <h3>Account an energy chain</h3>
+                <p>Track primary, final, useful energy, Applied Exergy, and end-use service units in one deterministic JSON request.</p>
+              </a>
+
+              <a href="#endpoints" class="docs-card">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                <h3>Browse endpoints &amp; schemas</h3>
+                <p>Inspect health, capabilities, and machine-readable JSON schemas before integrating into scripts or pipelines.</p>
+              </a>
+
+              <a href="#mcp-servers" class="docs-card">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <rect x="9" y="9" width="6" height="6" />
+                  <line x1="9" y1="1" x2="9" y2="4" />
+                  <line x1="15" y1="1" x2="15" y2="4" />
+                  <line x1="9" y1="20" x2="9" y2="23" />
+                  <line x1="15" y1="20" x2="15" y2="23" />
+                </svg>
+                <h3>Connect AI agents via MCP</h3>
+                <p>Run zero-dependency local stdio MCP servers for Quantity &amp; Quality, Exergy Ledger, and Exergy Imperative.</p>
+              </a>
             </div>
 
-            <div class="form-actions">
-              <button id="api-health-check" class="primary-button" type="button">Check live API</button>
-              <a class="primary-link" href="https://exergy-factor-api.onrender.com/docs">Open API docs</a>
-            </div>
-            <p class="api-status" id="api-health-status" aria-live="polite">
-              Ready to check the hosted service.
-            </p>
-            <p>
-              Base URL:<br />
-              <code>https://exergy-factor-api.onrender.com/v1</code>
-            </p>
-            <p class="legal-links">
-              Use is subject to the <a href="terms.html">API Terms</a> and
-              <a href="privacy.html">Privacy Notice</a>.
-            </p>
-          </article>
+            <div class="docs-prose">
+              <section id="quick-start" class="docs-section" data-doc-group="Getting started">
+                <h2><a href="#quick-start">Quick start</a></h2>
+                <p>
+                  Every endpoint accepts and returns plain JSON over HTTPS. No headers beyond <code>Content-Type: application/json</code> are needed.
+                </p>
 
-          <aside class="api-info">
-            <p class="eyebrow">Quick Start</p>
-            <h2>Health, capabilities, and local server.</h2>
-            <pre><code># Health &amp; supported stream types
+                <ol class="docs-steps">
+                  <li>
+                    <h3>Check service health and capabilities</h3>
+                    <p>Confirm the hosted service is online and inspect every supported stream type, carrier, and unit.</p>
+                  </li>
+                  <li>
+                    <h3>Send a calculation request</h3>
+                    <p>POST a stream definition to <code>/v1/calculate</code> to get back <code>fx</code>, accessible exergy, anergy, and self-verifying notation.</p>
+                  </li>
+                  <li>
+                    <h3>Validate payloads against JSON Schema</h3>
+                    <p>Fetch <code>/v1/calculate/schema</code> or <code>/v1/accounting/schema</code> to validate requests in CI or typed clients.</p>
+                  </li>
+                  <li>
+                    <h3>Self-host or connect via MCP</h3>
+                    <p>Install the MIT Python package locally for offline throughput or stdio agent tool calls.</p>
+                  </li>
+                </ol>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Health, capabilities &amp; schemas</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy health and schema commands">Copy</button>
+                  </div>
+                  <pre><code># Health and supported stream types
 curl -s https://exergy-factor-api.onrender.com/v1/health
 curl -s https://exergy-factor-api.onrender.com/v1/capabilities
 
 # JSON schemas for request validation
 curl -s https://exergy-factor-api.onrender.com/v1/calculate/schema
-curl -s https://exergy-factor-api.onrender.com/v1/accounting/schema
+curl -s https://exergy-factor-api.onrender.com/v1/accounting/schema</code></pre>
+                </div>
+              </section>
 
-# Run the same API locally
-pip install "quantity-and-quality[api]"
+              <section id="local-server" class="docs-section" data-doc-group="Getting started">
+                <h2><a href="#local-server">Local server</a></h2>
+                <p>
+                  The hosted API runs the exact same open-source server published in <code>quantity-and-quality</code>. Install the API extra to run it locally on <code>http://127.0.0.1:8000</code>.
+                </p>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Run the API locally</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy local server command">Copy</button>
+                  </div>
+                  <pre><code>pip install "quantity-and-quality[api]"
 quantity-quality serve-api</code></pre>
-          </aside>
-        </div>
-      </section>
+                </div>
 
-      <section class="section">
-        <div class="section-heading">
-          <p class="eyebrow">Commands</p>
-          <h2>Run calculations from the terminal</h2>
-        </div>
+                <div class="docs-callout">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                  <div>
+                    <h3>Keyless public beta</h3>
+                    <p>
+                      The hosted endpoint is free for exploration, scripts, and light production checks with no key required. For high-volume batch jobs or air-gapped environments, run <code>quantity-quality serve-api</code> locally under the MIT license.
+                    </p>
+                  </div>
+                </div>
+              </section>
 
-        <div class="api-commands-grid">
-          <article class="tool-card api-command-card">
-            <h3>Heat, sensible heat &amp; cooling</h3>
-            <p class="api-command-label">Constant-temperature heat (80 °C against 20 °C)</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+              <section id="endpoints" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#endpoints">Endpoints</a></h2>
+                <p>
+                  All routes live under <code>https://exergy-factor-api.onrender.com/v1</code>. Interactive Swagger documentation is also available at <a href="https://exergy-factor-api.onrender.com/docs" target="_blank" rel="noopener noreferrer">/docs</a>.
+                </p>
+
+                <div class="docs-endpoints">
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="GET">GET</span>
+                    <code>/v1/health</code>
+                    <p>Returns service status and active physics kernel version.</p>
+                    <p>Response: JSON status object.</p>
+                  </div>
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="GET">GET</span>
+                    <code>/v1/capabilities</code>
+                    <p>Lists supported stream types, fuels, reference methods, and units.</p>
+                    <p>Response: JSON capability catalog.</p>
+                  </div>
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="GET">GET</span>
+                    <code>/v1/calculate/schema</code>
+                    <p>Publishes the JSON Schema accepted by single-stream calculations.</p>
+                    <p>Response: JSON Schema document.</p>
+                  </div>
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="GET">GET</span>
+                    <code>/v1/accounting/schema</code>
+                    <p>Publishes the JSON Schema accepted by end-use chain accounting.</p>
+                    <p>Response: JSON Schema document.</p>
+                  </div>
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="POST">POST</span>
+                    <code>/v1/calculate</code>
+                    <p>Calculates Exergy Factor, accessible exergy, inaccessible anergy, and canonical notation for one stream.</p>
+                    <p>Supports heat, cooling, fuel, electricity, solar, radiation, fluid, mechanical, and custom streams.</p>
+                  </div>
+                  <div class="docs-endpoint">
+                    <span class="docs-endpoint__method" data-method="POST">POST</span>
+                    <code>/v1/account</code>
+                    <p>Computes multi-stage energy and Applied Exergy chains from primary supply to end-use service.</p>
+                    <p>Returns stage totals, chain efficiencies, and separated service units.</p>
+                  </div>
+                </div>
+              </section>
+
+              <section id="heat-cooling" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#heat-cooling">Heat &amp; cooling</a></h2>
+                <p>
+                  Pass Celsius temperatures to compute constant-temperature heat, supply-and-return sensible heat, or chilled cooling against a declared reference sink.
+                </p>
+
+                <div class="docs-table-wrap">
+                  <table class="docs-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">Applies to</th>
+                        <th scope="col">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>source_c</code></td>
+                        <td>Heat</td>
+                        <td>Heat source or supply temperature in °C.</td>
+                      </tr>
+                      <tr>
+                        <td><code>return_c</code></td>
+                        <td>Sensible heat</td>
+                        <td>Optional return temperature in °C for log-mean sensible heat.</td>
+                      </tr>
+                      <tr>
+                        <td><code>sink_c</code></td>
+                        <td>Heat</td>
+                        <td>Reference sink temperature in °C (standard default: 20 °C).</td>
+                      </tr>
+                      <tr>
+                        <td><code>cold_service_c</code>, <code>ambient_sink_c</code></td>
+                        <td>Cooling</td>
+                        <td>Cold service temperature and ambient rejection temperature in °C.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Constant-temperature heat (80 °C against 20 °C)</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy constant-temperature heat example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"heat","quantity":1,"unit":"MWh_th","source_c":80,"sink_c":20}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Sensible heat with supply &amp; return temperatures</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Sensible heat with supply &amp; return temperatures</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy sensible heat example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"heat","quantity":10,"unit":"MWh_th","source_c":90,"return_c":60,"sink_c":20}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Cooling (7 °C chilled water against 30 °C ambient)</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Cooling (7 °C chilled water against 30 °C ambient)</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy cooling example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"cooling","quantity":1,"unit":"MWh_cooling","cold_service_c":7,"ambient_sink_c":30}'</code></pre>
-          </article>
+                </div>
+              </section>
 
-          <article class="tool-card api-command-card">
-            <h3>Fuels &amp; expanded carriers</h3>
-            <p class="api-command-label">Standard fuel (natural gas, hydrogen, diesel, coal)</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+              <section id="fuels-carriers" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#fuels-carriers">Fuels &amp; carriers</a></h2>
+                <p>
+                  Standard fuels resolve thermochemical Exergy Factors directly on an HHV or LHV basis. Expanded carriers accept either an explicit <code>fx</code> or measured chemical exergy and heating value.
+                </p>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Standard fuel (natural gas, hydrogen, diesel, coal)</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy standard fuel example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"natural gas","basis":"HHV","quantity":10,"unit":"MWh"}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Syngas, methanol, ammonia, biomass, or biogas</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Syngas, methanol, ammonia, biomass, or biogas</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy expanded fuel example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"syngas","basis":"LHV","quantity":10,"unit":"MWh","fx":0.97}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Methanol or ammonia from chemical exergy &amp; heating value</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Methanol or ammonia from chemical exergy &amp; heating value</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy chemical exergy fuel example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"methanol","basis":"HHV","quantity":10,"unit":"MWh","chemical_exergy":718.0,"energy_basis_value":726.1}'</code></pre>
-          </article>
+                </div>
+              </section>
 
-          <article class="tool-card api-command-card">
-            <h3>Electricity, solar, radiation &amp; fluids</h3>
-            <p class="api-command-label">Electricity from power &amp; duration</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+              <section id="electricity-solar-fluids" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#electricity-solar-fluids">Electricity, solar &amp; fluids</a></h2>
+                <p>
+                  Compute electrical energy from power and duration, solar radiation from irradiance and collector area, blackbody thermal radiation, or pressurized fluid exergy from temperature and pressure.
+                </p>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Electricity from power &amp; duration</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy electricity example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"electricity","power":100,"power_unit":"kW","duration_hours":8}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Solar from irradiance, collector area &amp; hours</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Solar from irradiance, collector area &amp; hours</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy solar example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"solar","irradiance_w_m2":800,"area_m2":50,"duration_hours":6}'</code></pre>
+                </div>
 
-            <p class="api-command-label">Thermal radiation &amp; pressurized fluid streams</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Thermal radiation &amp; pressurized fluid streams</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy radiation and fluid examples">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"radiation","quantity":1,"unit":"MWh_rad","radiation_model":"blackbody","source_temperature_c":900,"reference_c":20}'
 
 curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fluid","fluid":"Air","mass":100,"temperature_c":40,"pressure_pa":700000,"reference_temperature_c":20,"reference_pressure_pa":101325}'</code></pre>
-          </article>
+                </div>
+              </section>
 
-          <article class="tool-card api-command-card">
-            <h3>End-use accounting, mechanical &amp; custom</h3>
-            <p class="api-command-label">Multi-stage energy &amp; applied-exergy chain (<code>POST /v1/account</code>)</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
-  -H "Content-Type: application/json" \
-  -d '{"label":"Heat pump","primary":{"quantity":2.5,"unit":"MWh_fuel","fx":1.04},"final":{"quantity":1,"unit":"MWh_e","fx":1.0},"useful":{"quantity":3.2,"unit":"MWh_th","fx":0.145},"service":{"name":"Space heating","quantity":1200,"unit":"m2_day","category":"building comfort"}}'</code></pre>
+              <section id="mechanical-custom" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#mechanical-custom">Mechanical &amp; custom</a></h2>
+                <p>
+                  Model rotating shaft work from torque and speed, or supply any verified custom Exergy Factor directly.
+                </p>
 
-            <p class="api-command-label">Applied exergy from final stream &amp; efficiency</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
-  -H "Content-Type: application/json" \
-  -d '{"label":"Industrial motor","final":{"quantity":10,"unit":"MWh_e","fx":1.0},"end_use_exergy_efficiency":0.88}'</code></pre>
-
-            <p class="api-command-label">Mechanical shaft work &amp; custom stream</p>
-            <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Mechanical shaft work &amp; custom stream</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy mechanical and custom examples">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"mechanical","mechanical_mode":"shaft","torque_nm":500,"rotational_speed_rpm":1800,"duration_hours":2}'
 
 curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"custom","quantity":5,"unit":"MWh","fx":0.73}'</code></pre>
-          </article>
+                </div>
+              </section>
 
-          <article class="tool-card api-command-card">
-            <h3>Local Python &amp; zero-dependency MCP servers</h3>
-            <p class="api-command-label">Install all three Exergy Lab Python packages (MIT, zero conflicting MCP deps)</p>
-            <pre><code>pip install quantity-and-quality exergy-ledger exergy-imperative</code></pre>
+              <section id="end-use-accounting" class="docs-section" data-doc-group="HTTP reference">
+                <h2><a href="#end-use-accounting">End-use accounting</a></h2>
+                <p>
+                  Use <code>POST /v1/account</code> to evaluate full primary-to-service chains or compute Applied Exergy directly from a final energy stream and device exergy efficiency.
+                </p>
 
-            <p class="api-command-label">Run keyless local MCP servers over stdio for AI agents</p>
-            <pre><code>quantity-quality-mcp
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Multi-stage energy &amp; Applied Exergy chain</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy multi-stage accounting example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+  -H "Content-Type: application/json" \
+  -d '{"label":"Heat pump","primary":{"quantity":2.5,"unit":"MWh_fuel","fx":1.04},"final":{"quantity":1,"unit":"MWh_e","fx":1.0},"useful":{"quantity":3.2,"unit":"MWh_th","fx":0.145},"service":{"name":"Space heating","quantity":1200,"unit":"m2_day","category":"building comfort"}}'</code></pre>
+                </div>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Applied Exergy from final stream &amp; efficiency</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy applied exergy accounting example">Copy</button>
+                  </div>
+                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+  -H "Content-Type: application/json" \
+  -d '{"label":"Industrial motor","final":{"quantity":10,"unit":"MWh_e","fx":1.0},"end_use_exergy_efficiency":0.88}'</code></pre>
+                </div>
+              </section>
+
+              <section id="python-packages" class="docs-section" data-doc-group="Packages & agents">
+                <h2><a href="#python-packages">Python packages</a></h2>
+                <p>
+                  Install the open-source Exergy Lab Python packages directly from PyPI for local notebooks, pipelines, and offline thermodynamic calculations.
+                </p>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Install the MIT Python stack</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy pip install command">Copy</button>
+                  </div>
+                  <pre><code>pip install quantity-and-quality exergy-ledger exergy-imperative</code></pre>
+                </div>
+
+                <div class="docs-index">
+                  <a href="https://github.com/cdimurro/quantity-and-quality" target="_blank" rel="noopener noreferrer" class="docs-index__row">
+                    <strong>quantity-and-quality</strong>
+                    <p>Thermodynamic physics kernel, CLI, REST API server, and reference notation engine.</p>
+                    <span>MIT · PyPI</span>
+                  </a>
+                  <a href="https://github.com/cdimurro/exergy-ledger" target="_blank" rel="noopener noreferrer" class="docs-index__row">
+                    <strong>exergy-ledger</strong>
+                    <p>Open physical-state energy-quality SQLite and Parquet database compiled from public sources.</p>
+                    <span>MIT · PyPI</span>
+                  </a>
+                  <a href="https://github.com/cdimurro/the-exergy-imperative" target="_blank" rel="noopener noreferrer" class="docs-index__row">
+                    <strong>exergy-imperative</strong>
+                    <p>Exergy-matching optimizer, emissions screening, circularity, and engineering economics.</p>
+                    <span>MIT · PyPI</span>
+                  </a>
+                </div>
+              </section>
+
+              <section id="mcp-servers" class="docs-section" data-doc-group="Packages & agents">
+                <h2><a href="#mcp-servers">Local MCP servers</a></h2>
+                <p>
+                  All three Python packages ship zero-dependency Model Context Protocol servers over stdio so coding and research agents can call verified physics tools locally.
+                </p>
+
+                <div class="docs-code">
+                  <div class="docs-code__bar">
+                    <span><strong>Run keyless local MCP servers over stdio</strong> · bash</span>
+                    <button type="button" class="docs-code__copy" aria-label="Copy MCP server commands">Copy</button>
+                  </div>
+                  <pre><code>quantity-quality-mcp
 exergy-ledger-mcp --db exergy_ledger.sqlite
 exergy-mcp</code></pre>
+                </div>
 
-            <p class="api-command-label">Download <code>exergy_ledger.sqlite</code> from the <a href="https://github.com/cdimurro/exergy-ledger/releases">exergy-ledger GitHub Release</a> or build it locally with <code>exergy-ledger build</code>.</p>
+                <div class="docs-callout">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <div>
+                    <h3>Exergy Ledger database file</h3>
+                    <p>
+                      Download <code>exergy_ledger.sqlite</code> from the <a href="https://github.com/cdimurro/exergy-ledger/releases" target="_blank" rel="noopener noreferrer">exergy-ledger GitHub Release</a> or build it locally with <code>exergy-ledger build</code>.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
           </article>
+
+          <aside class="docs-toc" aria-label="On this page">
+            <p class="docs-toc__title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="15" y2="12" />
+                <line x1="3" y1="18" x2="18" y2="18" />
+              </svg>
+              On this page
+            </p>
+            <nav>
+              <a href="#overview" aria-current="location">Overview</a>
+              <a href="#quick-start">Quick start</a>
+              <a href="#local-server">Local server</a>
+              <a href="#endpoints">Endpoints</a>
+              <a href="#heat-cooling">Heat &amp; cooling</a>
+              <a href="#fuels-carriers">Fuels &amp; carriers</a>
+              <a href="#electricity-solar-fluids">Electricity, solar &amp; fluids</a>
+              <a href="#mechanical-custom">Mechanical &amp; custom</a>
+              <a href="#end-use-accounting">End-use accounting</a>
+              <a href="#python-packages">Python packages</a>
+              <a href="#mcp-servers">Local MCP servers</a>
+            </nav>
+          </aside>
+        </main>
+      </div>
+
+      <div id="docs-search-backdrop" class="docs-search-backdrop" hidden>
+        <div class="docs-search" role="dialog" aria-modal="true" aria-label="Search API documentation">
+          <div class="docs-search__field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="docs-search-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search endpoints, stream types, or commands"
+              aria-label="Search API documentation"
+              aria-controls="docs-search-results"
+            />
+            <kbd class="docs-kbd">Esc</kbd>
+          </div>
+          <ul id="docs-search-results" role="listbox" class="docs-search__results"></ul>
         </div>
-      </section>
-    </main>
+      </div>
+    </div>
 
     <footer class="paper-strip">
       <div>
@@ -219,5 +659,6 @@ exergy-mcp</code></pre>
 
     <script src="data/reference_examples.js?v=20260824j"></script>
     <script src="script.js?v=20260824j"></script>
+    <script src="api-docs.js?v=20261214a"></script>
   </body>
 </html>
