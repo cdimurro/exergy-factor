@@ -496,7 +496,7 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
     assert.equal(await text(page, ".empty-heading"), "Energy Advisor");
     assert.equal(
       await text(page, ".empty-subtitle"),
-      "Designed to answer energy questions, including economics, environmental and policy related questions."
+      "Designed to answer energy related questions, including economics, environmental and policy questions."
     );
 
     // Removed tools indicator, tools dialog, settings button, settings dialog, and text on icon buttons

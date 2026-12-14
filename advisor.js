@@ -400,7 +400,7 @@
     if (isEmpty) {
       els.chatContainer.innerHTML = `<div class="empty-hero">
         <h1 class="empty-heading"><span>Energy Advisor</span><span class="empty-ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5L13.65 8.35L19.5 10L13.65 11.65L12 17.5L10.35 11.65L4.5 10L10.35 8.35L12 2.5Z" fill="currentColor"/><path d="M19 14.5L19.8 17.2L22.5 18L19.8 18.8L19 21.5L18.2 18.8L15.5 18L18.2 17.2L19 14.5Z" fill="currentColor" opacity="0.55"/></svg></span></h1>
-        <p class="empty-subtitle">Designed to answer energy questions, including economics, environmental and policy related questions.</p>
+        <p class="empty-subtitle">Designed to answer energy related questions, including economics, environmental and policy questions.</p>
       </div>`;
       return;
     }
