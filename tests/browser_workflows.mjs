@@ -392,6 +392,20 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(21.4%)");
     assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(78.6%)");
+    const legendLayout = await page.locator(".compare-result-quality").first().evaluate((el) => {
+      const meter = el.querySelector(".compare-quality-meter").getBoundingClientRect();
+      const stats = [...el.querySelectorAll(".compare-quality-stat")].map((s) => s.getBoundingClientRect());
+      return {
+        meterLeft: meter.left,
+        meterRight: meter.right,
+        leftStat: stats[0],
+        rightStat: stats[1],
+      };
+    });
+    assert.ok(Math.abs(legendLayout.leftStat.top - legendLayout.rightStat.top) <= 2, "Legend stats must align horizontally on the same row");
+    assert.ok(legendLayout.leftStat.right < legendLayout.rightStat.left, "Left and right legend stats must not overlap");
+    assert.ok(Math.abs(legendLayout.leftStat.left - legendLayout.meterLeft) <= 2, "Accessible Exergy must align to the left edge of the bar");
+    assert.ok(Math.abs(legendLayout.rightStat.right - legendLayout.meterRight) <= 2, "Inaccessible Anergy must align to the right edge of the bar");
     assert.equal(await page.locator("#compare-a-quantity").inputValue(), "1");
     assert.equal(await page.locator("#compare-b-quantity").inputValue(), "1");
     assert.equal(await text(page, "#add-compare-row"), "Add energy form");
