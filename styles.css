@@ -244,8 +244,74 @@ form {
 }
 
 #calculator-form {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.calculator-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: 10px 12px;
+}
+
+.calculator-temps-row {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  align-items: start;
+}
+
+.calculator-custom-factor {
+  max-width: 320px;
+}
+
+.calculator-inputs-panel .field-row {
+  gap: 6px;
+  align-content: start;
+}
+
+.calculator-inputs-panel .field-label {
+  min-height: 24px;
+  align-items: center;
+}
+
+.calculator-inputs-panel .info-button {
+  min-height: 16px;
+  height: 16px;
+}
+
+.calculator-inputs-panel input:not([type="checkbox"]),
+.calculator-inputs-panel select {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  line-height: 1.2;
+}
+
+.calculator-inputs-panel .temperature-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+
+.calculator-inputs-panel .temperature-input {
+  grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.calculator-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 /* The UA stylesheet's `[hidden] { display: none }` loses to ANY author rule that
@@ -505,7 +571,7 @@ label:hover + .info-button,
   height: 16px;
 }
 
-.compare-page .compare-row input,
+.compare-page .compare-row input:not([type="checkbox"]),
 .compare-page .compare-row select {
   height: 40px;
   min-height: 40px;
@@ -895,13 +961,43 @@ button,
   background: #eef8f5;
 }
 
-/* Give the complete notation the majority of the row. The three compact
-   quantities retain enough room for their labels without crowding the
-   declaration onto a second line on wide calculator panels. */
+/* Match the comparison result layout: notation, Exergy Factor, and Total Energy bar. */
 .calculator-result {
-  grid-template-columns: minmax(105px, 0.55fr) minmax(0, 3.2fr) minmax(125px, 0.7fr) minmax(150px, 0.85fr);
-  align-items: start;
-  gap: 8px 16px;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.calculator-result-head,
+.calculator-result-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.4fr) minmax(84px, 0.5fr) minmax(270px, 1.85fr);
+  column-gap: 16px;
+  min-width: 0;
+}
+
+.calculator-result-head {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.calculator-result-head > span:nth-child(1),
+.calculator-result-head > span:nth-child(3) {
+  text-align: left;
+}
+
+.calculator-result-head > span:nth-child(2) {
+  text-align: center;
+}
+
+.calculator-result-row {
+  min-height: 56px;
+  padding: 8px 0;
 }
 
 .result-explainer {
@@ -926,11 +1022,6 @@ button,
   display: inline;
   white-space: normal;
   overflow-wrap: break-word;
-}
-
-#fx-output {
-  font-size: clamp(1.35rem, 3vw, 1.8rem);
-  font-weight: 750;
 }
 
 .answer-item {
@@ -1077,9 +1168,10 @@ button,
 
 .compare-quality-stat {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
   min-width: 0;
   font-size: 0.86rem;
   line-height: 1.25;
@@ -1416,11 +1508,15 @@ button:disabled {
 }
 
 @media (max-width: 1200px) {
-  .compare-page .hero {
+  .hero {
     grid-template-columns: 1fr;
   }
 
-  .compare-page .intro {
+  .hero > .match-meter {
+    grid-column: auto;
+  }
+
+  .intro {
     position: static;
   }
 }
@@ -1499,8 +1595,22 @@ button:disabled {
     font-size: 0.95rem;
   }
 
-  .compare-result-head {
+  .compare-result-head,
+  .calculator-result-head {
     display: none;
+  }
+
+  .calculator-result-row {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+    padding: 10px 0;
+  }
+
+  .calculator-result-row .compare-result-notation,
+  .calculator-result-row .compare-result-factor,
+  .calculator-result-row .compare-result-quality {
+    grid-column: 1;
+    text-align: left;
   }
 
   .compare-result-row {
@@ -1592,6 +1702,8 @@ button:disabled {
 
   form,
   #calculator-form,
+  .calculator-input-row,
+  .calculator-temps-row,
   .input-section,
   .field-row,
   .calculator-result,
@@ -1604,6 +1716,14 @@ button:disabled {
   .registry-grid,
   .compare-row {
     grid-template-columns: 1fr;
+  }
+
+  .calculator-custom-factor {
+    max-width: none;
+  }
+
+  #calculator-form {
+    padding: 12px;
   }
 
   .compare-head {
@@ -1705,16 +1825,41 @@ button:disabled {
   align-items: start;
 }
 
-.match-meter-subtitle {
+.match-meter .panel-head p.match-meter-subtitle {
   margin: 4px 0 0;
+  max-width: none;
   color: var(--muted);
   font-size: 0.85rem;
+  text-align: left;
 }
 
 .match-meter-inputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
+}
+
+.match-meter .field-row,
+.match-meter .input-pair {
+  min-width: 0;
+}
+
+.match-meter .field-row {
+  gap: 6px;
+  align-content: start;
+}
+
+.match-meter .field-label {
+  min-height: 24px;
+  align-items: center;
+}
+
+.match-meter input,
+.match-meter select {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  line-height: 1.2;
 }
 
 .match-meter-grid {
@@ -1777,8 +1922,17 @@ button:disabled {
   line-height: 1.45;
 }
 
+@media (max-width: 1200px) {
+  .hero > .match-meter {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 720px) {
-  .match-meter-inputs,
+  .match-meter-inputs {
+    grid-template-columns: 1fr;
+  }
+
   .match-meter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

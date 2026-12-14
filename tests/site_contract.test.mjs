@@ -73,15 +73,25 @@ test("hosted API page points to the live keyless service", () => {
   assert.doesNotMatch(source, /api-keys\/request|requestApiKey|accept_terms/);
 });
 
-test("calculator defaults to 5 MWh of heat at 100 C", () => {
+test("calculator and compare default to 1 MWh and share the unified result layout", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const compareHtml = fs.readFileSync(path.join(root, "compare.html"), "utf8");
   assert.match(html, /<option value="heat" selected>Heat<\/option>/);
-  assert.match(html, /id="energy-value"[^>]*value="5"/);
+  assert.match(html, /id="energy-value"[^>]*value="1"/);
   assert.match(html, /id="source-temp"[^>]*value="100"/);
   assert.match(html, /<option value="boe">boe<\/option>/);
   assert.match(html, /class="exergy-notation-bracket">\[Th = 100 °C, T0 = 20 °C\]<\/span>/);
-  assert.match(html, /<strong class="accessible" id="work-output">1\.072 MWh<\/strong>/);
-  assert.match(html, /id="anergy-output">3\.928 MWh<\/strong>/);
+  assert.match(html, /id="work-output"[^>]*>0\.214 MWh<\/strong>/);
+  assert.match(html, /id="anergy-output"[^>]*>0\.786 MWh<\/strong>/);
+  assert.match(html, /id="calc-quality-meter"/);
+  assert.match(html, /<span>Total Energy<\/span>/);
+  assert.match(html, /id="work-pct">\(21\.4%\)<\/span>/);
+  assert.match(html, /id="anergy-pct">\(78\.6%\)<\/span>/);
+  assert.doesNotMatch(html, /id="return-temp"|id="reverse-mode-toggle"|id="target-exergy"|costs-context-link/);
+  assert.match(compareHtml, /id="compare-a-quantity"[^>]*value="1"/);
+  assert.match(compareHtml, /id="compare-b-quantity"[^>]*value="1"/);
+  assert.match(compareHtml, /id="add-compare-row">Add energy form<\/button>/);
+  assert.doesNotMatch(compareHtml, /compare-[ab]-return/);
   assert.match(source, /preset\.needsTemperature === "cooling" \? "0" : ""/);
   assert.doesNotMatch(source, /preset\.unit && ENERGY_TO_J\[preset\.unit\]\) fields\["energy-unit"\]\.value = preset\.unit/);
   assert.match(source, /"Inaccessible Anergy", fields\["anergy-output"\]/);
@@ -100,7 +110,7 @@ test("calculator defaults to 5 MWh of heat at 100 C", () => {
   assert.match(css, /\.answer-item strong\.accessible\s*\{\s*color: var\(--accessible-green\)/);
   assert.match(css, /\.answer-item strong\.inaccessible\s*\{\s*color: var\(--anergy-red\)/);
   assert.match(css, /\.exergy-notation-bracket,\s*\.compare-result-bracket\s*\{\s*display: inline;\s*white-space: normal/);
-  assert.match(css, /\.calculator-result\s*\{\s*grid-template-columns: minmax\(105px, 0\.55fr\) minmax\(0, 3\.2fr\) minmax\(125px, 0\.7fr\) minmax\(150px, 0\.85fr\)/);
+  assert.match(css, /\.calculator-result-head,\s*\.calculator-result-row\s*\{\s*display: grid;\s*align-items: center;\s*grid-template-columns: minmax\(0, 1\.4fr\) minmax\(84px, 0\.5fr\) minmax\(270px, 1\.85fr\)/);
 });
 
 test("every local HTML link resolves", () => {

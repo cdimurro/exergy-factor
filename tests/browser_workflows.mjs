@@ -41,7 +41,24 @@ async function text(page, selector) { return (await page.locator(selector).textC
 test("happy heat cooling custom conversions and keyboard controls remain usable", async () => {
   const { page, context, errors } = await open();
   try {
-    assert.equal(await text(page, "#work-output"), "1.072 MWh");
+    assert.equal(await text(page, "#work-output"), "0.214 MWh");
+    assert.equal(await text(page, "#anergy-output"), "0.786 MWh");
+    assert.equal(await text(page, "#work-pct"), "(21.4%)");
+    assert.equal(await text(page, "#anergy-pct"), "(78.6%)");
+    assert.equal(await page.locator("#return-temp, #reverse-mode-toggle, #target-exergy, .costs-context-link").count(), 0);
+    const calcLayout = await page.evaluate(() => {
+      const inputs = [...document.querySelectorAll("#calculator-form input:not([type='checkbox']), #calculator-form select")]
+        .filter((el) => el.offsetParent !== null);
+      const btns = [...document.querySelectorAll(".calculator-row-actions .compare-row-action")];
+      return {
+        heights: inputs.map((el) => Math.round(el.getBoundingClientRect().height)),
+        btnTops: btns.map((el) => Math.round(el.getBoundingClientRect().top)),
+        btnCount: btns.length,
+      };
+    });
+    assert.ok(calcLayout.heights.every((h) => h === 40), `expected uniform 40px calculator controls, got ${JSON.stringify(calcLayout.heights)}`);
+    assert.equal(calcLayout.btnCount, 3);
+    assert.ok(calcLayout.btnTops.every((t) => Math.abs(t - calcLayout.btnTops[0]) < 2), "Calculate row action buttons should share one row");
     await page.fill("#energy-value", "1");
     await page.fill("#source-temp", "80");
     assert.equal(await text(page, "#fx-output"), "0.170");
@@ -321,6 +338,11 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(21.4%)");
     assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(78.6%)");
+    assert.equal(await page.locator("#compare-a-quantity").inputValue(), "1");
+    assert.equal(await page.locator("#compare-b-quantity").inputValue(), "1");
+    assert.equal(await text(page, "#add-compare-row"), "Add energy form");
+    await page.click("#add-compare-row");
+    assert.equal(await page.locator("#compare-c-quantity").inputValue(), "1");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

@@ -36,8 +36,9 @@ function makeElement(id, value = "") {
     },
     addEventListener() {},
     classList: { toggle() {}, add() {}, remove() {} },
-    setAttribute() {},
-    getAttribute() { return null; },
+    attributes: {},
+    setAttribute(name, val) { this.attributes[name] = String(val); },
+    getAttribute(name) { return this.attributes[name] ?? null; },
   };
 }
 
@@ -47,10 +48,11 @@ function calculatorPage() {
   [
     "energy-value", "energy-unit", "energy-form", "energy-basis-toggle", "custom-factor",
     "advanced-options", "source-temp", "source-unit", "exergy-factor", "factor-unit",
-    "sink-temp", "sink-unit", "return-temp", "return-unit", "reverse-mode-toggle",
-    "target-exergy", "target-unit", "calculator-result", "notation-output", "fx-output",
-    "work-output", "anergy-output", "exergy-output", "method-output", "tier-output",
-    "basis-output", "conversion-grid", "copy-notation", "copy-link", "send-to-compare",
+    "sink-temp", "sink-unit", "calculator-result", "notation-output", "fx-output",
+    "work-output", "anergy-output", "work-pct", "anergy-pct", "calc-quality-meter",
+    "calc-quality-accessible", "calc-quality-anergy", "exergy-output", "method-output",
+    "tier-output", "basis-output", "conversion-grid", "copy-notation", "copy-link",
+    "send-to-compare",
   ].forEach((id) => { ids[id] = makeElement(id); });
   ids["calculator-result"].hidden = true;
   return ids;
@@ -67,7 +69,7 @@ function comparePage(sides = ["a", "b"]) {
   const ids = {};
   ["compare-bars", "compare-summary", "compare-equivalence", "compare-rows", "add-compare-row"].forEach((id) => { ids[id] = makeElement(id); });
   sides.forEach((side) => {
-    ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit", "return", "return-unit"].forEach((suffix) => {
+    ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit"].forEach((suffix) => {
       ids[`compare-${side}-${suffix}`] = makeElement(`compare-${side}-${suffix}`);
     });
     ids[`compare-${side}-notation`] = makeElement(`compare-${side}-notation`);
@@ -116,10 +118,9 @@ test("state envelope survives a round trip across every energy form", () => {
     { presetKey: "electricity", quantity: "1", unit: "MWh" },
     { presetKey: "naturalGasHhv", quantity: "1.3", unit: "MWh" },
     { presetKey: "dieselLhv", quantity: "2", unit: "MWh" },
-    { presetKey: "heat", quantity: "4", unit: "MWh", source: "80", sourceUnit: "C", sink: "20", sinkUnit: "C", returnTemp: "50", returnUnit: "C" },
+    { presetKey: "heat", quantity: "4", unit: "MWh", source: "80", sourceUnit: "C", sink: "20", sinkUnit: "C" },
     { presetKey: "cooling", quantity: "1", unit: "MWh", source: "7", sourceUnit: "C", sink: "30", sinkUnit: "C" },
     { presetKey: "custom", quantity: "3", unit: "kWh", factor: "0.41" },
-    { presetKey: "heat", quantity: "7", unit: "MWh", source: "80", sourceUnit: "C", sink: "20", sinkUnit: "C", mode: "target", target: "1", targetUnit: "MWh" },
   ];
   for (const record of forms) {
     const encoded = vm.runInContext(`encodeStateEnvelope({ v: STATE_VERSION, page: "calc", record: ${JSON.stringify(record)} })`, page, { filename: "encode.js" });
@@ -141,7 +142,7 @@ test("malformed, truncated, and wrong-version state is ignored silently", () => 
 });
 
 test("a shared URL restores the calculator record with identical notation", () => {
-  const record = { presetKey: "heat", quantity: "4", unit: "MWh", source: "80", sourceUnit: "C", sink: "20", sinkUnit: "C", returnTemp: "50", returnUnit: "C" };
+  const record = { presetKey: "heat", quantity: "4", unit: "MWh", source: "80", sourceUnit: "C", sink: "20", sinkUnit: "C" };
   const encoded = vm.runInContext(`encodeStateEnvelope({ v: STATE_VERSION, page: "calc", record: ${JSON.stringify(record)} })`, codecSandbox(), { filename: "encode-share.js" });
 
   const ids = calculatorPage();
@@ -153,10 +154,8 @@ test("a shared URL restores the calculator record with identical notation", () =
   assert.equal(ids["energy-value"].value, "4");
   assert.equal(ids["source-temp"].value, "80");
   assert.equal(ids["sink-temp"].value, "20");
-  assert.equal(ids["return-temp"].value, "50");
   const notation = ids["notation-output"].textContent.replace(/\s+/g, " ").trim();
-  // formatFactor publishes three decimals; the bracket carries all three temps.
-  assert.match(notation, /^4 MWh_th, fx = 0\.133 \[Ts = 80 °C, Tr = 50 °C, T0 = 20 °C\]$/);
+  assert.match(notation, /^4 MWh_th, fx = 0\.170 \[Th = 80 °C, T0 = 20 °C\]$/);
 });
 
 test("an HHV record restores onto the right basis, not the default LHV", () => {
@@ -226,50 +225,34 @@ test("reverse handoff: a custom compare row lands in the calculator's Custom for
   assert.match(notation, /^3 kWh, fx = 0\.41/);
 });
 
-test("reverse mode solves the quantity from a target accessible exergy", () => {
+test("calculator Total Energy bar updates SVG widths and percentages and clears on error", () => {
   const ids = calculatorPage();
-  ids["energy-form"].value = "electricity";
-  ids["energy-form"].dataset.basisPreset = "electricity";
-  ids["reverse-mode-toggle"].checked = true;
-  ids["target-exergy"].value = "1";
-  ids["target-unit"].value = "MWh";
+  ids["energy-form"].value = "heat";
+  ids["energy-form"].dataset.basisPreset = "heat";
+  ids["energy-value"].value = "1";
   ids["energy-unit"].value = "MWh";
+  ids["source-temp"].value = "100";
+  ids["source-unit"].value = "C";
+  ids["sink-temp"].value = "20";
+  ids["sink-unit"].value = "C";
   const page = runPage(ids);
-  vm.runInContext("cacheFields(); updateCalculator();", page, { filename: "reverse.js" });
+  vm.runInContext("cacheFields(); updateCalculator();", page, { filename: "calc-bar.js" });
 
-  // fx = 1 for electricity, so 1 MWh_ex of target needs exactly 1 MWh of input.
-  // formatFactor keeps an integer factor's trailing zero: 1.0, not 1.
-  const notation = ids["notation-output"].textContent.replace(/\s+/g, " ").trim();
-  assert.match(notation, /^1 MWh_e, fx = 1\.0/);
+  assert.equal(ids["work-output"].textContent, "0.214 MWh");
+  assert.equal(ids["anergy-output"].textContent, "0.786 MWh");
+  assert.equal(ids["work-pct"].textContent, "(21.4%)");
+  assert.equal(ids["anergy-pct"].textContent, "(78.6%)");
+  const accW = Number(ids["calc-quality-accessible"].getAttribute("width"));
+  const anW = Number(ids["calc-quality-anergy"].getAttribute("width"));
+  assert.ok(Math.abs(accW - 21.44) < 0.05);
+  assert.ok(Math.abs(accW + anW - 100) < 0.05);
 
-  // And the round trip: solve, then read the solved quantity forward.
-  const solved = Number(ids["energy-value"].value === "" ? "1" : ids["energy-value"].value);
-  assert.ok(Number.isFinite(solved) && solved > 0);
-});
-
-test("reverse mode rejects a zero factor and an empty target through the error path", () => {
-  // Zero factor: heat with source at the reference temperature.
-  const heatIds = calculatorPage();
-  heatIds["energy-form"].value = "heat";
-  heatIds["energy-form"].dataset.basisPreset = "heat";
-  heatIds["reverse-mode-toggle"].checked = true;
-  heatIds["target-exergy"].value = "1";
-  heatIds["source-temp"].value = "20";
-  heatIds["sink-temp"].value = "20";
-  const heatPage = runPage(heatIds);
-  vm.runInContext("cacheFields(); updateCalculator();", heatPage, { filename: "reverse-zero.js" });
-  assert.match(heatIds["notation-output"].textContent, /Check the inputs/);
-  assert.match(heatIds["method-output"].textContent, /positive Exergy Factor/);
-
-  // Empty target.
-  const emptyIds = calculatorPage();
-  emptyIds["energy-form"].value = "electricity";
-  emptyIds["energy-form"].dataset.basisPreset = "electricity";
-  emptyIds["reverse-mode-toggle"].checked = true;
-  const emptyPage = runPage(emptyIds);
-  vm.runInContext("cacheFields(); updateCalculator();", emptyPage, { filename: "reverse-empty.js" });
-  assert.match(emptyIds["notation-output"].textContent, /Check the inputs/);
-  assert.match(emptyIds["method-output"].textContent, /positive target accessible exergy/i);
+  ids["energy-value"].value = "";
+  vm.runInContext("updateCalculator();", page, { filename: "calc-bar-error.js" });
+  assert.equal(ids["work-output"].textContent, "No result");
+  assert.equal(ids["work-pct"].textContent, "");
+  assert.equal(ids["calc-quality-accessible"].getAttribute("width"), "0");
+  assert.equal(ids["calc-quality-anergy"].getAttribute("width"), "0");
 });
 
 test("copy strings are harvested from the rendered DOM, character-identical to the display", () => {
@@ -369,7 +352,7 @@ test("a share carrying more rows than the page boots with grows the row list", (
     const side = vm.runInContext(`COMPARE_SIDE_LETTERS[${JSON.stringify(rows.length)}]`, page, { filename: "next-side.js" });
     if (!side) return;
     rows.push(side);
-    ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit", "return", "return-unit"].forEach((suffix) => {
+    ["preset", "basis-toggle", "quantity", "unit", "factor", "source", "source-unit", "sink", "sink-unit"].forEach((suffix) => {
       ids[`compare-${side}-${suffix}`] = makeElement(`compare-${side}-${suffix}`);
     });
     ids[`compare-${side}-notation`] = makeElement(`compare-${side}-notation`);
