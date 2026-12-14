@@ -1035,15 +1035,6 @@
       }
     });
 
-    if (els.starterSection) {
-      els.starterSection.addEventListener("click", (e) => {
-        const card = e.target.closest("[data-starter-prompt]");
-        if (!card || state.streaming) return;
-        const prompt = card.getAttribute("data-starter-prompt");
-        if (prompt) sendPrompt(prompt);
-      });
-    }
-
     els.input.addEventListener("input", autoResizeInput);
     els.input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -1073,7 +1064,6 @@
     els.sidebarToggle = document.getElementById("sidebar-toggle");
     els.sidebarBackdrop = document.getElementById("sidebar-backdrop");
     els.exportBtn = document.getElementById("export-chat-btn");
-    els.starterSection = document.getElementById("starter-section");
     els.toast = document.getElementById("advisor-toast");
 
     if (!els.shell || !els.composerForm) return;
