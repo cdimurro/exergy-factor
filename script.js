@@ -1013,7 +1013,7 @@ function renderCompare() {
       <span></span>
       <span>Exergy Factor Notation</span>
       <span>Exergy Factor</span>
-      <span>Accessible Exergy vs. Inaccessible Anergy</span>
+      <span>Total Energy</span>
     </div>
     ${rows.map((row) => {
       const factorLabel = formatFactor(row.factor);
@@ -1026,7 +1026,6 @@ function renderCompare() {
       const anergyBarWidth = Number(anergyPct.toFixed(2));
       const accessiblePctLabel = `${accessiblePct.toFixed(1)}%`;
       const anergyPctLabel = `${anergyPct.toFixed(1)}%`;
-      const qualityClipId = `compare-quality-clip-${row.side.toLowerCase()}`;
       const bracket = row.bracket.trim();
       return `
         <div class="compare-result-row">
@@ -1035,32 +1034,35 @@ function renderCompare() {
           <div class="compare-result-factor" data-label="Exergy Factor">
             <strong class="compare-factor-value">${factorLabel}</strong>
           </div>
-          <div class="compare-result-quality">
-            <div class="compare-quality-meter" role="img" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
-              <svg class="compare-quality-chart" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <defs>
-                  <clipPath id="${qualityClipId}">
-                    <rect x="0" y="0" width="100" height="18" rx="6"></rect>
-                  </clipPath>
-                </defs>
-                <rect class="compare-quality-track" x="0" y="0" width="100" height="18" rx="6"></rect>
-                <g clip-path="url(#${qualityClipId})">
-                  <rect class="compare-quality-accessible" x="0" y="0" width="${accessibleBarWidth}" height="18"></rect>
-                  <rect class="compare-quality-anergy" x="${accessibleBarWidth}" y="0" width="${anergyBarWidth}" height="18"></rect>
-                </g>
+          <div class="compare-result-quality" data-label="Total Energy">
+            <div class="compare-quality-meter" id="compare-quality-meter-${row.side.toLowerCase()}" role="img" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
+              <svg class="compare-quality-chart" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <rect class="compare-quality-track" x="0" y="0" width="100" height="14"></rect>
+                <rect class="compare-quality-accessible" x="0" y="0" width="${accessibleBarWidth}" height="14"></rect>
+                <rect class="compare-quality-anergy" x="${accessibleBarWidth}" y="0" width="${anergyBarWidth}" height="14"></rect>
               </svg>
             </div>
             <div class="compare-quality-legend">
-              <span class="compare-quality-stat">
-                <span class="compare-quality-swatch is-accessible" aria-hidden="true"></span>
-                <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}</strong>
-                <span class="compare-quality-pct is-accessible">(${accessiblePctLabel})</span>
-              </span>
-              <span class="compare-quality-stat">
-                <span class="compare-quality-swatch is-anergy" aria-hidden="true"></span>
-                <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.exergyUnit}</strong>
-                <span class="compare-quality-pct is-anergy">(${anergyPctLabel})</span>
-              </span>
+              <div class="compare-quality-stat">
+                <span class="compare-quality-label">
+                  <span class="compare-quality-swatch is-accessible" aria-hidden="true"></span>
+                  <span class="compare-quality-name is-accessible">Accessible Exergy</span>
+                </span>
+                <span class="compare-quality-metric">
+                  <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}</strong>
+                  <span class="compare-quality-pct is-accessible">(${accessiblePctLabel})</span>
+                </span>
+              </div>
+              <div class="compare-quality-stat">
+                <span class="compare-quality-label">
+                  <span class="compare-quality-swatch is-anergy" aria-hidden="true"></span>
+                  <span class="compare-quality-name is-anergy">Inaccessible Anergy</span>
+                </span>
+                <span class="compare-quality-metric">
+                  <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.exergyUnit}</strong>
+                  <span class="compare-quality-pct is-anergy">(${anergyPctLabel})</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>

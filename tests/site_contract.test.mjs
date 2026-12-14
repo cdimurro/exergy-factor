@@ -172,8 +172,11 @@ test("comparison factor meters preserve partial widths and tooltip structure", (
   assert.equal(anergyWidths[0], 0);
   assert.ok(accessibleWidths[1] > 0 && accessibleWidths[1] < 100, `expected a partial Heat accessible bar, received ${accessibleWidths[1]}%`);
   assert.ok(Math.abs(accessibleWidths[1] + anergyWidths[1] - 100) < 0.05, "accessible + anergy bar widths must sum to 100%");
-  assert.match(resultHtml, /clipPath id="compare-quality-clip-a"/);
-  assert.match(resultHtml, /clip-path="url\(#compare-quality-clip-b\)"/);
+  assert.match(resultHtml, /<span>Total Energy<\/span>/);
+  assert.match(resultHtml, /id="compare-quality-meter-a"/);
+  assert.match(resultHtml, /id="compare-quality-meter-b"/);
+  assert.match(resultHtml, /Accessible Exergy<\/span>/);
+  assert.match(resultHtml, /Inaccessible Anergy<\/span>/);
   assert.match(resultHtml, /<strong class="compare-factor-value">1\.0<\/strong>/);
   assert.match(resultHtml, /<strong class="compare-factor-value">0\.214<\/strong>/);
   assert.match(resultHtml, /\(100\.0%\)/);
