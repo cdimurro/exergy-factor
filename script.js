@@ -485,6 +485,7 @@ function cacheFields() {
     "copy-notations",
     "copy-link",
     "copy-status",
+    "reset-calculator",
     "send-to-compare",
   ].forEach((id) => {
     fields[id] = byId(id);
@@ -2161,6 +2162,21 @@ async function checkApiHealth() {
   }
 }
 
+function resetCalculator() {
+  if (!hasCalculator()) return;
+  if (hasField("energy-form")) {
+    fields["energy-form"].value = "heat";
+    syncPresetSelection("calculator");
+  }
+  if (hasField("energy-value")) fields["energy-value"].value = "1";
+  if (hasField("energy-unit")) fields["energy-unit"].value = "MWh";
+  applyFixedValuesForUnit();
+  applyCalculatorForm();
+  updateCalculator();
+  const status = copyStatusRegion();
+  if (status) status.textContent = "";
+}
+
 function wireCalculatorControls() {
   byId("calculator-form").addEventListener("submit", (event) => event.preventDefault());
   document.querySelectorAll("#calculator-form input, #calculator-form select").forEach((element) => {
@@ -2178,6 +2194,7 @@ function wireCalculatorControls() {
   document.querySelectorAll("[data-example]").forEach((button) => {
     button.addEventListener("click", () => setExample(button.dataset.example));
   });
+  fields["reset-calculator"]?.addEventListener("click", resetCalculator);
   fields["copy-notation"]?.addEventListener("click", copyCalculatorNotation);
   fields["copy-link"]?.addEventListener("click", copyShareLink);
   fields["send-to-compare"]?.addEventListener("click", sendRecordToCompare);

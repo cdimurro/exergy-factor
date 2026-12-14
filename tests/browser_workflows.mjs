@@ -104,6 +104,27 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.equal(await page.locator("button[aria-label='Quantity help']").evaluate(el => getComputedStyle(el, "::after").opacity), "1");
     await page.click("button[data-example='cooling7']");
     assert.equal(await text(page, "#work-output"), "0.082 MWh");
+    const calcHeadLayout = await page.evaluate(() => {
+      const head = document.querySelector(".panel-head").getBoundingClientRect();
+      const h2 = document.querySelector(".panel-head h2").getBoundingClientRect();
+      const btn = document.querySelector("#reset-calculator").getBoundingClientRect();
+      return {
+        headCenter: (head.left + head.right) / 2,
+        h2Center: (h2.left + h2.right) / 2,
+        btnRightDiff: Math.abs(btn.right - head.right),
+        h2Right: h2.right,
+        btnLeft: btn.left,
+      };
+    });
+    assert.ok(Math.abs(calcHeadLayout.h2Center - calcHeadLayout.headCenter) <= 2, "Energy Quality Calculator heading should be centered");
+    assert.ok(calcHeadLayout.btnRightDiff <= 2, "Reset button should align to the right edge of the panel header");
+    assert.ok(calcHeadLayout.h2Right <= calcHeadLayout.btnLeft, "Reset button must not overlap heading");
+    await page.click("#reset-calculator");
+    assert.equal(await page.locator("#energy-form").inputValue(), "heat");
+    assert.equal(await page.locator("#energy-value").inputValue(), "1");
+    assert.equal(await page.locator("#energy-unit").inputValue(), "MWh");
+    assert.equal(await text(page, "#fx-output"), "0.214");
+    assert.equal(await text(page, "#work-output"), "0.214 MWh");
     await page.goto(`${base}/compare.html`);
     await page.selectOption("#compare-a-preset", "custom");
     await page.fill("#compare-a-quantity", "1");
@@ -463,6 +484,21 @@ test("energy cost analysis compares two options across units and keeps missing i
     assert.equal(await text(page, "#tab-delivered"), "Useful energy delivered");
     assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
+    const costsHeadLayout = await page.evaluate(() => {
+      const head = document.querySelector(".costs-card-head").getBoundingClientRect();
+      const h2 = document.querySelector(".costs-card-head h2").getBoundingClientRect();
+      const btn = document.querySelector("#reset-example").getBoundingClientRect();
+      return {
+        headCenter: (head.left + head.right) / 2,
+        h2Center: (h2.left + h2.right) / 2,
+        btnRightDiff: Math.abs(btn.right - head.right),
+        h2Right: h2.right,
+        btnLeft: btn.left,
+      };
+    });
+    assert.ok(Math.abs(costsHeadLayout.h2Center - costsHeadLayout.headCenter) <= 2, "Energy Cost Analysis heading should be centered");
+    assert.ok(costsHeadLayout.btnRightDiff <= 2, "Reset button should align to the right edge of the cost card header");
+    assert.ok(costsHeadLayout.h2Right <= costsHeadLayout.btnLeft, "Reset button must not overlap Energy Cost Analysis heading");
     assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
     assert.match(await text(page, ".intro p:not(.eyebrow)"), /Compare two fuel and equipment pairs/);
     assert.equal(await page.locator(".costs-option-row").count(), 2);
