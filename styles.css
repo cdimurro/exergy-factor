@@ -691,9 +691,18 @@ select:disabled {
 /* Outside the results panel, on the page background, aligned to its right edge.
    Identical on both tools: inside the panel they inherited two different grids
    and came out different sizes and in different corners. */
+.results-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 14px;
+}
+
 .advisor-cta-line {
-  margin: 14px 0 0;
-  text-align: right;
+  margin: 0;
+  text-align: left;
   font-size: 0.9rem;
   color: var(--muted);
 }
@@ -718,8 +727,9 @@ select:disabled {
   margin-top: 14px;
 }
 
-.advisor-cta-line + .export-actions {
-  margin-top: 10px;
+.results-footer-bar .export-actions {
+  margin-top: 0;
+  margin-left: auto;
 }
 
 .export-actions button {
@@ -1809,8 +1819,14 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
-  .advisor-cta-line {
-    text-align: left;
+  .results-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .results-footer-bar .export-actions {
+    margin-left: 0;
   }
 
   .export-actions {
