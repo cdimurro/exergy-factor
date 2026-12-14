@@ -40,12 +40,39 @@
       return `\u0000CODE${idx}\u0000`;
     });
 
-    // Clean inline LaTeX \( ... \) into inline code style.
+    // Clean inline LaTeX \( ... \) and stray unit macros into readable Unicode text.
+    const cleanLatex = (expr) =>
+      String(expr || "")
+        .replace(/\\(?:text|mathrm|operatorname)\{([^}]+)\}/g, "$1")
+        .replace(/\\times/g, "×")
+        .replace(/\\cdot/g, "·")
+        .replace(/\\approx/g, "≈")
+        .replace(/\\le(?:q)?/g, "≤")
+        .replace(/\\ge(?:q)?/g, "≥")
+        .replace(/\\pm/g, "±")
+        .replace(/\\Delta/g, "Δ")
+        .replace(/\\eta/g, "η")
+        .replace(/\\$/g, "$")
+        .replace(/\^\{?2\}?/g, "²")
+        .replace(/\^\{?3\}?/g, "³")
+        .replace(/CO_\{?2\}?/g, "CO₂")
+        .replace(/H_\{?2\}?/g, "H₂")
+        .replace(/CH_\{?4\}?/g, "CH₄")
+        .replace(/N_\{?2\}?O/g, "N₂O")
+        .replace(/SO_\{?2\}?/g, "SO₂")
+        .replace(/NO_\{?x\}?/g, "NOₓ")
+        .trim();
+
     s = s.replace(/\\\(([^)]+?)\\\)/g, (_, expr) => {
       const idx = placeholders.length;
-      placeholders.push(`<code>${expr.trim()}</code>`);
+      placeholders.push(`<code>${cleanLatex(expr)}</code>`);
       return `\u0000CODE${idx}\u0000`;
     });
+
+    // Unescape stray \$ or \text{...} and CO_2 subscripts outside code blocks.
+    s = s.replace(/\\$/g, "$");
+    s = s.replace(/\\(?:text|mathrm)\{([^}]+)\}/g, "$1");
+    s = s.replace(/\b(t?CO|kg CO)_2(e?)\b/g, "$1₂$2");
 
     // Markdown links: artifact:// downloadable files OR safe external http(s) links.
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {

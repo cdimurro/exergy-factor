@@ -961,7 +961,7 @@ button,
   background: #eef8f5;
 }
 
-/* Match the comparison result layout: notation, Exergy Factor, and Total Energy bar. */
+/* Match the comparison result layout: Exergy Factor, notation, and Total Energy bar. */
 .calculator-result {
   grid-template-columns: 1fr;
   gap: 10px;
@@ -971,7 +971,7 @@ button,
 .calculator-result-row {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1.4fr) minmax(84px, 0.5fr) minmax(270px, 1.85fr);
+  grid-template-columns: minmax(112px, 0.52fr) minmax(0, 1.4fr) minmax(270px, 1.85fr);
   column-gap: 16px;
   min-width: 0;
 }
@@ -987,12 +987,13 @@ button,
 }
 
 .calculator-result-head > span:nth-child(1),
+.calculator-result-head > span:nth-child(2),
 .calculator-result-head > span:nth-child(3) {
   text-align: left;
 }
 
-.calculator-result-head > span:nth-child(2) {
-  text-align: center;
+.calculator-result-row .compare-result-factor {
+  text-align: left;
 }
 
 .calculator-result-row {
@@ -1061,8 +1062,8 @@ button,
 .compare-result-row {
   display: grid;
   align-items: center;
-  grid-template-columns: 34px minmax(0, 1.4fr) minmax(84px, 0.5fr) minmax(270px, 1.85fr);
-  column-gap: 16px;
+  grid-template-columns: 30px minmax(104px, 0.5fr) minmax(0, 1.25fr) minmax(292px, 1.95fr);
+  column-gap: 14px;
   min-width: 0;
 }
 
@@ -1076,12 +1077,12 @@ button,
   text-transform: uppercase;
 }
 
-.compare-result-head > span:nth-child(2),
+.compare-result-head > span:nth-child(3),
 .compare-result-head > span:nth-child(4) {
   text-align: left;
 }
 
-.compare-result-head > span:nth-child(3) {
+.compare-result-head > span:nth-child(2) {
   text-align: center;
 }
 

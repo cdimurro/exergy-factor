@@ -394,7 +394,17 @@
     els.stage.classList.toggle("is-empty", isEmpty);
 
     if (isEmpty) {
-      els.chatContainer.innerHTML = `<h1 class="empty-heading">Energy Advisor</h1>`;
+      els.chatContainer.innerHTML = `<div class="empty-hero">
+        <div class="empty-ai-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 4L21.1 13.3L30.5 16.5L21.1 19.7L18 29L14.9 19.7L5.5 16.5L14.9 13.3L18 4Z" fill="currentColor"/>
+            <path d="M28.5 5.5L29.6 8.6L32.7 9.7L29.6 10.8L28.5 13.9L27.4 10.8L24.3 9.7L27.4 8.6L28.5 5.5Z" fill="currentColor" opacity="0.65"/>
+            <path d="M8.5 23.5L9.3 25.8L11.6 26.6L9.3 27.4L8.5 29.7L7.7 27.4L5.4 26.6L7.7 25.8L8.5 23.5Z" fill="currentColor" opacity="0.45"/>
+          </svg>
+        </div>
+        <h1 class="empty-heading">Energy Advisor</h1>
+        <p class="empty-subtitle">Designed to answer energy questions, including economics, environmental and policy related questions.</p>
+      </div>`;
       return;
     }
 

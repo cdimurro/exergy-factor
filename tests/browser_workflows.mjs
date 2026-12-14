@@ -326,14 +326,16 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
       const sinkWidth = document.getElementById("compare-b-sink").getBoundingClientRect().width;
       const notationRect = document.getElementById("compare-b-notation").getBoundingClientRect();
       const factorRect = document.querySelectorAll(".compare-result-factor")[1].getBoundingClientRect();
-      return { heights, sourceWidth, sinkWidth, notationRight: notationRect.right, factorLeft: factorRect.left };
+      const headLabels = [...document.querySelectorAll(".compare-result-head > span")].map((s) => s.textContent.trim());
+      return { heights, sourceWidth, sinkWidth, factorRight: factorRect.right, notationLeft: notationRect.left, headLabels };
     });
     for (const h of layout.heights) {
       assert.equal(h, 40, `expected uniform 40px controls, got ${JSON.stringify(layout.heights)}`);
     }
     assert.ok(layout.sourceWidth >= 100, `expected wide source temperature input, got ${layout.sourceWidth}`);
     assert.ok(Math.abs(layout.sourceWidth - layout.sinkWidth) <= 2, "source and sink inputs should match width");
-    assert.ok(layout.notationRight <= layout.factorLeft + 1, "notation must not overlap Exergy Factor column");
+    assert.deepEqual(layout.headLabels, ["", "Exergy Factor", "Exergy Factor Notation", "Total Energy"]);
+    assert.ok(layout.factorRight <= layout.notationLeft + 1, "Exergy Factor must sit to the left of Exergy Factor Notation without overlap");
     assert.equal(await text(page, ".compare-factor-value >> nth=0"), "1.0");
     assert.equal(await text(page, ".compare-factor-value >> nth=1"), "0.214");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
@@ -490,7 +492,12 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await text(page, "nav a[href='advisor.html']"), "Energy Advisor");
     assert.equal(await page.locator("#advisor-stage.is-empty").count(), 1);
+    assert.equal(await page.locator(".empty-ai-icon svg").count(), 1);
     assert.equal(await text(page, ".empty-heading"), "Energy Advisor");
+    assert.equal(
+      await text(page, ".empty-subtitle"),
+      "Designed to answer energy questions, including economics, environmental and policy related questions."
+    );
 
     // Removed tools indicator, tools dialog, settings button, settings dialog, and text on icon buttons
     assert.equal(await page.locator("#advisor-status-pill").count(), 0);

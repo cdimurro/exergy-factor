@@ -270,6 +270,32 @@ body.advisor-page {
   padding: 0 clamp(14px, 3vw, 28px) 20px;
 }
 
+.empty-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.empty-ai-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #e2f4ee 0%, #c8e8de 100%);
+  border: 1px solid #b2dcd0;
+  color: var(--teal-deep);
+  box-shadow: 0 8px 20px rgba(13, 118, 111, 0.11);
+}
+
+.empty-ai-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
 .empty-heading {
   margin: 0;
   text-align: center;
@@ -277,6 +303,14 @@ body.advisor-page {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+
+.empty-subtitle {
+  margin: 0;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.5;
 }
 
 .chat-scroll {

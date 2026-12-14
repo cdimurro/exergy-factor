@@ -46,6 +46,11 @@ test("advisor markdown renders headings, lists, aligned tables, code blocks, ext
   assert.match(html, /href="https:\/\/exergy-lab\.com" class="md-external-link" target="_blank" rel="noopener noreferrer"/);
   assert.match(html, /class="md-download-link" data-download-artifact="streams_exergy\.xlsx"/);
   assert.doesNotMatch(html, /style=/);
+
+  const unitHtml = md.renderMarkdown("Price is \\$85/\\text{tCO}_2 and \\( CO_2 \\times 2 \\) over \\( 100 m^2 \\).");
+  assert.match(unitHtml, /\$85\/tCO₂/);
+  assert.match(unitHtml, /<code>CO₂ × 2<\/code>/);
+  assert.match(unitHtml, /<code>100 m²<\/code>/);
 });
 
 test("advisor markdown neutralizes XSS tags and javascript: links", () => {
