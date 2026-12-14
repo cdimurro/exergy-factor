@@ -7,7 +7,7 @@
   if (!C) return;
 
   const $ = function (id) { return document.getElementById(id); };
-  const OPTION_KEYS = ["a", "b", "c"];
+  const OPTION_KEYS = ["a", "b"];
 
   const state = {
     denominator: "delivered",
@@ -40,8 +40,10 @@
   function writeForm(defaults) {
     const d = defaults || C.OPTION_DEFAULTS;
     $("display-unit").value = d.displayUnit || "kWh";
-    (d.options || C.OPTION_DEFAULTS.options).forEach(function (opt, index) {
-      const key = opt.key || OPTION_KEYS[index];
+    // Defaults can carry more entries than the page has rows; rows win by position.
+    const source = d.options || C.OPTION_DEFAULTS.options;
+    OPTION_KEYS.forEach(function (key, index) {
+      const opt = source[index] || {};
       $("opt-" + key + "-fuel").value = opt.fuel || "custom";
       $("opt-" + key + "-equip").value = opt.equipment || "custom";
       $("opt-" + key + "-price").value = opt.price;

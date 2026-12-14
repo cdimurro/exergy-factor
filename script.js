@@ -1670,7 +1670,6 @@ function cloneCompareRow(side) {
   };
   actions.append(
     actionButton(`compare-${side}-send`, "Send to Calculate", `Send comparison ${side} to the calculator`),
-    actionButton(`compare-${side}-copy`, "Copy", `Copy comparison ${side} notation`),
     actionButton(`compare-${side}-remove`, "Remove", `Remove comparison ${side}`),
   );
   row.append(actions);
@@ -1755,7 +1754,6 @@ function wireCompareRow(side) {
   });
   byId(`compare-${side}-remove`)?.addEventListener("click", () => removeCompareRow(side));
   byId(`compare-${side}-send`)?.addEventListener("click", () => sendRowToCalculator(side));
-  byId(`compare-${side}-copy`)?.addEventListener("click", () => copyCompareNotation(side));
 }
 
 function initCompareControls() {
@@ -1818,10 +1816,6 @@ function compareRowNotationText(side) {
   // so a cached field reference can be stale or null — look the row up fresh.
   const row = byId(`compare-${side}-notation`);
   return (row?.textContent || "").replace(/\s+/g, " ").trim();
-}
-
-async function copyCompareNotation(side) {
-  await copyTextToClipboard(compareRowNotationText(side), copyStatusRegion());
 }
 
 // One line per rendered row, in row order, so the whole comparison can be

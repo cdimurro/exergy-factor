@@ -55,7 +55,7 @@
           <p class="eyebrow">Cost comparison</p>
           <h1>Compare the Delivered Cost of Different Energy Options.</h1>
           <p>
-            Purchased fuel prices can look very different once equipment efficiency is included. Compare up to three fuel and equipment pairs in the same unit.
+            Purchased fuel prices can look very different once equipment efficiency is included. Compare two fuel and equipment pairs in the same unit.
           </p>
         </div>
 
@@ -237,92 +237,6 @@
               </div>
               </div>
             </section>
-
-            <section class="costs-option-row" data-option="c" aria-label="Option C">
-              <div class="compare-side-label" aria-hidden="true">C</div>
-              <div class="costs-option-fields">
-              <div class="field-row">
-                <div class="field-label"><label for="opt-c-fuel">Fuel type</label></div>
-                <select id="opt-c-fuel" aria-label="Option C fuel type">
-                  <option value="natural_gas">Natural gas</option>
-                  <option value="electricity" selected>Electricity</option>
-                  <option value="gasoline">Gasoline</option>
-                  <option value="diesel">Diesel</option>
-                  <option value="propane">Propane</option>
-                  <option value="fuel_oil">Fuel oil</option>
-                  <option value="bunker_fuel">Bunker fuel</option>
-                  <option value="kerosene">Kerosene / Jet fuel</option>
-                  <option value="coal">Coal</option>
-                  <option value="biomass">Wood / Biomass</option>
-                  <option value="methanol">Methanol</option>
-                  <option value="ammonia">Ammonia</option>
-                  <option value="syngas">Syngas</option>
-                  <option value="hydrogen">Hydrogen</option>
-                  <option value="district_heat">Heat</option>
-                  <option value="steam">Steam</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-              <div class="field-row">
-                <div class="field-label"><label for="opt-c-equip">Equipment type</label></div>
-                <select id="opt-c-equip" aria-label="Option C equipment type">
-                  <option value="boiler">Boiler</option>
-                  <option value="furnace">Furnace</option>
-                  <option value="heat_pump">Heat pump</option>
-                  <option value="chiller">Chiller / Air conditioner</option>
-                  <option value="electric_resistance" selected>Electric resistance</option>
-                  <option value="water_heater">Water heater</option>
-                  <option value="appliance">Stove / Oven / Dryer</option>
-                  <option value="electric_motor">Electric motor / Drive</option>
-                  <option value="gas_turbine">Gas turbine</option>
-                  <option value="steam_turbine">Steam turbine</option>
-                  <option value="combined_cycle">Combined cycle</option>
-                  <option value="chp">Combined heat and power</option>
-                  <option value="ice_vehicle">Internal combustion engine</option>
-                  <option value="hybrid">Hybrid powertrain</option>
-                  <option value="ev_drivetrain">Electric drivetrain (EV)</option>
-                  <option value="generator">Generator</option>
-                  <option value="fuel_cell">Fuel cell</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-              <div class="field-row">
-                <div class="field-label"><label for="opt-c-price">Price</label></div>
-                <div class="input-pair">
-                  <input id="opt-c-price" type="number" min="0" step="any" inputmode="decimal" value="0.105" />
-                  <select id="opt-c-unit" aria-label="Option C price unit">
-                    <option value="kWh" selected>kWh</option>
-                    <option value="MWh">MWh</option>
-                    <option value="MMBtu_IT">MMBtu</option>
-                    <option value="therm">therm</option>
-                    <option value="GJ">GJ</option>
-                    <option value="scf(natural gas)">scf</option>
-                    <option value="Mcf(natural gas)">Mcf</option>
-                    <option value="MMcf(natural gas)">MMcf</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field-row costs-heat-row" id="opt-c-heat-row" hidden>
-                <div class="field-label"><label for="opt-c-heat">Heat content</label></div>
-                <div class="input-pair">
-                  <input id="opt-c-heat" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1036" />
-                  <select id="opt-c-heat-unit" aria-label="Option C heat content unit">
-                    <option value="Btu/scf" selected>Btu/scf</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field-row">
-                <div class="field-label"><label for="opt-c-eff">Efficiency</label></div>
-                <div class="input-pair">
-                  <input id="opt-c-eff" type="number" min="0" step="any" inputmode="decimal" value="100" />
-                  <select id="opt-c-eff-type" aria-label="Option C efficiency unit">
-                    <option value="pct" selected>%</option>
-                    <option value="cop">COP</option>
-                  </select>
-                </div>
-              </div>
-              </div>
-            </section>
           </form>
 
           <div class="costs-compare-bar">
@@ -369,6 +283,6 @@
     </footer>
 
     <script src="energy-costs-core.js?v=20261210a"></script>
-    <script src="energy-costs.js?v=20261213d"></script>
+    <script src="energy-costs.js?v=20261214f"></script>
   </body>
 </html>

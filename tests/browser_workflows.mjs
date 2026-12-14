@@ -121,7 +121,7 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
         return { text: el.textContent.trim(), top: r.top, height: r.height, width: r.width };
       });
     });
-    assert.equal(btnMetrics.length, 3);
+    assert.equal(btnMetrics.length, 2);
     assert.ok(btnMetrics.every((b) => Math.abs(b.top - btnMetrics[0].top) < 2), "Compare row action buttons should share one row");
     assert.ok(btnMetrics.every((b) => Math.abs(b.height - btnMetrics[0].height) < 2 && b.width >= 160), "Compare row action buttons should match size");
     await page.selectOption("#compare-a-preset", "methanolLhv");
@@ -403,7 +403,7 @@ test("methodology page exposes direct open dataset download and all suite pages 
 });
 
 
-test("energy cost analysis compares three identical options across units and keeps missing inputs honest", async () => {
+test("energy cost analysis compares two options across units and keeps missing inputs honest", async () => {
   const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
   try {
     assert.equal(await page.locator("#browse-data").count(), 0);
@@ -412,6 +412,9 @@ test("energy cost analysis compares three identical options across units and kee
     assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
     assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
+    assert.match(await text(page, ".intro p:not(.eyebrow)"), /Compare two fuel and equipment pairs/);
+    assert.equal(await page.locator(".costs-option-row").count(), 2);
+    assert.equal(await page.locator("#opt-c-fuel").count(), 0);
     const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-row")].map(row => ({
       label: row.querySelector(".costs-bar-label").textContent,
       value: row.querySelector(".costs-bar-value").textContent,
@@ -420,11 +423,9 @@ test("energy cost analysis compares three identical options across units and kee
     assert.deepEqual(bars.map(bar => bar.label), [
       "Natural gas · Boiler",
       "Electricity · Heat pump",
-      "Electricity · Electric resistance",
     ]);
     assert.equal(bars[0].value, "$0.051/kWh");
     assert.equal(bars[1].value, "$0.035/kWh");
-    assert.equal(bars[2].value, "$0.105/kWh");
     assert.match(await text(page, "#cost-conclusion"), /Electricity · Heat pump is lowest/);
 
     // Switch output unit to MWh and check both tabs.
@@ -432,7 +433,6 @@ test("energy cost analysis compares three identical options across units and kee
     bars = await values();
     assert.equal(bars[0].value, "$51.18/MWh");
     assert.equal(bars[1].value, "$35.00/MWh");
-    assert.equal(bars[2].value, "$105.00/MWh");
 
     await page.click("#tab-purchased");
     bars = await values();
@@ -455,32 +455,32 @@ test("energy cost analysis compares three identical options across units and kee
     assert.notEqual((await values())[0].value, "Need heat content");
 
     // Fuel and equipment dropdowns work and prefill efficiency automatically.
-    await page.selectOption("#opt-c-fuel", "gasoline");
-    await page.selectOption("#opt-c-equip", "ice_vehicle");
-    assert.equal(await page.locator("#opt-c-eff").inputValue(), "28");
-    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "pct");
-    await page.selectOption("#opt-c-fuel", "propane");
-    await page.selectOption("#opt-c-equip", "furnace");
-    assert.equal(await page.locator("#opt-c-eff").inputValue(), "85");
-    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "pct");
-    await page.selectOption("#opt-c-equip", "heat_pump");
-    assert.equal(await page.locator("#opt-c-eff").inputValue(), "3");
-    assert.equal(await page.locator("#opt-c-eff-type").inputValue(), "cop");
+    await page.selectOption("#opt-b-fuel", "gasoline");
+    await page.selectOption("#opt-b-equip", "ice_vehicle");
+    assert.equal(await page.locator("#opt-b-eff").inputValue(), "28");
+    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "pct");
+    await page.selectOption("#opt-b-fuel", "propane");
+    await page.selectOption("#opt-b-equip", "furnace");
+    assert.equal(await page.locator("#opt-b-eff").inputValue(), "85");
+    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "pct");
+    await page.selectOption("#opt-b-equip", "heat_pump");
+    assert.equal(await page.locator("#opt-b-eff").inputValue(), "3");
+    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "cop");
     bars = await values();
-    assert.equal(bars[2].label, "Propane · Heat pump");
+    assert.equal(bars[1].label, "Propane · Heat pump");
 
-    await page.selectOption("#opt-c-fuel", "methanol");
-    await page.selectOption("#opt-c-equip", "boiler");
+    await page.selectOption("#opt-b-fuel", "methanol");
+    await page.selectOption("#opt-b-equip", "boiler");
     bars = await values();
-    assert.equal(bars[2].label, "Methanol · Boiler");
-    await page.selectOption("#opt-c-fuel", "ammonia");
-    assert.equal((await values())[2].label, "Ammonia · Boiler");
-    await page.selectOption("#opt-c-fuel", "syngas");
-    assert.equal((await values())[2].label, "Syngas · Boiler");
-    await page.selectOption("#opt-c-fuel", "bunker_fuel");
-    assert.equal((await values())[2].label, "Bunker fuel · Boiler");
-    await page.selectOption("#opt-c-fuel", "district_heat");
-    assert.equal((await values())[2].label, "Heat · Boiler");
+    assert.equal(bars[1].label, "Methanol · Boiler");
+    await page.selectOption("#opt-b-fuel", "ammonia");
+    assert.equal((await values())[1].label, "Ammonia · Boiler");
+    await page.selectOption("#opt-b-fuel", "syngas");
+    assert.equal((await values())[1].label, "Syngas · Boiler");
+    await page.selectOption("#opt-b-fuel", "bunker_fuel");
+    assert.equal((await values())[1].label, "Bunker fuel · Boiler");
+    await page.selectOption("#opt-b-fuel", "district_heat");
+    assert.equal((await values())[1].label, "Heat · Boiler");
 
     // Reset restores defaults.
     await page.click("#reset-example");
