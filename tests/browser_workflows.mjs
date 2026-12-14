@@ -391,10 +391,22 @@ test("methodology page exposes direct open dataset download and all suite pages 
       const { page: p, context: c, errors: errs } = await open(pageName, { width, height: 900 });
       try {
         await p.waitForTimeout(150);
-        const bounds = await p.evaluate(() => ({
-          viewport: document.documentElement.clientWidth,
-          page: document.documentElement.scrollWidth,
-        }));
+        const bounds = await p.evaluate(() => {
+          const mark = document.querySelector("img.brand-mark");
+          const rect = mark ? mark.getBoundingClientRect() : null;
+          return {
+            viewport: document.documentElement.clientWidth,
+            page: document.documentElement.scrollWidth,
+            brandSrc: mark?.getAttribute("src"),
+            brandLoaded: Boolean(mark && mark.complete && mark.naturalWidth > 0),
+            brandWidth: rect ? Math.round(rect.width) : 0,
+            brandHeight: rect ? Math.round(rect.height) : 0,
+          };
+        });
+        assert.equal(bounds.brandSrc, "logo.svg", `${pageName} @ ${width}px expected logo.svg`);
+        assert.equal(bounds.brandLoaded, true, `${pageName} @ ${width}px logo.svg failed to load`);
+        assert.equal(bounds.brandWidth, width === 375 ? 30 : 34, `${pageName} @ ${width}px brand mark width`);
+        assert.equal(bounds.brandHeight, width === 375 ? 30 : 34, `${pageName} @ ${width}px brand mark height`);
         assert.ok(bounds.page <= bounds.viewport + 1, `${pageName} @ ${width}px overflow: ${JSON.stringify(bounds)}`);
         assert.deepEqual(errs, [], `${pageName} @ ${width}px page errors: ${errs.join("; ")}`);
       } finally { await c.close(); }

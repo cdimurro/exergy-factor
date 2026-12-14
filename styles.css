@@ -69,13 +69,10 @@ textarea {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid var(--teal);
-  background:
-    linear-gradient(90deg, transparent 46%, var(--teal) 47%, var(--teal) 53%, transparent 54%),
-    linear-gradient(0deg, transparent 46%, var(--amber) 47%, var(--amber) 53%, transparent 54%);
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
 }
 
 /* The nav was `justify-content: flex-end`, so five links crowded into the right
@@ -1713,8 +1710,8 @@ button:disabled {
   }
 
   .brand-mark {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 
   nav {
