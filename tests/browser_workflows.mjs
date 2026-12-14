@@ -359,7 +359,7 @@ test("methodology page exposes direct open dataset download and all suite pages 
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 
-  for (const pageName of ["index.html", "compare.html", "energy-costs.html", "methodology.html", "api-key.html"]) {
+  for (const pageName of ["index.html", "compare.html", "energy-costs.html", "advisor.html", "methodology.html", "api-key.html"]) {
     for (const width of [375, 1440]) {
       const { page: p, context: c, errors: errs } = await open(pageName, { width, height: 900 });
       try {
@@ -460,6 +460,59 @@ test("energy cost analysis compares three identical options across units and kee
     bars = await values();
     assert.equal(bars[0].label, "Natural gas · Boiler");
     assert.equal(bars[1].value, "$0.035/kWh");
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("energy advisor page renders welcome starters, settings/tools dialogs, and streaming SSE responses", async () => {
+  const { page, context, errors } = await open("advisor.html", { width: 1440, height: 900 });
+  try {
+    await page.route("**/v1/advisor/status", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          model: "meta/muse-ember-1.1:free",
+          server_key_configured: true,
+          direct_tool_count: 36,
+          total_exergy_lab_tools: 66,
+          ledger_records: 20113,
+          layers: { qq: { available: true, label: "Quantity & Quality" } },
+          tools: [{ name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", description: "Carnot fx" }],
+        }),
+      })
+    );
+    await page.route("**/v1/advisor/chat", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/event-stream",
+        body: [
+          "event: meta\ndata: " + JSON.stringify({ model: "meta/muse-ember-1.1:free", tools_count: 36 }) + "\n\n",
+          "event: tool_start\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", arguments: { source_c: 90, sink_c: 20 } }) + "\n\n",
+          "event: tool_result\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", ok: true, duration_ms: 0.4, summary: "fx = 0.1928", result: { fx: 0.1928 } }) + "\n\n",
+          "event: delta\ndata: " + JSON.stringify({ text: "## Bottom line\n\nAt 90 °C, **fx = 0.1928**." }) + "\n\n",
+          "event: done\ndata: " + JSON.stringify({ model: "meta/muse-ember-1.1:free", tool_calls_count: 1 }) + "\n\n",
+        ].join(""),
+      })
+    );
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await text(page, "nav a[href='advisor.html']"), "Energy Advisor");
+    assert.equal(await page.locator(".starter-card").count(), 4);
+    await page.click("#open-tools-btn");
+    assert.equal(await page.locator("#tools-dialog").evaluate((d) => d.open), true);
+    await page.click("#tools-dialog [data-close-dialog]");
+    await page.click("#open-settings-btn");
+    assert.equal(await page.locator("#settings-dialog").evaluate((d) => d.open), true);
+    await page.click("#settings-dialog [data-close-dialog]");
+
+    await page.fill("#composer-input", "Calculate fx for 90 C heat");
+    await page.click("#composer-send");
+    await page.waitForSelector(".tool-card-item.ok");
+    await page.waitForSelector(".msg-markdown h2");
+    assert.match(await text(page, ".msg-markdown"), /0.1928/);
+    assert.equal(await page.locator(".tool-card-item.ok").count(), 1);
+    assert.equal(await page.locator(".chat-list-item").count(), 1);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

@@ -92,8 +92,8 @@ nav {
   justify-content: flex-end;
   /* Scales with the window: wide screens get real separation between the links
      instead of a tight cluster, and a narrow one still fits before wrapping. */
-  gap: clamp(22px, 5vw, 72px);
-  padding-right: clamp(0px, 4vw, 64px);
+  gap: clamp(18px, 3.5vw, 52px);
+  padding-right: clamp(0px, 3vw, 48px);
   font-size: 1rem;
 }
 

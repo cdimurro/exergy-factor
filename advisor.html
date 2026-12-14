@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-Cxd4NRXxU1+nA8D9if4RvADqmf5U7YgO7zMSvUFSENQ='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy Advisor | Exergy Factor</title>
+    <meta
+      name="description"
+      content="Chat with an AI Energy Advisor powered by Muse Ember 1.1 and native Exergy Lab thermodynamic, economic, and dataset tools."
+    />
+    <link rel="canonical" href="https://exergyfactor.com/advisor.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=20261213e" />
+    <link rel="stylesheet" href="advisor.css?v=20261213e" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exergy Factor" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Energy Advisor | Exergy Factor" />
+    <meta property="og:description" content="Chat with an AI Energy Advisor powered by Muse Ember 1.1 and native Exergy Lab thermodynamic, economic, and dataset tools." />
+    <meta property="og:url" content="https://exergyfactor.com/advisor.html" />
+    <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Energy Advisor | Exergy Factor" />
+    <meta name="twitter:description" content="Chat with an AI Energy Advisor powered by Muse Ember 1.1 and native Exergy Lab thermodynamic, economic, and dataset tools." />
+    <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
+    <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/advisor.html#webpage","url":"https://exergyfactor.com/advisor.html","name":"Energy Advisor | Exergy Factor","description":"Chat with an AI Energy Advisor powered by Muse Ember 1.1 and native Exergy Lab thermodynamic, economic, and dataset tools.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Energy Advisor | Exergy Factor","item":"https://exergyfactor.com/advisor.html"}]}]}</script>
+  </head>
+  <body class="advisor-page">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Exergy Factor calculator">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Exergy Factor</span>
+      </a>
+      <nav aria-label="Page navigation">
+        <a href="index.html">Calculate</a>
+        <a href="compare.html">Compare</a>
+        <a href="energy-costs.html">Cost Analysis</a>
+        <a href="advisor.html" aria-current="page">Energy Advisor</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="api-key.html">API</a>
+      </nav>
+    </header>
+
+    <div id="advisor-shell" class="advisor-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside class="advisor-sidebar" aria-label="Conversations and tools">
+        <div class="sidebar-top">
+          <button type="button" id="new-chat-btn" class="new-chat-btn">+ New chat</button>
+        </div>
+
+        <div class="sidebar-section-label">Conversations</div>
+        <div id="chat-list" class="chat-list" role="navigation" aria-label="Saved conversations"></div>
+
+        <div class="sidebar-footer">
+          <div id="advisor-status-pill" class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="advisor-status-text">Connecting to Exergy Lab...</span>
+          </div>
+          <div class="sidebar-footer-actions">
+            <button type="button" id="open-tools-btn" class="sidebar-sub-btn">Tools</button>
+            <button type="button" id="open-settings-btn" class="sidebar-sub-btn">Settings</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="advisor-main">
+        <div class="advisor-topbar">
+          <div class="topbar-left">
+            <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar">Chats</button>
+            <div class="model-badge" title="Underlying AI model">
+              <span class="model-tag">Model</span>
+              <span id="advisor-model-name">muse-ember-1.1:free</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <button type="button" id="export-chat-btn" class="icon-btn" title="Export active conversation as Markdown">Export</button>
+          </div>
+        </div>
+
+        <div id="chat-scroll" class="chat-scroll">
+          <div id="chat-container" class="chat-container" aria-live="polite"></div>
+        </div>
+
+        <div class="composer-dock">
+          <form id="composer-form" class="composer-form">
+            <textarea
+              id="composer-input"
+              class="composer-input"
+              rows="1"
+              placeholder="Ask about heat pumps, process heat, energy costs, emissions, or the Exergy Ledger..."
+              aria-label="Message Energy Advisor"
+            ></textarea>
+            <button type="submit" id="composer-send" class="composer-send-btn">Send</button>
+          </form>
+          <p class="composer-footnote">
+            Powered by Muse Ember 1.1 with Exergy Lab physics, datasets, web search &amp; Python. Screening results do not replace site-specific engineering design.
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="tools-dialog" class="advisor-dialog" aria-labelledby="tools-dialog-title">
+      <div class="dialog-head">
+        <h2 id="tools-dialog-title">Connected Exergy Lab &amp; Standard Tools</h2>
+        <button type="button" class="icon-btn" data-close-dialog="1" aria-label="Close tools dialog">&times;</button>
+      </div>
+      <div id="tools-catalog-body" class="dialog-body">
+        <p class="setting-help">Loading live tool catalog...</p>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="advisor-dialog" aria-labelledby="settings-dialog-title">
+      <div class="dialog-head">
+        <h2 id="settings-dialog-title">Energy Advisor Settings</h2>
+        <button type="button" class="icon-btn" data-close-dialog="1" aria-label="Close settings dialog">&times;</button>
+      </div>
+      <form id="settings-form" class="dialog-body">
+        <div class="setting-field">
+          <label for="setting-reasoning">Reasoning effort</label>
+          <select id="setting-reasoning">
+            <option value="low">Low (fastest)</option>
+            <option value="medium">Medium (balanced)</option>
+            <option value="high">High (deeper trade-off analysis)</option>
+          </select>
+          <p class="setting-help">Controls how much internal reasoning Muse Ember 1.1 allocates before answering.</p>
+        </div>
+
+        <div class="setting-field">
+          <label for="setting-api-key">Optional OpenRouter API key (BYOK)</label>
+          <input id="setting-api-key" type="password" autocomplete="off" placeholder="sk-or-v1-... (optional)" />
+          <p class="setting-help">Leave blank to use the free hosted server key. A custom key is stored only in this browser and raises rate limits.</p>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" id="clear-chats-btn" class="danger-btn">Clear all chats</button>
+          <button type="button" class="sidebar-sub-btn" data-close-dialog="1">Cancel</button>
+          <button type="submit" class="composer-send-btn">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="advisor-markdown.js?v=20261213e" defer></script>
+    <script src="advisor.js?v=20261213e" defer></script>
+  </body>
+</html>

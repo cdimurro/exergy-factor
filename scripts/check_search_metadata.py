@@ -13,6 +13,7 @@ PAGES = [
     'index.html',
     'compare.html',
     'energy-costs.html',
+    'advisor.html',
     'ledger.html',
     'methodology.html',
     'api-key.html',

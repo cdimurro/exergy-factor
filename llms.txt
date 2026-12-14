@@ -7,7 +7,8 @@ Exergy Factor includes a single-stream calculator, side-by-side comparison tool,
 ## Public pages
 - [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy, with an Exergy Match Meter that scores source quality against task quality.
 - [Compare](https://exergyfactor.com/compare.html): compare energy forms side by side by Exergy Factor, accessible exergy, and inaccessible anergy.
-- [Energy Cost Analysis](https://exergyfactor.com/energy-costs.html): view how much your energy would cost by different fuel types, and browse open energy data.
+- [Cost Analysis](https://exergyfactor.com/energy-costs.html): view how much your energy would cost by different fuel types.
+- [Energy Advisor](https://exergyfactor.com/advisor.html): interactive AI advisor powered by Muse Ember 1.1 with native access to all Exergy Lab tools, the 20,113-row Exergy Ledger database, web search, and Python modeling.
 - [Ledger](https://exergyfactor.com/ledger.html): compatibility link to the data browser and methodology.
 - [Methodology](https://exergyfactor.com/methodology.html): definitions, reference conditions, calculation basis, and full open dataset download.
 - [API](https://exergyfactor.com/api-key.html): keyless public HTTP API.
