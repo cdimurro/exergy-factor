@@ -403,7 +403,7 @@ test("methodology page exposes direct open dataset download and all suite pages 
             brandHeight: rect ? Math.round(rect.height) : 0,
           };
         });
-        assert.equal(bounds.brandSrc, "logo.svg", `${pageName} @ ${width}px expected logo.svg`);
+        assert.match(bounds.brandSrc || "", /^logo\.svg(?:\?v=\w+)?$/, `${pageName} @ ${width}px expected logo.svg`);
         assert.equal(bounds.brandLoaded, true, `${pageName} @ ${width}px logo.svg failed to load`);
         assert.equal(bounds.brandWidth, width === 375 ? 30 : 34, `${pageName} @ ${width}px brand mark width`);
         assert.equal(bounds.brandHeight, width === 375 ? 30 : 34, `${pageName} @ ${width}px brand mark height`);
