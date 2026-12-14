@@ -58,18 +58,24 @@ test("advisor markdown neutralizes XSS tags and javascript: links", () => {
   assert.match(html, /&lt;img src=x onerror=alert\(3\)&gt;/);
 });
 
-test("advisor.html has strict CSP, minimal composer with upload support, and nav link on all public pages", () => {
+test("advisor.html has strict CSP, icon-only controls, composer reasoning selector, and no tools/settings modals", () => {
   const advisorHtml = fs.readFileSync(path.join(root, "advisor.html"), "utf8");
   assert.match(advisorHtml, /<title>Energy Advisor \| Exergy Factor<\/title>/);
   assert.match(advisorHtml, /<a href="advisor\.html" aria-current="page">Energy Advisor<\/a>/);
   assert.match(advisorHtml, /id="advisor-stage" class="advisor-stage is-empty"/);
   assert.match(advisorHtml, /id="composer-input"/);
   assert.match(advisorHtml, /id="attach-file-btn"/);
+  assert.match(advisorHtml, /id="reasoning-select"/);
   assert.match(advisorHtml, /id="file-input"/);
-  assert.match(advisorHtml, /id="advisor-shell"/);
+  assert.match(advisorHtml, /id="sidebar-toggle"/);
   assert.doesNotMatch(advisorHtml, /unsafe-inline/);
-  assert.doesNotMatch(advisorHtml, /model-name-badge/);
-  assert.doesNotMatch(advisorHtml, /starter-card/);
+  assert.doesNotMatch(advisorHtml, /open-tools-btn/);
+  assert.doesNotMatch(advisorHtml, /open-settings-btn/);
+  assert.doesNotMatch(advisorHtml, /advisor-status-pill/);
+  assert.doesNotMatch(advisorHtml, /tools-dialog/);
+  assert.doesNotMatch(advisorHtml, /settings-dialog/);
+  assert.doesNotMatch(advisorHtml, />Chats</);
+  assert.doesNotMatch(advisorHtml, />Attach</);
 
   const publicPages = [
     "index.html",

@@ -14,6 +14,7 @@
     edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
     regen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
     download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+    chevron: `<svg class="thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
   };
 
   const state = {
@@ -23,10 +24,8 @@
     artifactsByName: new Map(),
     workspaceByChat: new Map(),
     settings: {
-      apiKey: "",
       reasoningEffort: "low",
     },
-    status: null,
     streaming: false,
     abortController: null,
   };
@@ -70,6 +69,8 @@
         state.chats = savedChats;
         for (const c of state.chats) {
           for (const m of c.messages || []) {
+            m.thinkingOpen = false;
+            m.streaming = false;
             for (const a of m.artifacts || []) {
               if (a && a.filename && a.content_base64) {
                 state.artifactsByName.set(a.filename, a);
@@ -84,7 +85,6 @@
     try {
       const savedSettings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || "{}");
       if (savedSettings && typeof savedSettings === "object") {
-        state.settings.apiKey = String(savedSettings.apiKey || "");
         if (["low", "medium", "high"].includes(savedSettings.reasoningEffort)) {
           state.settings.reasoningEffort = savedSettings.reasoningEffort;
         }
@@ -99,11 +99,12 @@
 
   function saveChats() {
     try {
-      // Keep persisted localStorage lean by stripping >250KB base64 artifacts while keeping them live in memory.
       const serializable = state.chats.slice(0, 40).map((c) => ({
         ...c,
         messages: (c.messages || []).map((m) => ({
           ...m,
+          thinkingOpen: false,
+          streaming: false,
           artifacts: (m.artifacts || []).map((a) =>
             a && a.content_base64 && a.content_base64.length > 350_000
               ? { ...a, content_base64: "" }
@@ -175,6 +176,17 @@
         </div>`;
       })
       .join("");
+  }
+
+  function syncSidebarToggleTooltip() {
+    if (!els.sidebarToggle || !els.shell) return;
+    const isMobile = window.innerWidth <= 900;
+    const isVisible = isMobile
+      ? els.shell.classList.contains("mobile-sidebar-open")
+      : !els.shell.classList.contains("sidebar-collapsed");
+    const label = isVisible ? "Hide sidebar" : "Show sidebar";
+    els.sidebarToggle.setAttribute("aria-label", label);
+    els.sidebarToggle.setAttribute("data-tooltip", label);
   }
 
   function renderPendingAttachments() {
@@ -277,6 +289,54 @@
     </details>`;
   }
 
+  function renderThinkingTrace(msg, idx) {
+    const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
+    const hasTools = Array.isArray(msg.tools) && msg.tools.length > 0;
+    const anyToolRunning = hasTools && msg.tools.some((t) => t.status === "running");
+    const hasReasoning = Boolean(msg.reasoning && msg.reasoning.trim());
+    const isThinkingActive = Boolean(msg.streaming && (!msg.content || anyToolRunning));
+
+    if (!isThinkingActive && !hasReasoning && !hasTools) {
+      return "";
+    }
+
+    const isOpen = Boolean(msg.thinkingOpen);
+    const classes = ["thinking-trace"];
+    if (isThinkingActive) classes.push("is-active");
+    if (isOpen) classes.push("is-open");
+
+    let labelHtml;
+    if (isThinkingActive) {
+      labelHtml = `<span class="thinking-label">Thinking<span class="thinking-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></span>`;
+    } else if (msg.thinkingDurationSec != null && msg.thinkingDurationSec >= 1) {
+      labelHtml = `<span class="thinking-label">Thought for ${esc(String(msg.thinkingDurationSec))}s</span>`;
+    } else {
+      labelHtml = `<span class="thinking-label">Thought</span>`;
+    }
+
+    const reasoningHtml = hasReasoning
+      ? `<p class="thinking-text">${esc(msg.reasoning)}${isThinkingActive ? `<span class="typing-cursor" aria-hidden="true"></span>` : ""}</p>`
+      : isThinkingActive && !hasTools
+        ? `<p class="thinking-text thinking-placeholder">Analyzing request...</p>`
+        : "";
+
+    const toolsHtml = hasTools
+      ? `<div class="tool-trace-list">${msg.tools.map(renderToolCard).join("")}</div>`
+      : "";
+
+    return `<div class="${classes.join(" ")}" data-thinking-block="${idx}">
+      <button type="button" class="thinking-toggle" data-toggle-thinking="${idx}" aria-expanded="${isOpen ? "true" : "false"}">
+        <span class="thinking-indicator" aria-hidden="true"></span>
+        ${labelHtml}
+        ${ICONS.chevron}
+      </button>
+      <div class="thinking-body" data-thinking-body="${idx}">
+        ${reasoningHtml}
+        ${toolsHtml}
+      </div>
+    </div>`;
+  }
+
   function renderArtifactCards(artifacts) {
     if (!Array.isArray(artifacts) || !artifacts.length) return "";
     const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
@@ -298,30 +358,24 @@
   function renderAssistantMessage(msg, idx, isLast) {
     const md = window.EXERGY_ADVISOR_MD;
     const esc = md.escapeHtml;
-    const toolsHtml =
-      Array.isArray(msg.tools) && msg.tools.length
-        ? `<div class="tool-trace-list">${msg.tools.map(renderToolCard).join("")}</div>`
-        : "";
-    const thinkingHtml = msg.reasoning
-      ? `<details class="thinking-box"><summary>Notes</summary><div class="thinking-content">${esc(msg.reasoning)}</div></details>`
-      : "";
+    const thinkingHtml = renderThinkingTrace(msg, idx);
     const rendered = md.renderMarkdown(msg.content || "");
-    const cursor = msg.streaming ? `<span class="typing-cursor" aria-hidden="true"></span>` : "";
+    const showAnswerCursor = Boolean(msg.streaming && msg.content);
+    const cursor = showAnswerCursor ? `<span class="typing-cursor" aria-hidden="true"></span>` : "";
     const artifactsHtml = renderArtifactCards(msg.artifacts);
     const errorHtml = msg.error
-      ? `<div class="msg-error-banner"><span>${esc(msg.error)}</span><button type="button" class="sidebar-sub-btn" data-open-settings="1">Settings</button></div>`
+      ? `<div class="msg-error-banner">${esc(msg.error)}</div>`
       : "";
     const actionsHtml = !msg.streaming
       ? `<div class="msg-actions">
-          <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy response" title="Copy">${ICONS.copy}</button>
-          <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share response" title="Share">${ICONS.share}</button>
-          ${isLast ? `<button type="button" class="msg-icon-btn" data-regen-msg="1" aria-label="Regenerate response" title="Regenerate">${ICONS.regen}</button>` : ""}
+          <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy" data-tooltip="Copy">${ICONS.copy}</button>
+          <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share" data-tooltip="Share">${ICONS.share}</button>
+          ${isLast ? `<button type="button" class="msg-icon-btn" data-regen-msg="1" aria-label="Regenerate" data-tooltip="Regenerate">${ICONS.regen}</button>` : ""}
         </div>`
       : "";
 
     return `<article class="msg-row assistant" data-msg-index="${idx}">
       <div class="msg-assistant">
-        ${toolsHtml}
         ${thinkingHtml}
         <div class="msg-markdown">${rendered}${cursor}</div>
         ${artifactsHtml}
@@ -360,15 +414,23 @@
             ${filesHtml}
             <div class="msg-bubble-user">${esc(msg.content)}</div>
             <div class="msg-actions">
-              <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy message" title="Copy">${ICONS.copy}<span>Copy</span></button>
-              <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share message" title="Share">${ICONS.share}<span>Share</span></button>
-              <button type="button" class="msg-icon-btn" data-edit-msg="${idx}" aria-label="Edit message" title="Edit">${ICONS.edit}<span>Edit</span></button>
+              <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy" data-tooltip="Copy">${ICONS.copy}</button>
+              <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share" data-tooltip="Share">${ICONS.share}</button>
+              <button type="button" class="msg-icon-btn" data-edit-msg="${idx}" aria-label="Edit" data-tooltip="Edit">${ICONS.edit}</button>
             </div>
           </article>`;
         }
         return renderAssistantMessage(msg, idx, idx === chat.messages.length - 1);
       })
       .join("");
+
+    // Keep any open live thinking trace scrolled to the latest streamed line.
+    if (state.streaming) {
+      const openBodies = els.chatContainer.querySelectorAll(".thinking-trace.is-open .thinking-body");
+      openBodies.forEach((body) => {
+        body.scrollTop = body.scrollHeight;
+      });
+    }
 
     if (forceScroll || isNearBottom()) {
       els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
@@ -447,7 +509,6 @@
     const currentNames = new Set(turnAttachments.map((a) => a.name));
     const filteredWorkspace = priorWorkspace.filter((w) => !currentNames.has(w.name));
 
-    // Store newly uploaded files in the chat's in-memory workspace for follow-up turns.
     if (turnAttachments.length) {
       state.workspaceByChat.set(chat.id, [...filteredWorkspace, ...turnAttachments].slice(-12));
     }
@@ -458,20 +519,18 @@
       reasoning: "",
       tools: [],
       artifacts: [],
+      thinkingOpen: false,
+      thinkingStartedAt: Date.now(),
+      thinkingDurationSec: null,
       streaming: true,
       error: "",
     };
     chat.messages.push(assistantMsg);
-    renderMessages(true);
     setStreamingUI(true);
+    renderMessages(true);
 
     const controller = new AbortController();
     state.abortController = controller;
-
-    const headers = { "Content-Type": "application/json", Accept: "text/event-stream" };
-    if (state.settings.apiKey) {
-      headers.Authorization = `Bearer ${state.settings.apiKey}`;
-    }
 
     let renderQueued = false;
     const scheduleRender = () => {
@@ -486,7 +545,7 @@
     try {
       const resp = await fetch(`${resolveApiBase()}/v1/advisor/chat`, {
         method: "POST",
-        headers,
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
         body: JSON.stringify({
           messages: payloadMessages,
           attachments: turnAttachments.map((a) => ({
@@ -548,11 +607,15 @@
               scheduleRender();
             } else if (currentEvent === "clear_interim") {
               if (assistantMsg.content.trim()) {
-                assistantMsg.reasoning = (assistantMsg.reasoning ? assistantMsg.reasoning + "\n" : "") + assistantMsg.content.trim();
+                assistantMsg.reasoning =
+                  (assistantMsg.reasoning ? assistantMsg.reasoning + "\n" : "") +
+                  assistantMsg.content.trim();
                 assistantMsg.content = "";
               }
+              assistantMsg.thinkingDurationSec = null;
               renderMessages(false);
             } else if (currentEvent === "tool_start") {
+              assistantMsg.thinkingDurationSec = null;
               assistantMsg.tools.push({
                 id: data.id,
                 name: data.name,
@@ -592,6 +655,12 @@
                 renderMessages(false);
               }
             } else if (currentEvent === "delta") {
+              if (!assistantMsg.content && assistantMsg.thinkingDurationSec == null) {
+                assistantMsg.thinkingDurationSec = Math.max(
+                  1,
+                  Math.round((Date.now() - assistantMsg.thinkingStartedAt) / 1000)
+                );
+              }
               assistantMsg.content += data.text || "";
               scheduleRender();
             } else if (currentEvent === "error") {
@@ -604,10 +673,18 @@
       if (err && err.name === "AbortError") {
         if (!assistantMsg.content) assistantMsg.content = "_Generation stopped._";
       } else {
-        assistantMsg.error =
-          "Could not reach the Energy Advisor backend. Check your connection or add an OpenRouter key in Settings.";
+        assistantMsg.error = "Could not reach the Energy Advisor backend. Please try again.";
       }
     } finally {
+      if (
+        assistantMsg.thinkingDurationSec == null &&
+        (assistantMsg.reasoning || assistantMsg.tools.length)
+      ) {
+        assistantMsg.thinkingDurationSec = Math.max(
+          1,
+          Math.round((Date.now() - assistantMsg.thinkingStartedAt) / 1000)
+        );
+      }
       assistantMsg.streaming = false;
       state.abortController = null;
       chat.updatedAt = Date.now();
@@ -630,12 +707,15 @@
         ta.remove();
       }
       if (btn) {
-        const orig = btn.innerHTML;
+        const origHtml = btn.innerHTML;
+        const origTip = btn.getAttribute("data-tooltip");
         btn.classList.add("is-done");
-        btn.innerHTML = ICONS.check + (btn.querySelector("span") ? "<span>Copied</span>" : "");
+        btn.innerHTML = ICONS.check;
+        if (origTip) btn.setAttribute("data-tooltip", "Copied");
         window.setTimeout(() => {
           btn.classList.remove("is-done");
-          btn.innerHTML = orig;
+          btn.innerHTML = origHtml;
+          if (origTip) btn.setAttribute("data-tooltip", origTip);
         }, 1500);
       }
       showToast("Copied to clipboard");
@@ -682,58 +762,6 @@
     URL.revokeObjectURL(url);
   }
 
-  async function fetchAdvisorStatus() {
-    const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
-    try {
-      const resp = await fetch(`${resolveApiBase()}/v1/advisor/status`, {
-        headers: { Accept: "application/json" },
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      state.status = data;
-      if (els.statusPill) {
-        els.statusPill.classList.remove("offline");
-        els.statusPill.classList.add("ready");
-        const count = data.total_exergy_lab_tools || data.direct_tool_count || 0;
-        const keyNote = data.server_key_configured || state.settings.apiKey ? "Ready" : "Add API key";
-        els.statusText.textContent = `${keyNote} · ${count} tools`;
-      }
-      renderToolsDialog(data);
-    } catch (_) {
-      if (els.statusPill) {
-        els.statusPill.classList.remove("ready");
-        els.statusPill.classList.add("offline");
-        els.statusText.textContent = "Connecting...";
-      }
-      if (els.toolsCatalogBody) {
-        els.toolsCatalogBody.innerHTML = `<p class="setting-help">Could not fetch live tool list from ${esc(resolveApiBase())}.</p>`;
-      }
-    }
-  }
-
-  function renderToolsDialog(data) {
-    if (!els.toolsCatalogBody || !data || !Array.isArray(data.tools)) return;
-    const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
-    const grouped = {};
-    for (const t of data.tools) {
-      const k = t.layer || "standard";
-      if (!grouped[k]) grouped[k] = [];
-      grouped[k].push(t);
-    }
-    const order = ["qq", "ledger", "imperative", "infophys", "standard"];
-    els.toolsCatalogBody.innerHTML = order
-      .filter((k) => grouped[k] && grouped[k].length)
-      .map((k) => {
-        const meta = (data.layers && data.layers[k]) || {};
-        const heading = meta.label || k;
-        const items = grouped[k]
-          .map((t) => `<li><code>${esc(t.name)}</code> — ${esc(t.description)}</li>`)
-          .join("");
-        return `<section class="tools-catalog-group"><h3>${esc(heading)}</h3><ul class="tools-catalog-list">${items}</ul></section>`;
-      })
-      .join("");
-  }
-
   function toggleSidebar() {
     if (!els.shell) return;
     if (window.innerWidth <= 900) {
@@ -741,60 +769,35 @@
     } else {
       els.shell.classList.toggle("sidebar-collapsed");
     }
+    syncSidebarToggleTooltip();
   }
 
   function bindEvents() {
     els.newChatBtn.addEventListener("click", () => {
       createNewChat(true);
       els.shell.classList.remove("mobile-sidebar-open");
+      syncSidebarToggleTooltip();
     });
 
     els.sidebarToggle.addEventListener("click", toggleSidebar);
     els.sidebarBackdrop.addEventListener("click", () => {
       els.shell.classList.remove("mobile-sidebar-open");
+      syncSidebarToggleTooltip();
     });
+    window.addEventListener("resize", syncSidebarToggleTooltip);
 
     els.exportBtn.addEventListener("click", exportActiveChat);
 
-    els.openToolsBtn.addEventListener("click", () => {
-      if (els.toolsDialog && typeof els.toolsDialog.showModal === "function") {
-        els.toolsDialog.showModal();
-      }
-    });
-
-    els.openSettingsBtn.addEventListener("click", () => {
-      els.settingApiKey.value = state.settings.apiKey;
-      els.settingReasoning.value = state.settings.reasoningEffort;
-      if (els.settingsDialog && typeof els.settingsDialog.showModal === "function") {
-        els.settingsDialog.showModal();
-      }
-    });
-
-    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const dlg = btn.closest("dialog");
-        if (dlg) dlg.close();
+    if (els.reasoningSelect) {
+      els.reasoningSelect.value = state.settings.reasoningEffort;
+      els.reasoningSelect.addEventListener("change", () => {
+        const val = els.reasoningSelect.value;
+        if (["low", "medium", "high"].includes(val)) {
+          state.settings.reasoningEffort = val;
+          saveSettings();
+        }
       });
-    });
-
-    els.settingsForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.settings.apiKey = els.settingApiKey.value.trim();
-      state.settings.reasoningEffort = els.settingReasoning.value;
-      saveSettings();
-      els.settingsDialog.close();
-      fetchAdvisorStatus();
-    });
-
-    els.clearChatsBtn.addEventListener("click", () => {
-      state.chats = [];
-      state.activeChatId = null;
-      state.workspaceByChat.clear();
-      saveChats();
-      renderSidebar();
-      renderMessages();
-      els.settingsDialog.close();
-    });
+    }
 
     // Attachment upload button, file picker, drag-and-drop, and paste
     els.attachBtn.addEventListener("click", () => {
@@ -850,22 +853,28 @@
       if (sel) {
         state.activeChatId = sel.dataset.chatId;
         els.shell.classList.remove("mobile-sidebar-open");
+        syncSidebarToggleTooltip();
         renderSidebar();
         renderMessages(true);
       }
     });
 
     els.chatContainer.addEventListener("click", async (e) => {
+      const toggleThinking = e.target.closest("[data-toggle-thinking]");
+      if (toggleThinking) {
+        const chat = activeChat();
+        const msg = chat && chat.messages[Number(toggleThinking.dataset.toggleThinking)];
+        if (msg) {
+          msg.thinkingOpen = !msg.thinkingOpen;
+          renderMessages(false);
+        }
+        return;
+      }
+
       const dlArt = e.target.closest("[data-download-artifact]");
       if (dlArt) {
         e.preventDefault();
         downloadArtifactByFilename(dlArt.dataset.downloadArtifact);
-        return;
-      }
-
-      const openSet = e.target.closest("[data-open-settings]");
-      if (openSet) {
-        els.openSettingsBtn.click();
         return;
       }
 
@@ -956,31 +965,21 @@
     els.pendingList = document.getElementById("pending-attachments");
     els.attachBtn = document.getElementById("attach-file-btn");
     els.fileInput = document.getElementById("file-input");
+    els.reasoningSelect = document.getElementById("reasoning-select");
     els.input = document.getElementById("composer-input");
     els.sendBtn = document.getElementById("composer-send");
     els.newChatBtn = document.getElementById("new-chat-btn");
     els.sidebarToggle = document.getElementById("sidebar-toggle");
     els.sidebarBackdrop = document.getElementById("sidebar-backdrop");
     els.exportBtn = document.getElementById("export-chat-btn");
-    els.openToolsBtn = document.getElementById("open-tools-btn");
-    els.openSettingsBtn = document.getElementById("open-settings-btn");
-    els.statusPill = document.getElementById("advisor-status-pill");
-    els.statusText = document.getElementById("advisor-status-text");
-    els.toolsDialog = document.getElementById("tools-dialog");
-    els.toolsCatalogBody = document.getElementById("tools-catalog-body");
-    els.settingsDialog = document.getElementById("settings-dialog");
-    els.settingsForm = document.getElementById("settings-form");
-    els.settingApiKey = document.getElementById("setting-api-key");
-    els.settingReasoning = document.getElementById("setting-reasoning");
-    els.clearChatsBtn = document.getElementById("clear-chats-btn");
     els.toast = document.getElementById("advisor-toast");
 
     if (!els.shell || !els.composerForm) return;
     loadState();
     bindEvents();
+    syncSidebarToggleTooltip();
     renderSidebar();
     renderMessages(true);
-    fetchAdvisorStatus();
   }
 
   if (document.readyState === "loading") {

@@ -464,28 +464,10 @@ test("energy cost analysis compares three identical options across units and kee
   } finally { await context.close(); }
 });
 
-test("energy advisor renders minimal composer, file upload, artifact downloads, and message action icons", async () => {
+test("energy advisor renders icon-only controls, composer reasoning selector, collapsible thinking trace, and downloads", async () => {
   const { page, context, errors } = await open("advisor.html", { width: 1440, height: 900 });
   let capturedPayload = null;
   try {
-    await page.route("**/v1/advisor/status", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          ok: true,
-          model: "meta/muse-ember-1.1:free",
-          server_key_configured: true,
-          file_uploads_supported: true,
-          file_downloads_supported: true,
-          direct_tool_count: 40,
-          total_exergy_lab_tools: 66,
-          ledger_records: 20113,
-          layers: { qq: { available: true, label: "Quantity & Quality" } },
-          tools: [{ name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", description: "Carnot fx" }],
-        }),
-      })
-    );
     await page.route("**/v1/advisor/chat", async (route) => {
       capturedPayload = JSON.parse(route.request().postData() || "{}");
       const csvB64 = Buffer.from("stream,fx\nHot water,0.1928\n", "utf8").toString("base64");
@@ -494,6 +476,7 @@ test("energy advisor renders minimal composer, file upload, artifact downloads, 
         contentType: "text/event-stream",
         body: [
           "event: meta\ndata: " + JSON.stringify({ model: "meta/muse-ember-1.1:free", tools_count: 40 }) + "\n\n",
+          "event: reasoning_delta\ndata: " + JSON.stringify({ text: "Converting 90 C and 20 C to Kelvin for Carnot fx." }) + "\n\n",
           "event: delta\ndata: " + JSON.stringify({ text: "Let me compute that first." }) + "\n\n",
           "event: tool_start\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", arguments: { source_c: 90, sink_c: 20 } }) + "\n\n",
           "event: tool_result\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", ok: true, duration_ms: 0.4, summary: "fx = 0.1928", result: { fx: 0.1928 } }) + "\n\n",
@@ -506,16 +489,27 @@ test("energy advisor renders minimal composer, file upload, artifact downloads, 
     });
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await text(page, "nav a[href='advisor.html']"), "Energy Advisor");
-    assert.equal(await page.locator(".starter-card").count(), 0);
     assert.equal(await page.locator("#advisor-stage.is-empty").count(), 1);
     assert.equal(await text(page, ".empty-heading"), "Energy Advisor");
 
-    await page.click("#open-tools-btn");
-    assert.equal(await page.locator("#tools-dialog").evaluate((d) => d.open), true);
-    await page.click("#tools-dialog [data-close-dialog]");
-    await page.click("#open-settings-btn");
-    assert.equal(await page.locator("#settings-dialog").evaluate((d) => d.open), true);
-    await page.click("#settings-dialog [data-close-dialog]");
+    // Removed tools indicator, tools dialog, settings button, settings dialog, and text on icon buttons
+    assert.equal(await page.locator("#advisor-status-pill").count(), 0);
+    assert.equal(await page.locator("#open-tools-btn").count(), 0);
+    assert.equal(await page.locator("#open-settings-btn").count(), 0);
+    assert.equal(await text(page, "#sidebar-toggle"), "");
+    assert.equal(await page.locator("#sidebar-toggle").getAttribute("data-tooltip"), "Hide sidebar");
+    assert.equal(await text(page, "#attach-file-btn"), "");
+    assert.equal(await page.locator("#attach-file-btn").getAttribute("data-tooltip"), "Attach files");
+
+    // Toggle sidebar via panel icon updates tooltip
+    await page.click("#sidebar-toggle");
+    assert.equal(await page.locator("#advisor-shell.sidebar-collapsed").count(), 1);
+    assert.equal(await page.locator("#sidebar-toggle").getAttribute("data-tooltip"), "Show sidebar");
+    await page.click("#sidebar-toggle");
+    assert.equal(await page.locator("#advisor-shell.sidebar-collapsed").count(), 0);
+
+    // Reasoning selector inside composer sends chosen effort
+    await page.selectOption("#reasoning-select", "high");
 
     await page.setInputFiles("#file-input", {
       name: "plant_streams.csv",
@@ -527,12 +521,23 @@ test("energy advisor renders minimal composer, file upload, artifact downloads, 
 
     await page.fill("#composer-input", "Calculate fx for this file and export CSV");
     await page.click("#composer-send");
-    await page.waitForSelector(".tool-card-item.ok");
+    await page.waitForSelector(".thinking-toggle");
     await page.waitForSelector(".artifact-card");
     await page.waitForSelector(".msg-row.assistant .msg-actions");
 
+    assert.equal(capturedPayload.reasoning_effort, "high");
     assert.equal(capturedPayload.attachments.length, 1);
     assert.equal(capturedPayload.attachments[0].name, "plant_streams.csv");
+
+    // Thinking trace starts collapsed, expands on click to show reasoning & tools, collapses again on second click
+    assert.equal(await page.locator(".thinking-trace.is-open").count(), 0);
+    await page.click(".thinking-toggle");
+    assert.equal(await page.locator(".thinking-trace.is-open").count(), 1);
+    assert.match(await text(page, ".thinking-text"), /Converting 90 C and 20 C to Kelvin/);
+    assert.equal(await page.locator(".thinking-body .tool-card-item.ok").count(), 1);
+    await page.click(".thinking-toggle");
+    assert.equal(await page.locator(".thinking-trace.is-open").count(), 0);
+
     const mdText = await text(page, ".msg-markdown");
     assert.match(mdText, /0\.1928/);
     assert.doesNotMatch(mdText, /Let me compute that first/);
@@ -541,15 +546,20 @@ test("energy advisor renders minimal composer, file upload, artifact downloads, 
     assert.equal(await page.locator(".msg-markdown a.md-external-link[target='_blank']").count(), 1);
     assert.equal(await page.locator(".artifact-dl-btn[data-download-artifact='streams_exergy.csv']").count(), 1);
 
-    // User Copy, Share, Edit buttons + Assistant Copy, Share, Regenerate icon buttons
-    assert.equal(await page.locator(".msg-row.user [data-copy-msg]").count(), 1);
-    assert.equal(await page.locator(".msg-row.user [data-share-msg]").count(), 1);
-    assert.equal(await page.locator(".msg-row.user [data-edit-msg]").count(), 1);
-    assert.equal(await page.locator(".msg-row.assistant [data-copy-msg]").count(), 1);
-    assert.equal(await page.locator(".msg-row.assistant [data-share-msg]").count(), 1);
-    assert.equal(await page.locator(".msg-row.assistant [data-regen-msg]").count(), 1);
+    // Icon-only Copy, Share, Edit buttons on user message (no visible text, tooltips present)
+    assert.equal(await text(page, ".msg-row.user [data-copy-msg]"), "");
+    assert.equal(await text(page, ".msg-row.user [data-share-msg]"), "");
+    assert.equal(await text(page, ".msg-row.user [data-edit-msg]"), "");
+    assert.equal(await page.locator(".msg-row.user [data-copy-msg]").getAttribute("data-tooltip"), "Copy");
+    assert.equal(await page.locator(".msg-row.user [data-share-msg]").getAttribute("data-tooltip"), "Share");
+    assert.equal(await page.locator(".msg-row.user [data-edit-msg]").getAttribute("data-tooltip"), "Edit");
 
-    // Edit puts user message back into the composer.
+    // Icon-only Copy, Share, Regenerate buttons on assistant message
+    assert.equal(await page.locator(".msg-row.assistant [data-copy-msg]").getAttribute("data-tooltip"), "Copy");
+    assert.equal(await page.locator(".msg-row.assistant [data-share-msg]").getAttribute("data-tooltip"), "Share");
+    assert.equal(await page.locator(".msg-row.assistant [data-regen-msg]").getAttribute("data-tooltip"), "Regenerate");
+
+    // Edit puts user message back into the composer
     await page.click(".msg-row.user [data-edit-msg]");
     assert.equal(await page.locator("#composer-input").inputValue(), "Calculate fx for this file and export CSV");
     assert.equal(await page.locator("#advisor-stage.is-empty").count(), 1);
