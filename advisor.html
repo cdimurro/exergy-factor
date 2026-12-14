@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://exergyfactor.com/advisor.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261214a" />
-    <link rel="stylesheet" href="advisor.css?v=20261214d" />
+    <link rel="stylesheet" href="advisor.css?v=20261214e" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -112,13 +112,43 @@
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                   </button>
-                  <div class="reasoning-control" data-tooltip="Reasoning effort">
-                    <span class="reasoning-label">Reasoning</span>
-                    <select id="reasoning-select" class="reasoning-select" aria-label="Reasoning effort">
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                    </select>
+                  <div class="reasoning-dropdown" id="reasoning-dropdown" data-value="low">
+                    <button
+                      type="button"
+                      id="reasoning-trigger"
+                      class="reasoning-trigger"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-controls="reasoning-menu"
+                      aria-label="Reasoning effort: Low"
+                    >
+                      <span class="reasoning-label">Reasoning</span>
+                      <span id="reasoning-value" class="reasoning-value">Low</span>
+                      <svg class="reasoning-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="reasoning-menu" class="reasoning-menu" role="listbox" aria-label="Reasoning effort" hidden>
+                      <button type="button" class="reasoning-option is-selected" role="option" data-reasoning-option="low" aria-selected="true">
+                        <span class="reasoning-option-main">
+                          <span class="reasoning-option-title">Low</span>
+                          <span class="reasoning-option-desc">Fast, direct answers</span>
+                        </span>
+                        <svg class="reasoning-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                      <button type="button" class="reasoning-option" role="option" data-reasoning-option="medium" aria-selected="false">
+                        <span class="reasoning-option-main">
+                          <span class="reasoning-option-title">Medium</span>
+                          <span class="reasoning-option-desc">Balanced depth and speed</span>
+                        </span>
+                        <svg class="reasoning-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                      <button type="button" class="reasoning-option" role="option" data-reasoning-option="high" aria-selected="false">
+                        <span class="reasoning-option-main">
+                          <span class="reasoning-option-title">High</span>
+                          <span class="reasoning-option-desc">Thorough multi-step analysis</span>
+                        </span>
+                        <svg class="reasoning-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <button type="submit" id="composer-send" class="composer-send-btn">Send</button>
@@ -131,7 +161,7 @@
 
     <div id="advisor-toast" class="advisor-toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="advisor-markdown.js?v=20261214d" defer></script>
-    <script src="advisor.js?v=20261214d" defer></script>
+    <script src="advisor-markdown.js?v=20261214e" defer></script>
+    <script src="advisor.js?v=20261214e" defer></script>
   </body>
 </html>

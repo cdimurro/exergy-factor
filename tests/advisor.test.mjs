@@ -70,7 +70,10 @@ test("advisor.html has strict CSP, icon-only controls, composer reasoning select
   assert.match(advisorHtml, /id="advisor-stage" class="advisor-stage is-empty"/);
   assert.match(advisorHtml, /id="composer-input"/);
   assert.match(advisorHtml, /id="attach-file-btn"/);
-  assert.match(advisorHtml, /id="reasoning-select"/);
+  assert.match(advisorHtml, /id="reasoning-dropdown"/);
+  assert.match(advisorHtml, /id="reasoning-trigger"/);
+  assert.match(advisorHtml, /id="reasoning-menu"/);
+  assert.doesNotMatch(advisorHtml, /<select[^>]*reasoning/);
   assert.match(advisorHtml, /id="file-input"/);
   assert.match(advisorHtml, /id="sidebar-toggle"/);
   assert.doesNotMatch(advisorHtml, /unsafe-inline/);

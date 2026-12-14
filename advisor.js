@@ -395,14 +395,7 @@
 
     if (isEmpty) {
       els.chatContainer.innerHTML = `<div class="empty-hero">
-        <div class="empty-ai-icon" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 4L21.1 13.3L30.5 16.5L21.1 19.7L18 29L14.9 19.7L5.5 16.5L14.9 13.3L18 4Z" fill="currentColor"/>
-            <path d="M28.5 5.5L29.6 8.6L32.7 9.7L29.6 10.8L28.5 13.9L27.4 10.8L24.3 9.7L27.4 8.6L28.5 5.5Z" fill="currentColor" opacity="0.65"/>
-            <path d="M8.5 23.5L9.3 25.8L11.6 26.6L9.3 27.4L8.5 29.7L7.7 27.4L5.4 26.6L7.7 25.8L8.5 23.5Z" fill="currentColor" opacity="0.45"/>
-          </svg>
-        </div>
-        <h1 class="empty-heading">Energy Advisor</h1>
+        <h1 class="empty-heading"><span>Energy Advisor</span><span class="empty-ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5L13.65 8.35L19.5 10L13.65 11.65L12 17.5L10.35 11.65L4.5 10L10.35 8.35L12 2.5Z" fill="currentColor"/><path d="M19 14.5L19.8 17.2L22.5 18L19.8 18.8L19 21.5L18.2 18.8L15.5 18L18.2 17.2L19 14.5Z" fill="currentColor" opacity="0.55"/></svg></span></h1>
         <p class="empty-subtitle">Designed to answer energy questions, including economics, environmental and policy related questions.</p>
       </div>`;
       return;
@@ -772,6 +765,40 @@
     URL.revokeObjectURL(url);
   }
 
+  const REASONING_LABELS = { low: "Low", medium: "Medium", high: "High" };
+  const REASONING_ORDER = ["low", "medium", "high"];
+
+  function setReasoningMenuOpen(open) {
+    if (!els.reasoningDropdown || !els.reasoningTrigger || !els.reasoningMenu) return;
+    els.reasoningDropdown.classList.toggle("is-open", open);
+    els.reasoningTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+    els.reasoningMenu.hidden = !open;
+  }
+
+  function syncReasoningUI() {
+    const val = state.settings.reasoningEffort;
+    const label = REASONING_LABELS[val] || "Low";
+    if (els.reasoningDropdown) els.reasoningDropdown.dataset.value = val;
+    if (els.reasoningValue) els.reasoningValue.textContent = label;
+    if (els.reasoningTrigger) {
+      els.reasoningTrigger.setAttribute("aria-label", `Reasoning effort: ${label}`);
+    }
+    if (els.reasoningMenu) {
+      els.reasoningMenu.querySelectorAll("[data-reasoning-option]").forEach((opt) => {
+        const selected = opt.dataset.reasoningOption === val;
+        opt.classList.toggle("is-selected", selected);
+        opt.setAttribute("aria-selected", selected ? "true" : "false");
+      });
+    }
+  }
+
+  function selectReasoning(val) {
+    if (!REASONING_ORDER.includes(val)) return;
+    state.settings.reasoningEffort = val;
+    saveSettings();
+    syncReasoningUI();
+    setReasoningMenuOpen(false);
+  }
   function toggleSidebar() {
     if (!els.shell) return;
     if (window.innerWidth <= 900) {
@@ -798,13 +825,57 @@
 
     els.exportBtn.addEventListener("click", exportActiveChat);
 
-    if (els.reasoningSelect) {
-      els.reasoningSelect.value = state.settings.reasoningEffort;
-      els.reasoningSelect.addEventListener("change", () => {
-        const val = els.reasoningSelect.value;
-        if (["low", "medium", "high"].includes(val)) {
-          state.settings.reasoningEffort = val;
-          saveSettings();
+    if (els.reasoningTrigger && els.reasoningMenu) {
+      syncReasoningUI();
+      els.reasoningTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = !els.reasoningMenu.hidden;
+        setReasoningMenuOpen(!isOpen);
+        if (!isOpen) {
+          const activeOpt = els.reasoningMenu.querySelector(".reasoning-option.is-selected");
+          if (activeOpt) activeOpt.focus();
+        }
+      });
+
+      els.reasoningTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          setReasoningMenuOpen(true);
+          const activeOpt = els.reasoningMenu.querySelector(".reasoning-option.is-selected");
+          if (activeOpt) activeOpt.focus();
+        } else if (e.key === "Escape") {
+          setReasoningMenuOpen(false);
+        }
+      });
+
+      els.reasoningMenu.addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-reasoning-option]");
+        if (!opt) return;
+        selectReasoning(opt.dataset.reasoningOption);
+        els.reasoningTrigger.focus();
+      });
+
+      els.reasoningMenu.addEventListener("keydown", (e) => {
+        const opts = Array.from(els.reasoningMenu.querySelectorAll("[data-reasoning-option]"));
+        const idx = opts.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          opts[(idx + 1 + opts.length) % opts.length]?.focus();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          opts[(idx - 1 + opts.length) % opts.length]?.focus();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setReasoningMenuOpen(false);
+          els.reasoningTrigger.focus();
+        } else if (e.key === "Tab") {
+          setReasoningMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (els.reasoningDropdown && !els.reasoningDropdown.contains(e.target)) {
+          setReasoningMenuOpen(false);
         }
       });
     }
@@ -975,7 +1046,10 @@
     els.pendingList = document.getElementById("pending-attachments");
     els.attachBtn = document.getElementById("attach-file-btn");
     els.fileInput = document.getElementById("file-input");
-    els.reasoningSelect = document.getElementById("reasoning-select");
+    els.reasoningDropdown = document.getElementById("reasoning-dropdown");
+    els.reasoningTrigger = document.getElementById("reasoning-trigger");
+    els.reasoningValue = document.getElementById("reasoning-value");
+    els.reasoningMenu = document.getElementById("reasoning-menu");
     els.input = document.getElementById("composer-input");
     els.sendBtn = document.getElementById("composer-send");
     els.newChatBtn = document.getElementById("new-chat-btn");

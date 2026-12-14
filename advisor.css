@@ -274,35 +274,39 @@ body.advisor-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
 }
 
-.empty-ai-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #e2f4ee 0%, #c8e8de 100%);
-  border: 1px solid #b2dcd0;
-  color: var(--teal-deep);
-  box-shadow: 0 8px 20px rgba(13, 118, 111, 0.11);
-}
-
-.empty-ai-icon svg {
-  width: 30px;
-  height: 30px;
-}
-
 .empty-heading {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
   margin: 0;
   text-align: center;
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+
+.empty-ai-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  top: -0.14em;
+  margin-left: 3px;
+  width: 17px;
+  height: 17px;
+  color: var(--teal);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.empty-ai-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
 .empty-subtitle {
@@ -1138,7 +1142,12 @@ textarea.composer-input:focus-visible {
   background: #edf6f2;
 }
 
-.reasoning-control {
+.reasoning-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.reasoning-trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1147,41 +1156,120 @@ textarea.composer-input:focus-visible {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
-  color: var(--muted);
-  font: 600 0.81rem/1 Inter, ui-sans-serif, system-ui, sans-serif;
-  transition: border-color 120ms ease, background 120ms ease;
+  color: var(--ink);
+  font: 600 0.82rem/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
 }
 
-.reasoning-control:hover,
-.reasoning-control:focus-within {
+.reasoning-trigger:hover,
+.reasoning-trigger:focus-visible,
+.reasoning-dropdown.is-open .reasoning-trigger {
   border-color: var(--teal);
   background: #edf6f2;
+  outline: none;
 }
 
 .reasoning-label {
   color: var(--muted);
+  font-weight: 500;
   user-select: none;
 }
 
-select.reasoning-select {
-  width: auto;
-  min-height: 0;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  box-shadow: none;
-  background: transparent;
+.reasoning-value {
   color: var(--ink);
-  font: 600 0.82rem/1.2 Inter, ui-sans-serif, system-ui, sans-serif;
-  padding: 0 2px;
-  cursor: pointer;
+  font-weight: 600;
 }
 
-select.reasoning-select:focus,
-select.reasoning-select:focus-visible {
+.reasoning-caret {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform 150ms ease, color 120ms ease;
+  flex-shrink: 0;
+}
+
+.reasoning-dropdown.is-open .reasoning-caret {
+  transform: rotate(180deg);
+  color: var(--teal-deep);
+}
+
+.reasoning-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 45;
+  min-width: 224px;
+  padding: 6px;
+  border: 1px solid #c3d5ce;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px rgba(23, 32, 29, 0.14), 0 2px 6px rgba(23, 32, 29, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reasoning-menu[hidden] {
+  display: none;
+}
+
+.reasoning-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
   border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 110ms ease;
+}
+
+.reasoning-option:hover,
+.reasoning-option:focus-visible {
+  background: #eef5f2;
   outline: none;
-  box-shadow: none;
+}
+
+.reasoning-option.is-selected {
+  background: #e5f3ee;
+}
+
+.reasoning-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reasoning-option-title {
+  font: 600 0.85rem/1.2 Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.reasoning-option.is-selected .reasoning-option-title {
+  color: var(--teal-deep);
+}
+
+.reasoning-option-desc {
+  font: 400 0.74rem/1.25 Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--muted);
+}
+
+.reasoning-option-check {
+  width: 15px;
+  height: 15px;
+  color: var(--teal);
+  opacity: 0;
+  flex-shrink: 0;
+}
+
+.reasoning-option.is-selected .reasoning-option-check {
+  opacity: 1;
 }
 
 .visually-hidden {

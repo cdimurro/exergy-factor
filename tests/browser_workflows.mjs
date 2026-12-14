@@ -515,8 +515,13 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
     await page.click("#sidebar-toggle");
     assert.equal(await page.locator("#advisor-shell.sidebar-collapsed").count(), 0);
 
-    // Reasoning selector inside composer sends chosen effort
-    await page.selectOption("#reasoning-select", "high");
+    // Custom reasoning dropdown inside composer opens, selects effort, and closes
+    assert.equal(await page.locator("#reasoning-menu").isHidden(), true);
+    await page.click("#reasoning-trigger");
+    assert.equal(await page.locator("#reasoning-menu").isVisible(), true);
+    await page.click("[data-reasoning-option='high']");
+    assert.equal(await page.locator("#reasoning-menu").isHidden(), true);
+    assert.equal(await text(page, "#reasoning-value"), "High");
 
     await page.setInputFiles("#file-input", {
       name: "plant_streams.csv",
