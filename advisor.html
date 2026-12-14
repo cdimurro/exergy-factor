@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://exergyfactor.com/advisor.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261214a" />
-    <link rel="stylesheet" href="advisor.css?v=20261214g" />
+    <link rel="stylesheet" href="advisor.css?v=20261214h" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -64,14 +64,6 @@
 
         <div class="sidebar-section-label">Recent</div>
         <div id="chat-list" class="chat-list" role="navigation" aria-label="Saved conversations"></div>
-
-        <div class="sidebar-footer">
-          <div class="sidebar-footer-brand">
-            <span class="sidebar-live-dot" aria-hidden="true"></span>
-            <span>Exergy Lab Stack</span>
-          </div>
-          <p class="sidebar-footer-note">Verified physics, economics, emissions &amp; policy tools.</p>
-        </div>
       </aside>
 
       <main class="advisor-main">
@@ -118,7 +110,7 @@
                 id="composer-input"
                 class="composer-input"
                 rows="3"
-                placeholder="Ask an energy, economics, emissions, or policy question, or drop files here..."
+                placeholder="Ask a question or drop files here..."
                 aria-label="Message Energy Advisor"
               ></textarea>
               <div class="composer-toolbar">
@@ -131,9 +123,8 @@
                     aria-label="Attach files"
                     data-tooltip="Attach files"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                   </button>
-                  <span class="toolbar-divider" aria-hidden="true"></span>
                   <div class="reasoning-dropdown" id="reasoning-dropdown" data-value="low">
                     <button
                       type="button"
@@ -144,20 +135,9 @@
                       aria-controls="reasoning-menu"
                       aria-label="Reasoning effort: Low"
                     >
-                      <svg class="reasoning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="4" y1="21" x2="4" y2="14" />
-                        <line x1="4" y1="10" x2="4" y2="3" />
-                        <line x1="12" y1="21" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12" y2="3" />
-                        <line x1="20" y1="21" x2="20" y2="16" />
-                        <line x1="20" y1="12" x2="20" y2="3" />
-                        <line x1="1" y1="14" x2="7" y2="14" />
-                        <line x1="9" y1="8" x2="15" y2="8" />
-                        <line x1="17" y1="16" x2="23" y2="16" />
-                      </svg>
                       <span class="reasoning-label">Reasoning</span>
                       <span id="reasoning-value" class="reasoning-value">Low</span>
-                      <svg class="reasoning-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                      <svg class="reasoning-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div id="reasoning-menu" class="reasoning-menu" role="listbox" aria-label="Reasoning effort" hidden>
                       <button type="button" class="reasoning-option is-selected" role="option" data-reasoning-option="low" aria-selected="true">
@@ -197,60 +177,28 @@
             </form>
 
             <div class="starter-section" id="starter-section" aria-label="Example questions">
-              <div class="starter-grid">
+              <div class="starter-chips">
                 <button
                   type="button"
-                  class="starter-card"
+                  class="starter-chip"
                   data-starter-prompt="Compare a 500 kW natural gas boiler (85% efficiency, $7/MMBtu) against an industrial heat pump (COP 3.2, $0.11/kWh + $14/kW-month demand charge) for 60 °C process heat over 15 years at 7% discount rate: NPV, simple payback, and exergy destroyed."
-                >
-                  <span class="starter-card-head">
-                    <span class="starter-tag tag-econ">Economics</span>
-                    <svg class="starter-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </span>
-                  <span class="starter-title">Heat pump vs. gas boiler economics</span>
-                  <span class="starter-desc">NPV, payback, demand charges &amp; exergy destroyed</span>
-                </button>
-
+                >Heat pump vs. gas boiler</button>
                 <button
                   type="button"
-                  class="starter-card"
-                  data-starter-prompt="Compare lifecycle GHG emissions of natural gas heat (85% boiler, 2.5% upstream methane leakage) against a COP 3.2 heat pump on the California grid using both GWP100 and GWP20."
-                >
-                  <span class="starter-card-head">
-                    <span class="starter-tag tag-env">Environment</span>
-                    <svg class="starter-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </span>
-                  <span class="starter-title">Methane leakage vs. grid electricity</span>
-                  <span class="starter-desc">Full lifecycle CO₂e on GWP100 and GWP20</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="starter-card"
-                  data-starter-prompt="Estimate the 2034 EU CBAM border levy on 10,000 tonnes of imported BF-BOF steel (2.0 tCO2e/t) at €95/tCO2e, and check the US Section 45V tax credit tier for electrolytic hydrogen at 0.35 kg CO2e/kg H2."
-                >
-                  <span class="starter-card-head">
-                    <span class="starter-tag tag-policy">Policy</span>
-                    <svg class="starter-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </span>
-                  <span class="starter-title">EU CBAM levy &amp; US 45V tax credit</span>
-                  <span class="starter-desc">2034 steel border cost and clean hydrogen tier</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="starter-card"
+                  class="starter-chip"
                   data-starter-prompt="How much accessible exergy is in 10 MWh of 150 °C saturated steam compared to 10 MWh of grid electricity at 20 °C ambient? Show the Exergy Factor notation and explain why."
-                >
-                  <span class="starter-card-head">
-                    <span class="starter-tag tag-exergy">Energy Quality</span>
-                    <svg class="starter-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </span>
-                  <span class="starter-title">150 °C steam vs. electricity exergy</span>
-                  <span class="starter-desc">Accessible exergy, fx notation &amp; work potential</span>
-                </button>
+                >Steam vs. electricity</button>
+                <button
+                  type="button"
+                  class="starter-chip"
+                  data-starter-prompt="Compare lifecycle GHG emissions of natural gas heat (85% boiler, 2.5% upstream methane leakage) against a COP 3.2 heat pump on the California grid using both GWP100 and GWP20."
+                >Methane leakage &amp; GWP</button>
+                <button
+                  type="button"
+                  class="starter-chip"
+                  data-starter-prompt="Estimate the 2034 EU CBAM border levy on 10,000 tonnes of imported BF-BOF steel (2.0 tCO2e/t) at €95/tCO2e, and check the US Section 45V tax credit tier for electrolytic hydrogen at 0.35 kg CO2e/kg H2."
+                >EU CBAM &amp; 45V credits</button>
               </div>
-              <p class="composer-footnote">Attach PDF, Excel, Word, CSV, or images · Grounded in Exergy Lab open-source calculation engines</p>
             </div>
           </div>
         </div>
@@ -260,6 +208,6 @@
     <div id="advisor-toast" class="advisor-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="advisor-markdown.js?v=20261214e" defer></script>
-    <script src="advisor.js?v=20261214g" defer></script>
+    <script src="advisor.js?v=20261214h" defer></script>
   </body>
 </html>
