@@ -1064,7 +1064,8 @@ button,
 
 .exergy-notation-bracket,
 .compare-result-bracket {
-  display: inline;
+  display: inline-block;
+  max-width: 100%;
   white-space: normal;
   overflow-wrap: break-word;
 }
@@ -1152,10 +1153,6 @@ button,
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: break-word;
-}
-
-.compare-result-bracket {
-  margin-left: 0.2ch;
 }
 
 .compare-result-factor {

@@ -75,6 +75,12 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.match(await copyStatus.textContent(), /Copied|Copy failed/);
     assert.equal(await text(page, "#work-output"), "0.214 MWh");
     assert.equal(await page.locator("#notation-output .exergy-notation-main").count(), 1);
+    const calcBracketRects = await page.locator("#notation-output .exergy-notation-bracket").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).length;
+    });
+    assert.equal(calcBracketRects, 1, "Calculate bracket [Th = 100 °C, T0 = 20 °C] must stay on one line");
     await page.fill("#energy-value", "1");
     await page.fill("#source-temp", "80");
     assert.equal(await text(page, "#fx-output"), "0.170");
@@ -363,6 +369,26 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
     assert.ok(layout.factorRight <= layout.notationLeft + 1, "Exergy Factor must sit to the left of Exergy Factor Notation without overlap");
     assert.equal(await text(page, ".compare-factor-value >> nth=0"), "1.0");
     assert.equal(await text(page, ".compare-factor-value >> nth=1"), "0.214");
+    const compareWrap = await page.locator("#compare-b-notation").evaluate((el) => {
+      const main = el.querySelector(".exergy-notation-main");
+      const bracket = el.querySelector(".compare-result-bracket");
+      const rMain = document.createRange();
+      rMain.selectNodeContents(main);
+      const rBracket = document.createRange();
+      rBracket.selectNodeContents(bracket);
+      const mainRects = [...rMain.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      const bracketRects = [...rBracket.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      return {
+        mainLines: mainRects.length,
+        bracketLines: bracketRects.length,
+        sameOrNextLine: bracketRects[0].top >= mainRects[0].top - 1,
+        text: el.textContent.replace(/\s+/g, " ").trim(),
+      };
+    });
+    assert.equal(compareWrap.mainLines, 1);
+    assert.equal(compareWrap.bracketLines, 1, "Compare bracket [Th = 100 °C, T0 = 20 °C] must stay intact on one line");
+    assert.equal(compareWrap.sameOrNextLine, true);
+    assert.equal(compareWrap.text, "1 MWh_th, fx = 0.214 [Th = 100 °C, T0 = 20 °C]");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(21.4%)");
     assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(78.6%)");

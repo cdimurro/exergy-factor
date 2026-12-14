@@ -966,7 +966,7 @@ function renderCompare() {
           <div class="compare-result-factor" data-label="Exergy Factor">
             <strong class="compare-factor-value">${factorLabel}</strong>
           </div>
-          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${factorLabel}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
+          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation"><span class="exergy-notation-main">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${factorLabel}</span>${bracket ? ` <span class="compare-result-bracket">${bracket.trim()}</span>` : ""}</div>
           <div class="compare-result-quality" data-label="Total Energy">
             <div class="compare-quality-meter" id="compare-quality-meter-${row.side.toLowerCase()}" role="img" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
               <svg class="compare-quality-chart" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
