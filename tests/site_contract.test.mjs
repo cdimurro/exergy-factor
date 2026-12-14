@@ -115,7 +115,7 @@ test("calculator and compare default to 1 MWh and share the unified result layou
   assert.match(css, /\.answer-item strong\.accessible\s*\{\s*color: var\(--accessible-green\)/);
   assert.match(css, /\.answer-item strong\.inaccessible\s*\{\s*color: var\(--anergy-red\)/);
   assert.match(css, /\.exergy-notation-bracket,\s*\.compare-result-bracket\s*\{\s*display: inline;\s*white-space: normal/);
-  assert.match(css, /\.calculator-result-head,\s*\.calculator-result-row\s*\{\s*display: grid;\s*align-items: center;\s*grid-template-columns: minmax\(0, 1\.4fr\) minmax\(84px, 0\.5fr\) minmax\(270px, 1\.85fr\)/);
+  assert.match(css, /\.calculator-result-head,\s*\.calculator-result-row\s*\{\s*display: grid;\s*align-items: center;\s*grid-template-columns: minmax\(112px, 0\.52fr\) minmax\(0, 1\.4fr\) minmax\(270px, 1\.85fr\)/);
 });
 
 test("every local HTML link resolves", () => {
