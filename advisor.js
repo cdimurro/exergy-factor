@@ -15,6 +15,10 @@
     regen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
     download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
     chevron: `<svg class="thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
+    send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`,
+    stop: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>`,
+    sparkle: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.5L13.65 8.35L19.5 10L13.65 11.65L12 17.5L10.35 11.65L4.5 10L10.35 8.35L12 2.5Z" fill="currentColor"/><path d="M19 14.5L19.8 17.2L22.5 18L19.8 18.8L19 21.5L18.2 18.8L15.5 18L18.2 17.2L19 14.5Z" fill="currentColor" opacity="0.65"/></svg>`,
+    chatEmpty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   };
 
   const state = {
@@ -163,7 +167,7 @@
   function renderSidebar() {
     if (!els.chatList) return;
     if (state.chats.length === 0) {
-      els.chatList.innerHTML = `<div class="chat-list-empty">No saved conversations yet.</div>`;
+      els.chatList.innerHTML = `<div class="chat-list-empty">${ICONS.chatEmpty}<span>Your conversations will appear here.</span></div>`;
       return;
     }
     const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
@@ -376,6 +380,10 @@
 
     return `<article class="msg-row assistant" data-msg-index="${idx}">
       <div class="msg-assistant">
+        <div class="msg-assistant-head">
+          <span class="msg-assistant-avatar" aria-hidden="true">${ICONS.sparkle}</span>
+          <span class="msg-assistant-name">Energy Advisor</span>
+        </div>
         ${thinkingHtml}
         <div class="msg-markdown">${rendered}${cursor}</div>
         ${artifactsHtml}
@@ -395,6 +403,7 @@
 
     if (isEmpty) {
       els.chatContainer.innerHTML = `<div class="empty-hero">
+        <span class="empty-kicker"><span class="empty-kicker-dot" aria-hidden="true"></span><span>Exergy Lab · Deterministic Energy Intelligence</span></span>
         <h1 class="empty-heading"><span>Energy Advisor</span><span class="empty-ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5L13.65 8.35L19.5 10L13.65 11.65L12 17.5L10.35 11.65L4.5 10L10.35 8.35L12 2.5Z" fill="currentColor"/><path d="M19 14.5L19.8 17.2L22.5 18L19.8 18.8L19 21.5L18.2 18.8L15.5 18L18.2 17.2L19 14.5Z" fill="currentColor" opacity="0.55"/></svg></span></h1>
         <p class="empty-subtitle">Designed to answer energy questions, including economics, environmental and policy related questions.</p>
       </div>`;
@@ -450,11 +459,15 @@
     state.streaming = active;
     if (!els.sendBtn) return;
     if (active) {
-      els.sendBtn.textContent = "Stop";
+      els.sendBtn.innerHTML = ICONS.stop;
+      els.sendBtn.setAttribute("aria-label", "Stop generating");
+      els.sendBtn.setAttribute("data-tooltip", "Stop");
       els.sendBtn.classList.add("stop-mode");
       els.sendBtn.type = "button";
     } else {
-      els.sendBtn.textContent = "Send";
+      els.sendBtn.innerHTML = ICONS.send;
+      els.sendBtn.setAttribute("aria-label", "Send message");
+      els.sendBtn.setAttribute("data-tooltip", "Send");
       els.sendBtn.classList.remove("stop-mode");
       els.sendBtn.type = "submit";
     }
@@ -1027,6 +1040,15 @@
       }
     });
 
+    if (els.starterSection) {
+      els.starterSection.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-starter-prompt]");
+        if (!card || state.streaming) return;
+        const prompt = card.getAttribute("data-starter-prompt");
+        if (prompt) sendPrompt(prompt);
+      });
+    }
+
     els.input.addEventListener("input", autoResizeInput);
     els.input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -1056,6 +1078,7 @@
     els.sidebarToggle = document.getElementById("sidebar-toggle");
     els.sidebarBackdrop = document.getElementById("sidebar-backdrop");
     els.exportBtn = document.getElementById("export-chat-btn");
+    els.starterSection = document.getElementById("starter-section");
     els.toast = document.getElementById("advisor-toast");
 
     if (!els.shell || !els.composerForm) return;
