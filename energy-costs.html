@@ -12,9 +12,9 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/energy-costs.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261213a" />
+    <link rel="stylesheet" href="styles.css?v=20261213d" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
-    <link rel="stylesheet" href="energy-costs.css?v=20261213a" />
+    <link rel="stylesheet" href="energy-costs.css?v=20261213d" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -42,7 +42,7 @@
       <nav aria-label="Page navigation">
         <a href="index.html">Calculate</a>
         <a href="compare.html">Compare</a>
-        <a href="energy-costs.html" aria-current="page">Energy Cost Analysis</a>
+        <a href="energy-costs.html" aria-current="page">Cost Analysis</a>
         <a href="methodology.html">Methodology</a>
         <a href="api-key.html">API</a>
       </nav>
@@ -54,7 +54,7 @@
           <p class="eyebrow">Cost comparison</p>
           <h1>Compare the Delivered Cost of Different Energy Options.</h1>
           <p>
-            Purchased fuel prices can look very different once equipment efficiency is included. Compare up to three fuel and equipment pairs in the same unit, then browse the open Exergy Ledger dataset below.
+            Purchased fuel prices can look very different once equipment efficiency is included. Compare up to three fuel and equipment pairs in the same unit.
           </p>
         </div>
 
@@ -352,66 +352,7 @@
             <div id="cost-breakdown"></div>
           </details>
 
-          <div class="costs-actions">
-            <a class="secondary-action-link" href="#browse-data">Browse open energy data</a>
-          </div>
         </section>
-      </section>
-
-      <section id="browse-data" class="section-band costs-browse">
-        <div class="section-heading">
-          <p class="eyebrow">Public database</p>
-          <h2>Browse open energy data.</h2>
-        </div>
-
-        <div class="browse-shell">
-          <div class="browse-tabs" role="tablist" aria-label="Database tables" id="browse-tabs">
-            <button type="button" role="tab" data-table="price" aria-selected="false">Prices</button>
-            <button type="button" role="tab" data-table="service" aria-selected="true">Services</button>
-            <button type="button" role="tab" data-table="equipment" aria-selected="false">Equipment &amp; projects</button>
-            <button type="button" role="tab" data-table="available_heat" aria-selected="false">Available heat</button>
-            <button type="button" role="tab" data-table="record" aria-selected="false">Energy records</button>
-          </div>
-
-          <div class="browse-toolbar">
-            <label class="browse-field">
-              <span>Region / State</span>
-              <select id="filter-geo"><option value="">All regions</option></select>
-            </label>
-            <label class="browse-field">
-              <span>Carrier</span>
-              <select id="filter-carrier"><option value="">All carriers</option></select>
-            </label>
-            <label class="browse-field">
-              <span>Max temp (&deg;C)</span>
-              <input id="filter-max-temp" type="number" step="any" inputmode="decimal" placeholder="any" />
-            </label>
-            <label class="browse-field browse-field-wide">
-              <span>Search</span>
-              <input id="filter-search" type="search" placeholder="place, utility, fuel, equipment" />
-            </label>
-            <div class="browse-toolbar-actions">
-              <button type="button" id="clear-filters" class="browse-button">Clear filters</button>
-              <button type="button" id="export-visible-csv" class="browse-button">Export CSV</button>
-            </div>
-          </div>
-
-          <p class="browse-status" id="browse-status" aria-live="polite"></p>
-
-          <div class="browse-table-wrap">
-            <table class="browse-table" id="browse-table">
-              <thead id="browse-head"></thead>
-              <tbody id="browse-body"></tbody>
-            </table>
-          </div>
-
-          <div class="browse-empty" id="browse-empty" hidden>
-            <strong>0 results</strong>
-            <button type="button" class="browse-button" id="clear-filters-empty">Clear filters</button>
-          </div>
-
-          <div class="browse-detail" id="browse-detail" hidden></div>
-        </div>
       </section>
     </main>
 
@@ -427,7 +368,6 @@
     </footer>
 
     <script src="energy-costs-core.js?v=20261210a"></script>
-    <script src="data/companion_snapshot.js?v=20261210a"></script>
-    <script src="energy-costs.js?v=20261210a"></script>
+    <script src="energy-costs.js?v=20261213d"></script>
   </body>
 </html>

@@ -311,8 +311,8 @@ test("N-way comparison renders every row, ratios strongest against weakest, and 
   // described by its temperatures, not the bare preset label.
   assert.match(ids["compare-summary"].textContent, /times the accessible exergy/);
   assert.match(ids["compare-summary"].textContent, /heat at 80 °C/);
-  // Equivalence: one clause per row, against the strongest.
-  assert.match(ids["compare-equivalence"].textContent, /carries the most accessible exergy/);
+  // Equivalence: one clause per non-leader row, without the redundant leader sentence.
+  assert.doesNotMatch(ids["compare-equivalence"].textContent, /carries the most accessible exergy/);
   assert.match(ids["compare-equivalence"].textContent, /same accessible exergy as/);
 });
 

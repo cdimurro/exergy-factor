@@ -488,9 +488,6 @@ function cacheFields() {
     fields[id] = byId(id);
   });
   cacheCompareFields();
-  matchMeterFields().forEach((id) => {
-    fields[id] = byId(id);
-  });
   [
     "compare-bars",
     "compare-summary",
@@ -1045,10 +1042,8 @@ function renderEquivalence(rows) {
   }
 
   fields["compare-equivalence"].textContent = rows
+    .filter((row) => row !== strongest)
     .map((row) => {
-      if (row === strongest) {
-        return `${format(row.quantity, 3)} ${row.unit} of ${sentenceLabel(row)} carries the most accessible exergy of the records compared.`;
-      }
       if (!Number.isFinite(row.factor) || row.factor <= 0 || !ENERGY_TO_J[row.unit] || !Number.isFinite(row.exergyJ)) {
         return `${sentenceLabel(row)}: check the inputs — no equivalence could be solved.`;
       }
@@ -1131,16 +1126,6 @@ function renderCalculatorError(method, tier, preset) {
   if (hasField("basis-output")) fields["basis-output"].textContent = preset.basis || "No basis";
   if (hasField("conversion-grid")) fields["conversion-grid"].innerHTML = "";
   if (hasField("calculator-result")) fields["calculator-result"].hidden = false;
-  if (hasMatchMeter()) {
-    ["match-source-fx", "match-demand-fx-output", "match-exergy-destroyed", "match-entropy", "match-efficiency"].forEach((id) => {
-      if (hasField(id)) fields[id].textContent = "—";
-    });
-    if (hasField("match-grade")) {
-      fields["match-grade"].textContent = "Not assessed";
-      fields["match-grade"].dataset.grade = "";
-    }
-    if (hasField("match-recommendation")) fields["match-recommendation"].textContent = method;
-  }
 }
 
 function updateCalculator() {
@@ -1212,7 +1197,6 @@ function updateCalculator() {
   };
   renderNotation(fields["notation-output"], notation, bracket);
   if (hasField("fx-output")) fields["fx-output"].textContent = formatFactor(factor);
-  renderExergyMatch({ factor, sourceC, sinkC, coldC, energyJ, energyUnit, fixedForUnit });
   const splitTotalJ = exergyJ + inaccessibleJ;
   const accessiblePct = splitTotalJ > 0 ? Math.min(100, Math.max(0, (exergyJ / splitTotalJ) * 100)) : 0;
   const anergyPct = splitTotalJ > 0 ? Math.max(0, 100 - accessiblePct) : 0;
@@ -1242,106 +1226,6 @@ function updateCalculator() {
   renderConversions(energyJ, exergyJ);
   setExportReady(true);
   renderCompare();
-}
-
-// The Exergy Match Meter reads the same inputs as the calculator: the source
-// quality is the factor just computed, and the task quality is either the stated
-// Task fx or the same temperature treated as the demand. It reports the
-// Gouy-Stodola cost of the mismatch (X_dest = T0 * S_gen) as guidance, never as
-// a certified equipment design.
-const MATCH_GRADE_LABELS = {
-  well_matched: "Well matched",
-  moderate_mismatch: "Moderate mismatch",
-  severe_mismatch: "Severe mismatch",
-  under_qualified: "Under-qualified",
-};
-
-const MATCH_CONVERSION = {
-  boiler: { efficiency: 0.85, cop: null },
-  resistance: { efficiency: 0.99, cop: null },
-  heatpump: { efficiency: 1, cop: true },
-};
-
-function matchMeterFields() {
-  return ["match-meter", "match-demand-fx", "match-conversion", "match-cop", "match-source-fx", "match-demand-fx-output", "match-exergy-destroyed", "match-entropy", "match-efficiency", "match-grade", "match-recommendation"];
-}
-
-function hasMatchMeter() {
-  return hasField("match-meter") && hasField("match-grade") && Boolean(window.EXERGY_FACTOR_SUITE?.assessExergyMatch);
-}
-
-function matchDemandFactor(sourceC, sinkC, coldC, factor) {
-  const typed = inputNumber(fields["match-demand-fx"]?.value);
-  if (Number.isFinite(typed) && typed >= 0) return { fx: typed, implied: false };
-  // No stated task quality: the source temperature is the task temperature, so
-  // the meter reports the loss of serving that task from this same stream.
-  if (Number.isFinite(coldC) && Number.isFinite(sinkC)) return { fx: coolingExergyFactorC(coldC, sinkC), implied: true };
-  if (Number.isFinite(sourceC) && Number.isFinite(sinkC) && sourceC >= sinkC) {
-    return { fx: thermalFactorFromTemperatures(sourceC, "C", sinkC, "C"), implied: true };
-  }
-  if (Number.isFinite(factor) && factor >= 0) return { fx: factor, implied: true };
-  return { fx: NaN, implied: true };
-}
-
-function renderExergyMatch({ factor, sourceC, sinkC, coldC, energyJ, energyUnit, fixedForUnit }) {
-  if (!hasMatchMeter()) return;
-  const suite = window.EXERGY_FACTOR_SUITE;
-  const demand = matchDemandFactor(sourceC, sinkC, coldC, factor);
-  const sink = Number.isFinite(sinkC) ? sinkC : toCelsius(fields["sink-temp"]?.value, sinkUnit());
-  const conversionKey = fields["match-conversion"]?.value || "boiler";
-  const conversion = MATCH_CONVERSION[conversionKey] || MATCH_CONVERSION.boiler;
-  const copValue = inputNumber(fields["match-cop"]?.value);
-
-  const unitToJ = fixedForUnit ? ENERGY_TO_J[fixedForUnit.reportIn] : ENERGY_TO_J[energyUnit];
-  const demandEnergyMWh = Number.isFinite(energyJ) && unitToJ ? energyJ / ENERGY_TO_J.MWh : NaN;
-  const sourceFx = Number.isFinite(factor) && factor >= 0 ? factor : NaN;
-
-  let result = null;
-  let problem = "";
-  if (!Number.isFinite(sourceFx) || !Number.isFinite(demand.fx) || !Number.isFinite(demandEnergyMWh) || !Number.isFinite(sink)) {
-    problem = "Enter a valid quantity, temperature, and reference condition to meter the match.";
-  } else {
-    try {
-      result = suite.assessExergyMatch(
-        sourceFx,
-        demand.fx,
-        demandEnergyMWh,
-        conversion.efficiency,
-        sink,
-        conversion.cop ? (Number.isFinite(copValue) && copValue > 0 ? copValue : 4) : null,
-      );
-    } catch (error) {
-      // The kernel stays throw-pure, so the Second-Law guard surfaces as the
-      // meter's own message rather than an unhandled page error.
-      problem = error && error.message ? error.message : "The match could not be assessed.";
-    }
-  }
-
-  const setText = (id, value) => {
-    if (hasField(id)) fields[id].textContent = value;
-  };
-  if (!result) {
-    setText("match-source-fx", Number.isFinite(sourceFx) ? formatFactor(sourceFx) : "—");
-    setText("match-demand-fx-output", Number.isFinite(demand.fx) ? formatFactor(demand.fx) : "—");
-    setText("match-exergy-destroyed", "—");
-    setText("match-entropy", "—");
-    setText("match-efficiency", "—");
-    setText("match-grade", "Not assessed");
-    if (hasField("match-grade")) fields["match-grade"].dataset.grade = "";
-    setText("match-recommendation", problem);
-    return;
-  }
-
-  const exergyUnit = fixedForUnit ? fixedForUnit.reportIn : energyUnit;
-  const exergyScale = ENERGY_TO_J[exergyUnit] / ENERGY_TO_J.MWh;
-  setText("match-source-fx", formatFactor(result.source_fx));
-  setText("match-demand-fx-output", `${formatFactor(result.demand_fx)}${demand.implied ? " (from source)" : ""}`);
-  setText("match-exergy-destroyed", `${formatDisplayEnergy(result.exergy_destroyed / exergyScale)} ${exergyUnit}_ex`);
-  setText("match-entropy", `${format(result.entropy_generated_mj_per_k, 3)} MJ/K`);
-  setText("match-efficiency", `${(result.matching_efficiency * 100).toFixed(1)} %`);
-  setText("match-grade", MATCH_GRADE_LABELS[result.match_grade] || result.match_grade);
-  if (hasField("match-grade")) fields["match-grade"].dataset.grade = result.match_grade;
-  setText("match-recommendation", result.recommendation);
 }
 
 function applyComparePreset(side) {
@@ -2282,18 +2166,6 @@ function wireCalculatorControls() {
   fields["copy-notation"]?.addEventListener("click", copyCalculatorNotation);
   fields["copy-link"]?.addEventListener("click", copyShareLink);
   fields["send-to-compare"]?.addEventListener("click", sendRecordToCompare);
-  // The meter sits outside #calculator-form, so it needs its own listeners. The
-  // COP box only exists for the heat-pump conversion.
-  const updateMatchMeter = () => {
-    if (hasField("match-cop") && hasField("match-conversion")) {
-      fields["match-cop"].hidden = fields["match-conversion"].value !== "heatpump";
-    }
-    updateCalculator();
-  };
-  ["match-demand-fx", "match-conversion", "match-cop"].forEach((id) => {
-    fields[id]?.addEventListener("input", updateMatchMeter);
-    fields[id]?.addEventListener("change", updateMatchMeter);
-  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

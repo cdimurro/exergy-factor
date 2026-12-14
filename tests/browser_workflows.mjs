@@ -45,7 +45,8 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.equal(await text(page, "#anergy-output"), "0.786 MWh");
     assert.equal(await text(page, "#work-pct"), "(21.4%)");
     assert.equal(await text(page, "#anergy-pct"), "(78.6%)");
-    assert.equal(await page.locator("#return-temp, #reverse-mode-toggle, #target-exergy, .costs-context-link").count(), 0);
+    assert.equal(await page.locator("#return-temp, #reverse-mode-toggle, #target-exergy, #match-meter, .costs-context-link").count(), 0);
+    assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
     const calcLayout = await page.evaluate(() => {
       const inputs = [...document.querySelectorAll("#calculator-form input:not([type='checkbox']), #calculator-form select")]
         .filter((el) => el.offsetParent !== null);
@@ -341,6 +342,8 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
     assert.equal(await page.locator("#compare-a-quantity").inputValue(), "1");
     assert.equal(await page.locator("#compare-b-quantity").inputValue(), "1");
     assert.equal(await text(page, "#add-compare-row"), "Add energy form");
+    assert.doesNotMatch(await text(page, "#compare-equivalence"), /carries the most accessible exergy/);
+    assert.match(await text(page, "#compare-equivalence"), /carries the same accessible exergy as/);
     await page.click("#add-compare-row");
     assert.equal(await page.locator("#compare-c-quantity").inputValue(), "1");
     assert.deepEqual(errors, []);
@@ -376,7 +379,8 @@ test("methodology page exposes direct open dataset download and all suite pages 
 test("energy cost analysis compares three identical options across units and keeps missing inputs honest", async () => {
   const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
   try {
-    await page.waitForFunction(() => (document.querySelector("#browse-status") || {}).textContent);
+    assert.equal(await page.locator("#browse-data").count(), 0);
+    assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
     assert.equal(await text(page, "#tab-delivered"), "Useful energy delivered");
     assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
@@ -456,74 +460,6 @@ test("energy cost analysis compares three identical options across units and kee
     bars = await values();
     assert.equal(bars[0].label, "Natural gas · Boiler");
     assert.equal(bars[1].value, "$0.035/kWh");
-    assert.deepEqual(errors, []);
-  } finally { await context.close(); }
-});
-
-test("energy costs database browser filters, clears, exports only public rows and opens a detail drawer", async () => {
-  const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
-  try {
-    await page.waitForFunction(() => /\d+ results?/.test(document.querySelector("#browse-status").textContent));
-    assert.match(await text(page, "#browse-status"), /^\d+ results?$/);
-    assert.ok(await page.locator("#browse-body tr").count() > 0);
-
-    // Alaska has no rows: explicit zero state with a clear-filters control.
-    await page.selectOption("#filter-geo", "US-AK");
-    assert.equal(await page.locator("#browse-empty").isVisible(), true);
-    assert.match(await text(page, "#browse-empty"), /0 results/);
-    await page.click("#clear-filters-empty");
-    assert.equal(await page.locator("#browse-empty").isVisible(), false);
-
-    // Search narrows, then clearing restores.
-    const all = await page.locator("#browse-body tr").count();
-    await page.fill("#filter-search", "boiler");
-    const narrowed = await page.locator("#browse-body tr").count();
-    assert.ok(narrowed <= all);
-    await page.click("#clear-filters");
-    assert.equal(await page.locator("#browse-body tr").count(), all);
-    assert.equal(await page.locator("#filter-search").inputValue(), "");
-
-    // Numeric sorting, never by mixed raw strings.
-    await page.click("#browse-tabs [data-table='service']");
-    await page.click("#browse-head [data-sort='deliveredCostPerMwh']");
-    const sorted = await page.evaluate(() => [...document.querySelectorAll("#browse-body tr")].map(row => Number(row.children[3].textContent.replace(/[^0-9.]/g, ""))));
-    assert.deepEqual(sorted, sorted.slice().sort((a, b) => b - a));
-
-    // Row click opens the detail drawer with source and attribution.
-    await page.locator("#browse-body tr").first().click();
-    assert.equal(await page.locator("#browse-detail").isVisible(), true);
-    assert.match(await text(page, "#browse-detail"), /Source/);
-    assert.equal(await page.locator("#use-in-comparison").count(), 1);
-    await page.click("#use-in-comparison");
-    await page.click("#close-detail");
-    assert.equal(await page.locator("#browse-detail").isVisible(), false);
-
-    // Verify all 5 public database tabs populate with clean values.
-    await page.click("#browse-tabs [data-table='price']");
-    assert.ok(await page.locator("#browse-body tr").count() >= 100);
-    await page.click("#browse-tabs [data-table='equipment']");
-    assert.ok(await page.locator("#browse-body tr").count() >= 100);
-    assert.doesNotMatch(await text(page, "#browse-body"), /No result/);
-    await page.click("#browse-tabs [data-table='available_heat']");
-    assert.ok(await page.locator("#browse-body tr").count() >= 100);
-    assert.doesNotMatch(await text(page, "#browse-body"), /Unnamed heat source/);
-    await page.click("#browse-tabs [data-table='record']");
-    assert.ok(await page.locator("#browse-body tr").count() > 0);
-    await page.click("#browse-tabs [data-table='service']");
-
-    // Export CSV never carries restricted or example rows.
-    const pending = page.waitForEvent("download");
-    await page.click("#export-visible-csv");
-    const download = await pending;
-    const filename = output ? path.join(output, "energy-costs-service.csv") : await download.path();
-    if (output) await download.saveAs(filename);
-    const exported = await fs.readFile(filename, "utf8");
-    const lines = exported.trim().split(/\r?\n/);
-    assert.equal(lines.length, await page.locator("#browse-body tr").count() + 1);
-    assert.doesNotMatch(exported, /^[=+\-@]/m);
-
-    assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
-    assert.equal(await page.locator("a[href='energy-costs-desk.html']").count(), 0);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

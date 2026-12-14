@@ -87,7 +87,12 @@ test("calculator and compare default to 1 MWh and share the unified result layou
   assert.match(html, /<span>Total Energy<\/span>/);
   assert.match(html, /id="work-pct">\(21\.4%\)<\/span>/);
   assert.match(html, /id="anergy-pct">\(78\.6%\)<\/span>/);
-  assert.doesNotMatch(html, /id="return-temp"|id="reverse-mode-toggle"|id="target-exergy"|costs-context-link/);
+  const costsHtml = fs.readFileSync(path.join(root, "energy-costs.html"), "utf8");
+  assert.doesNotMatch(html, /id="return-temp"|id="reverse-mode-toggle"|id="target-exergy"|id="match-meter"|costs-context-link/);
+  assert.doesNotMatch(costsHtml, /id="browse-data"/);
+  assert.match(html, /<a href="energy-costs\.html">Cost Analysis<\/a>/);
+  assert.match(compareHtml, /<a href="energy-costs\.html">Cost Analysis<\/a>/);
+  assert.match(costsHtml, /<a href="energy-costs\.html" aria-current="page">Cost Analysis<\/a>/);
   assert.match(compareHtml, /id="compare-a-quantity"[^>]*value="1"/);
   assert.match(compareHtml, /id="compare-b-quantity"[^>]*value="1"/);
   assert.match(compareHtml, /id="add-compare-row">Add energy form<\/button>/);

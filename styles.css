@@ -1512,10 +1512,6 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
-  .hero > .match-meter {
-    grid-column: auto;
-  }
-
   .intro {
     position: static;
   }
@@ -1526,10 +1522,6 @@ button:disabled {
   .content-grid,
   .api-key-layout {
     grid-template-columns: 1fr;
-  }
-
-  .hero > .match-meter {
-    grid-column: auto;
   }
 
   .intro {
@@ -1805,135 +1797,3 @@ button:disabled {
   }
 }
 
-/* Exergy Match Meter: a quiet secondary card beside the calculator. It reuses
-   the tool-card shell, so only the meter-specific rows are styled here. */
-/* The meter is a third child of the hero grid, seated under the calculator in
-   the right-hand column so the introduction keeps its sticky position. */
-.hero > .match-meter {
-  grid-column: 2;
-  margin-top: 4px;
-}
-
-.match-meter {
-  align-content: start;
-  background: var(--panel);
-}
-
-.match-meter .panel-head {
-  text-align: left;
-  justify-content: flex-start;
-  align-items: start;
-}
-
-.match-meter .panel-head p.match-meter-subtitle {
-  margin: 4px 0 0;
-  max-width: none;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-align: left;
-}
-
-.match-meter-inputs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
-}
-
-.match-meter .field-row,
-.match-meter .input-pair {
-  min-width: 0;
-}
-
-.match-meter .field-row {
-  gap: 6px;
-  align-content: start;
-}
-
-.match-meter .field-label {
-  min-height: 24px;
-  align-items: center;
-}
-
-.match-meter input,
-.match-meter select {
-  height: 40px;
-  min-height: 40px;
-  padding: 0 10px;
-  line-height: 1.2;
-}
-
-.match-meter-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid rgba(13, 118, 111, 0.24);
-  border-radius: 8px;
-  background: #eef8f5;
-}
-
-.match-item {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.match-item .result-label {
-  margin-bottom: 0;
-  font-size: 0.68rem;
-}
-
-.match-item strong {
-  color: var(--teal-deep);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: clamp(0.92rem, 1.7vw, 1.08rem);
-  font-weight: 650;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.match-item strong.accessible {
-  color: var(--accessible-green);
-}
-
-.match-item strong.inaccessible {
-  color: var(--anergy-red);
-}
-
-/* Grade colour carries meaning, so it is stated by data-grade rather than by
-   the words in the label, which the script rewrites. */
-.match-grade[data-grade=\"well_matched\"] {
-  color: var(--accessible-green);
-}
-
-.match-grade[data-grade=\"moderate_mismatch\"] {
-  color: var(--amber);
-}
-
-.match-grade[data-grade=\"severe_mismatch\"],
-.match-grade[data-grade=\"under_qualified\"] {
-  color: var(--anergy-red);
-}
-
-.match-recommendation {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-@media (max-width: 1200px) {
-  .hero > .match-meter {
-    grid-column: auto;
-  }
-}
-
-@media (max-width: 720px) {
-  .match-meter-inputs {
-    grid-template-columns: 1fr;
-  }
-
-  .match-meter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
