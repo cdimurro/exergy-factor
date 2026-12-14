@@ -10,10 +10,21 @@
       .replace(/'/g, "&#39;");
   }
 
-  function safeUrl(raw) {
+  function safeExternalUrl(raw) {
     const trimmed = String(raw || "").trim();
     if (/^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed)) {
       return escapeHtml(trimmed);
+    }
+    return "";
+  }
+
+  function artifactFilenameFromUrl(raw) {
+    const trimmed = String(raw || "").trim();
+    if (/^artifact:\/\//i.test(trimmed)) {
+      return trimmed.slice("artifact://".length).replace(/^\/+/, "");
+    }
+    if (/^download:/i.test(trimmed)) {
+      return trimmed.slice("download:".length).replace(/^\/+/, "");
     }
     return "";
   }
@@ -36,15 +47,37 @@
       return `\u0000CODE${idx}\u0000`;
     });
 
-    // Safe Markdown links [label](https://...)
+    // Markdown links: artifact:// downloadable files OR safe external http(s) links.
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
-      const clean = safeUrl(url);
+      const decodedUrl = url.replace(/&amp;/g, "&");
+      const artName = artifactFilenameFromUrl(decodedUrl);
+      if (artName) {
+        const idx = placeholders.length;
+        placeholders.push(
+          `<a href="#download" class="md-download-link" data-download-artifact="${escapeHtml(artName)}">${label}</a>`
+        );
+        return `\u0000CODE${idx}\u0000`;
+      }
+      const clean = safeExternalUrl(decodedUrl);
       if (!clean) return label;
       const idx = placeholders.length;
       placeholders.push(
-        `<a href="${clean}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        `<a href="${clean}" class="md-external-link" target="_blank" rel="noopener noreferrer">${label}</a>`
       );
       return `\u0000CODE${idx}\u0000`;
+    });
+
+    // Auto-link bare http(s) URLs outside already-replaced tokens.
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)"']+)/gi, (match, prefix, rawUrl) => {
+      const trimmed = rawUrl.replace(/[.,;:!?]+$/, "");
+      const trail = rawUrl.slice(trimmed.length);
+      const clean = safeExternalUrl(trimmed.replace(/&amp;/g, "&"));
+      if (!clean) return match;
+      const idx = placeholders.length;
+      placeholders.push(
+        `<a href="${clean}" class="md-external-link" target="_blank" rel="noopener noreferrer">${escapeHtml(trimmed)}</a>`
+      );
+      return `${prefix}\u0000CODE${idx}\u0000${trail}`;
     });
 
     s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
@@ -66,6 +99,16 @@
     return trimmed.split("|").map((cell) => cell.trim());
   }
 
+  function parseTableAlignments(dividerLine) {
+    return splitTableRow(dividerLine).map((cell) => {
+      const left = cell.startsWith(":");
+      const right = cell.endsWith(":");
+      if (left && right) return "align-center";
+      if (right) return "align-right";
+      return "";
+    });
+  }
+
   function renderMarkdown(markdown) {
     const src = String(markdown ?? "").replace(/\r\n?/g, "\n");
     if (!src.trim()) return "";
@@ -77,7 +120,6 @@
     while (i < lines.length) {
       const line = lines[i];
 
-      // Fenced code blocks ```lang
       const fenceMatch = line.match(/^```([a-zA-Z0-9_+-]*)\s*$/);
       if (fenceMatch) {
         const lang = fenceMatch[1] || "text";
@@ -95,7 +137,6 @@
         continue;
       }
 
-      // Display math block \[ ... \]
       if (/^\s*\\\[\s*$/.test(line)) {
         const mathLines = [];
         i += 1;
@@ -108,20 +149,17 @@
         continue;
       }
 
-      // Blank line
       if (!line.trim()) {
         i += 1;
         continue;
       }
 
-      // Horizontal rule
       if (/^\s*(?:---+|___+|\*\*\*+)\s*$/.test(line)) {
         html.push("<hr />");
         i += 1;
         continue;
       }
 
-      // Headings
       const heading = line.match(/^(#{1,4})\s+(.+)$/);
       if (heading) {
         const level = heading[1].length;
@@ -130,21 +168,26 @@
         continue;
       }
 
-      // Tables
       if (line.includes("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
         const headers = splitTableRow(line);
+        const aligns = parseTableAlignments(lines[i + 1]);
         i += 2;
         const rows = [];
         while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
           rows.push(splitTableRow(lines[i]));
           i += 1;
         }
-        const thead = headers.map((h) => `<th>${renderInline(h)}</th>`).join("");
+        const thead = headers
+          .map((h, idx) => `<th${aligns[idx] ? ` class="${aligns[idx]}"` : ""}>${renderInline(h)}</th>`)
+          .join("");
         const tbody = rows
           .map(
             (r) =>
               `<tr>${headers
-                .map((_, idx) => `<td>${renderInline(r[idx] ?? "")}</td>`)
+                .map(
+                  (_, idx) =>
+                    `<td${aligns[idx] ? ` class="${aligns[idx]}"` : ""}>${renderInline(r[idx] ?? "")}</td>`
+                )
                 .join("")}</tr>`
           )
           .join("");
@@ -154,7 +197,6 @@
         continue;
       }
 
-      // Blockquote
       if (/^\s*>\s?/.test(line)) {
         const qLines = [];
         while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
@@ -165,7 +207,6 @@
         continue;
       }
 
-      // Unordered list
       if (/^\s*[-*+]\s+/.test(line)) {
         const items = [];
         while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
@@ -176,7 +217,6 @@
         continue;
       }
 
-      // Ordered list
       if (/^\s*\d+\.\s+/.test(line)) {
         const items = [];
         while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
@@ -187,7 +227,6 @@
         continue;
       }
 
-      // Paragraph (accumulate contiguous plain lines)
       const para = [];
       while (
         i < lines.length &&

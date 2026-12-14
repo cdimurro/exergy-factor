@@ -4,37 +4,24 @@
   const DEFAULT_API_BASE = "https://exergy-factor-api.onrender.com";
   const STORAGE_CHATS = "ef_advisor_chats_v1";
   const STORAGE_SETTINGS = "ef_advisor_settings_v1";
+  const MAX_ATTACHMENTS = 8;
+  const MAX_SINGLE_FILE_BYTES = 10 * 1024 * 1024;
 
-  const STARTER_PROMPTS = [
-    {
-      title: "Industrial heat pump vs. gas boiler",
-      desc: "Compare 100 MWh of 90 °C process heat by exergy destruction, delivered cost, and emissions.",
-      prompt:
-        "Compare serving 100 MWh of 90 °C industrial process heat with a natural gas boiler (85% thermal efficiency) versus an industrial heat pump (COP 3.2) at 20 °C ambient. Assume gas is $35/MWh and electricity is $110/MWh. Use Exergy Lab tools to compare exergy destruction, entropy generation, delivered cost, and CO2 emissions.",
-    },
-    {
-      title: "Find EU industrial electrification targets",
-      desc: "Query the 20,113-row Exergy Ledger DB for low-temperature industrial process heat.",
-      prompt:
-        "Query the Exergy Ledger database to find the largest low-temperature (<150 °C) useful industrial heat electrification opportunities in Europe, and summarize the Exergy Wedge potential and Carnot COP floor.",
-    },
-    {
-      title: "Home heating trade-offs in cold climates",
-      desc: "Weigh a cold-climate air-source heat pump against a high-efficiency gas furnace.",
-      prompt:
-        "Should a homeowner in a cold climate (winter average 0 °C, indoor 20 °C, annual heating demand 18 MWh_th) replace a 95% condensing gas furnace ($0.045/kWh gas) with a cold-climate heat pump (seasonal COP 2.8, $0.16/kWh electricity, $14,000 installed vs $6,000 furnace)? Compare exergy quality, annual cost, payback, emissions, and what electricity/gas prices flip the decision.",
-    },
-    {
-      title: "Value of metering before retrofitting",
-      desc: "Use Information Physics to price whether buying sensors pays off for unmeasured heat.",
-      prompt:
-        "Our plant has an unmeasured (F0 blind) thermal steam line using 5,000 MWh/yr, and we are unsure whether the process really needs 80 °C or 180 °C. Use Information Physics to explain and quantify the Value of Information of spending $8,000 on temperature instrumentation before choosing a retrofit.",
-    },
-  ];
+  const ICONS = {
+    copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+    share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    regen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+    download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  };
 
   const state = {
     chats: [],
     activeChatId: null,
+    pendingAttachments: [],
+    artifactsByName: new Map(),
+    workspaceByChat: new Map(),
     settings: {
       apiKey: "",
       reasoningEffort: "low",
@@ -45,6 +32,7 @@
   };
 
   const els = {};
+  let toastTimer = null;
 
   function resolveApiBase() {
     if (window.__ADVISOR_API_BASE__) return String(window.__ADVISOR_API_BASE__).replace(/\/$/, "");
@@ -58,10 +46,38 @@
     return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
   }
 
+  function formatBytes(bytes) {
+    const n = Number(bytes || 0);
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function showToast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg;
+    els.toast.hidden = false;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      els.toast.hidden = true;
+    }, 2200);
+  }
+
   function loadState() {
     try {
       const savedChats = JSON.parse(localStorage.getItem(STORAGE_CHATS) || "[]");
-      if (Array.isArray(savedChats)) state.chats = savedChats;
+      if (Array.isArray(savedChats)) {
+        state.chats = savedChats;
+        for (const c of state.chats) {
+          for (const m of c.messages || []) {
+            for (const a of m.artifacts || []) {
+              if (a && a.filename && a.content_base64) {
+                state.artifactsByName.set(a.filename, a);
+              }
+            }
+          }
+        }
+      }
     } catch (_) {
       state.chats = [];
     }
@@ -83,7 +99,19 @@
 
   function saveChats() {
     try {
-      localStorage.setItem(STORAGE_CHATS, JSON.stringify(state.chats.slice(0, 40)));
+      // Keep persisted localStorage lean by stripping >250KB base64 artifacts while keeping them live in memory.
+      const serializable = state.chats.slice(0, 40).map((c) => ({
+        ...c,
+        messages: (c.messages || []).map((m) => ({
+          ...m,
+          artifacts: (m.artifacts || []).map((a) =>
+            a && a.content_base64 && a.content_base64.length > 350_000
+              ? { ...a, content_base64: "" }
+              : a
+          ),
+        })),
+      }));
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(serializable));
     } catch (_) {
       // ignore quota errors
     }
@@ -111,6 +139,8 @@
     };
     state.chats.unshift(chat);
     if (switchImmediately) state.activeChatId = chat.id;
+    state.pendingAttachments = [];
+    renderPendingAttachments();
     saveChats();
     renderSidebar();
     renderMessages();
@@ -120,6 +150,7 @@
 
   function deleteChat(chatId) {
     state.chats = state.chats.filter((c) => c.id !== chatId);
+    state.workspaceByChat.delete(chatId);
     if (state.activeChatId === chatId) {
       state.activeChatId = state.chats.length ? state.chats[0].id : null;
     }
@@ -131,7 +162,7 @@
   function renderSidebar() {
     if (!els.chatList) return;
     if (state.chats.length === 0) {
-      els.chatList.innerHTML = `<div class="chat-list-empty">Your conversations stay in this browser. Start a new chat or click an example.</div>`;
+      els.chatList.innerHTML = `<div class="chat-list-empty">No saved conversations yet.</div>`;
       return;
     }
     const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
@@ -146,6 +177,81 @@
       .join("");
   }
 
+  function renderPendingAttachments() {
+    if (!els.pendingList) return;
+    const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
+    els.pendingList.innerHTML = state.pendingAttachments
+      .map(
+        (att, idx) => `<span class="pending-chip">
+          <span class="pending-chip-name" title="${esc(att.name)}">${esc(att.name)}</span>
+          <span class="pending-chip-size">${esc(formatBytes(att.size_bytes))}</span>
+          <button type="button" class="pending-chip-remove" data-remove-att="${idx}" aria-label="Remove attachment">&times;</button>
+        </span>`
+      )
+      .join("");
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        const comma = dataUrl.indexOf(",");
+        resolve(comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl);
+      };
+      reader.onerror = () => reject(reader.error || new Error("Failed to read file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const file of files) {
+      if (state.pendingAttachments.length >= MAX_ATTACHMENTS) {
+        showToast(`Maximum ${MAX_ATTACHMENTS} files per message`);
+        break;
+      }
+      if (file.size > MAX_SINGLE_FILE_BYTES) {
+        showToast(`${file.name} exceeds 10 MB limit`);
+        continue;
+      }
+      try {
+        const content_base64 = await readFileAsBase64(file);
+        state.pendingAttachments.push({
+          name: file.name,
+          mime_type: file.type || "application/octet-stream",
+          size_bytes: file.size,
+          content_base64,
+        });
+      } catch (_) {
+        showToast(`Could not read ${file.name}`);
+      }
+    }
+    renderPendingAttachments();
+  }
+
+  function downloadArtifactByFilename(filename) {
+    const art = state.artifactsByName.get(filename);
+    if (!art || !art.content_base64) {
+      showToast(`File "${filename}" is not available in this session.`);
+      return;
+    }
+    const binStr = atob(art.content_base64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i += 1) {
+      bytes[i] = binStr.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: art.mime_type || "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = art.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function renderToolCard(tc) {
     const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
     const statusClass = tc.status === "running" ? "running" : tc.ok ? "ok" : "fail";
@@ -154,7 +260,7 @@
     const duration = tc.duration_ms != null ? ` · ${tc.duration_ms} ms` : "";
     const summaryText = tc.status === "running" ? "Running..." : `${tc.summary || "Done"}${duration}`;
     const argsJson = JSON.stringify(tc.arguments || {}, null, 2);
-    const resultJson = tc.result != null ? JSON.stringify(tc.result, null, 2) : "Waiting for tool output...";
+    const resultJson = tc.result != null ? JSON.stringify(tc.result, null, 2) : "Waiting for output...";
     return `<details class="tool-card-item ${statusClass}">
       <summary>
         <span class="tool-state-icon" aria-hidden="true">${icon}</span>
@@ -171,6 +277,24 @@
     </details>`;
   }
 
+  function renderArtifactCards(artifacts) {
+    if (!Array.isArray(artifacts) || !artifacts.length) return "";
+    const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
+    return `<div class="artifact-list">${artifacts
+      .map((art) => {
+        const ext = (art.filename.split(".").pop() || "FILE").slice(0, 5);
+        return `<div class="artifact-card">
+          <span class="artifact-ext-badge">${esc(ext)}</span>
+          <div class="artifact-info">
+            <span class="artifact-name" title="${esc(art.filename)}">${esc(art.filename)}</span>
+            <span class="artifact-meta">${esc(formatBytes(art.size_bytes))}</span>
+          </div>
+          <button type="button" class="artifact-dl-btn" data-download-artifact="${esc(art.filename)}">${ICONS.download}<span>Download</span></button>
+        </div>`;
+      })
+      .join("")}</div>`;
+  }
+
   function renderAssistantMessage(msg, idx, isLast) {
     const md = window.EXERGY_ADVISOR_MD;
     const esc = md.escapeHtml;
@@ -179,34 +303,28 @@
         ? `<div class="tool-trace-list">${msg.tools.map(renderToolCard).join("")}</div>`
         : "";
     const thinkingHtml = msg.reasoning
-      ? `<details class="thinking-box"><summary>Reasoning trace</summary><div class="thinking-content">${esc(msg.reasoning)}</div></details>`
+      ? `<details class="thinking-box"><summary>Notes</summary><div class="thinking-content">${esc(msg.reasoning)}</div></details>`
       : "";
     const rendered = md.renderMarkdown(msg.content || "");
     const cursor = msg.streaming ? `<span class="typing-cursor" aria-hidden="true"></span>` : "";
+    const artifactsHtml = renderArtifactCards(msg.artifacts);
     const errorHtml = msg.error
       ? `<div class="msg-error-banner"><span>${esc(msg.error)}</span><button type="button" class="sidebar-sub-btn" data-open-settings="1">Settings</button></div>`
       : "";
-    const toolCount = Array.isArray(msg.tools) ? msg.tools.length : 0;
-    const metaLabel = msg.streaming
-      ? "Generating..."
-      : `${msg.model ? msg.model.replace("meta/", "") : "Muse Ember 1.1"}${toolCount ? ` · ${toolCount} tool${toolCount === 1 ? "" : "s"}` : ""}`;
     const actionsHtml = !msg.streaming
       ? `<div class="msg-actions">
-          <button type="button" class="msg-action-btn" data-copy-msg="${idx}">Copy</button>
-          ${isLast ? `<button type="button" class="msg-action-btn" data-regen-msg="1">Regenerate</button>` : ""}
-          <span class="msg-meta-note">${esc(metaLabel)}</span>
+          <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy response" title="Copy">${ICONS.copy}</button>
+          <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share response" title="Share">${ICONS.share}</button>
+          ${isLast ? `<button type="button" class="msg-icon-btn" data-regen-msg="1" aria-label="Regenerate response" title="Regenerate">${ICONS.regen}</button>` : ""}
         </div>`
-      : `<div class="msg-actions"><span class="msg-meta-note">${esc(metaLabel)}</span></div>`;
+      : "";
 
     return `<article class="msg-row assistant" data-msg-index="${idx}">
       <div class="msg-assistant">
-        <div class="msg-assistant-head">
-          <span class="assistant-dot" aria-hidden="true"></span>
-          <span>Energy Advisor</span>
-        </div>
         ${toolsHtml}
         ${thinkingHtml}
         <div class="msg-markdown">${rendered}${cursor}</div>
+        ${artifactsHtml}
         ${errorHtml}
         ${actionsHtml}
       </div>
@@ -214,46 +332,37 @@
   }
 
   function renderMessages(forceScroll = false) {
-    if (!els.chatContainer) return;
+    if (!els.chatContainer || !els.stage) return;
     const chat = activeChat();
     const esc = window.EXERGY_ADVISOR_MD.escapeHtml;
+    const isEmpty = !chat || chat.messages.length === 0;
 
-    if (!chat || chat.messages.length === 0) {
-      const cardsHtml = STARTER_PROMPTS.map(
-        (s, i) => `<button type="button" class="starter-card" data-starter-index="${i}">
-          <span class="starter-title">${esc(s.title)}</span>
-          <span class="starter-desc">${esc(s.desc)}</span>
-        </button>`
-      ).join("");
-      const recordNote = state.status && state.status.ledger_records
-        ? `${state.status.ledger_records.toLocaleString()} Ledger Records`
-        : "20,113 Ledger Records";
-      els.chatContainer.innerHTML = `<section class="welcome-state" aria-label="Energy Advisor welcome">
-        <p class="welcome-eyebrow">Muse Ember 1.1 · Exergy Lab Stack</p>
-        <h1>Ask the Energy Advisor</h1>
-        <p class="welcome-lead">
-          Weigh heating, electrification, energy costs, emissions, and instrumentation trade-offs using deterministic thermodynamic kernels, empirical energy datasets, web search, and Python modeling.
-        </p>
-        <div class="capability-chips">
-          <span class="cap-chip">Quantity &amp; Quality Physics</span>
-          <span class="cap-chip">${esc(recordNote)}</span>
-          <span class="cap-chip">Exergy Matching &amp; Economics</span>
-          <span class="cap-chip">Information Physics VoI</span>
-          <span class="cap-chip">Web Search &amp; Python</span>
-        </div>
-        <div class="starter-grid">${cardsHtml}</div>
-      </section>`;
+    els.stage.classList.toggle("is-empty", isEmpty);
+
+    if (isEmpty) {
+      els.chatContainer.innerHTML = `<h1 class="empty-heading">Energy Advisor</h1>`;
       return;
     }
 
     els.chatContainer.innerHTML = chat.messages
       .map((msg, idx) => {
         if (msg.role === "user") {
+          const filesHtml =
+            Array.isArray(msg.attachments) && msg.attachments.length
+              ? `<div class="msg-user-files">${msg.attachments
+                  .map(
+                    (f) =>
+                      `<span class="file-chip-sent">${esc(f.name)} · ${esc(formatBytes(f.size_bytes))}</span>`
+                  )
+                  .join("")}</div>`
+              : "";
           return `<article class="msg-row user" data-msg-index="${idx}">
+            ${filesHtml}
             <div class="msg-bubble-user">${esc(msg.content)}</div>
             <div class="msg-actions">
-              <button type="button" class="msg-action-btn" data-edit-msg="${idx}">Edit</button>
-              <button type="button" class="msg-action-btn" data-copy-msg="${idx}">Copy</button>
+              <button type="button" class="msg-icon-btn" data-copy-msg="${idx}" aria-label="Copy message" title="Copy">${ICONS.copy}<span>Copy</span></button>
+              <button type="button" class="msg-icon-btn" data-share-msg="${idx}" aria-label="Share message" title="Share">${ICONS.share}<span>Share</span></button>
+              <button type="button" class="msg-icon-btn" data-edit-msg="${idx}" aria-label="Edit message" title="Edit">${ICONS.edit}<span>Edit</span></button>
             </div>
           </article>`;
         }
@@ -288,44 +397,67 @@
 
   function autoResizeInput() {
     if (!els.input) return;
-    els.input.rows = 1;
-    const next = Math.min(els.input.scrollHeight, 180);
-    els.input.rows = next > 36 ? Math.min(7, Math.max(1, Math.ceil(next / 26))) : 1;
+    els.input.rows = 3;
+    const next = Math.min(els.input.scrollHeight, 240);
+    els.input.rows = next > 84 ? Math.min(9, Math.max(3, Math.ceil(next / 26))) : 3;
   }
 
   async function sendPrompt(rawText) {
     const text = String(rawText || "").trim();
-    if (!text || state.streaming) return;
+    const attached = state.pendingAttachments.slice();
+    if ((!text && attached.length === 0) || state.streaming) return;
+
+    const finalText = text || `Please analyze the attached file(s): ${attached.map((a) => a.name).join(", ")}`;
 
     let chat = activeChat();
     if (!chat) {
       chat = createNewChat(true);
     }
     if (chat.messages.length === 0) {
-      chat.title = text.length > 48 ? text.slice(0, 48).trim() + "…" : text;
+      chat.title = finalText.length > 48 ? finalText.slice(0, 48).trim() + "…" : finalText;
     }
-    chat.messages.push({ role: "user", content: text });
+
+    chat.messages.push({
+      role: "user",
+      content: finalText,
+      attachments: attached.map((a) => ({
+        name: a.name,
+        mime_type: a.mime_type,
+        size_bytes: a.size_bytes,
+      })),
+    });
     chat.updatedAt = Date.now();
+    state.pendingAttachments = [];
+    renderPendingAttachments();
     saveChats();
     renderSidebar();
     if (els.input) {
       els.input.value = "";
-      els.input.rows = 1;
+      els.input.rows = 3;
     }
-    await runAssistantCompletion(chat);
+    await runAssistantCompletion(chat, attached);
   }
 
-  async function runAssistantCompletion(chat) {
+  async function runAssistantCompletion(chat, turnAttachments = []) {
     const payloadMessages = chat.messages
       .filter((m) => (m.role === "user" || m.role === "assistant") && m.content && !m.error)
       .map((m) => ({ role: m.role, content: m.content }));
+
+    const priorWorkspace = state.workspaceByChat.get(chat.id) || [];
+    const currentNames = new Set(turnAttachments.map((a) => a.name));
+    const filteredWorkspace = priorWorkspace.filter((w) => !currentNames.has(w.name));
+
+    // Store newly uploaded files in the chat's in-memory workspace for follow-up turns.
+    if (turnAttachments.length) {
+      state.workspaceByChat.set(chat.id, [...filteredWorkspace, ...turnAttachments].slice(-12));
+    }
 
     const assistantMsg = {
       role: "assistant",
       content: "",
       reasoning: "",
       tools: [],
-      model: "",
+      artifacts: [],
       streaming: true,
       error: "",
     };
@@ -357,6 +489,16 @@
         headers,
         body: JSON.stringify({
           messages: payloadMessages,
+          attachments: turnAttachments.map((a) => ({
+            name: a.name,
+            mime_type: a.mime_type,
+            content_base64: a.content_base64,
+          })),
+          workspace_files: filteredWorkspace.map((w) => ({
+            name: w.name,
+            mime_type: w.mime_type,
+            content_base64: w.content_base64,
+          })),
           reasoning_effort: state.settings.reasoningEffort,
         }),
         signal: controller.signal,
@@ -401,11 +543,15 @@
             } catch (_) {
               continue;
             }
-            if (currentEvent === "meta") {
-              assistantMsg.model = data.model || assistantMsg.model;
-            } else if (currentEvent === "reasoning_delta") {
+            if (currentEvent === "reasoning_delta") {
               assistantMsg.reasoning += data.text || "";
               scheduleRender();
+            } else if (currentEvent === "clear_interim") {
+              if (assistantMsg.content.trim()) {
+                assistantMsg.reasoning = (assistantMsg.reasoning ? assistantMsg.reasoning + "\n" : "") + assistantMsg.content.trim();
+                assistantMsg.content = "";
+              }
+              renderMessages(false);
             } else if (currentEvent === "tool_start") {
               assistantMsg.tools.push({
                 id: data.id,
@@ -429,13 +575,27 @@
                 found.result = data.result;
               }
               renderMessages(false);
+            } else if (currentEvent === "artifact") {
+              if (data && data.filename) {
+                state.artifactsByName.set(data.filename, data);
+                const existingIdx = assistantMsg.artifacts.findIndex((a) => a.filename === data.filename);
+                if (existingIdx >= 0) assistantMsg.artifacts[existingIdx] = data;
+                else assistantMsg.artifacts.push(data);
+                const ws = (state.workspaceByChat.get(chat.id) || []).filter((w) => w.name !== data.filename);
+                ws.push({
+                  name: data.filename,
+                  mime_type: data.mime_type,
+                  size_bytes: data.size_bytes,
+                  content_base64: data.content_base64,
+                });
+                state.workspaceByChat.set(chat.id, ws.slice(-12));
+                renderMessages(false);
+              }
             } else if (currentEvent === "delta") {
               assistantMsg.content += data.text || "";
               scheduleRender();
-            } else if (currentEvent === "done") {
-              assistantMsg.model = data.model || assistantMsg.model;
             } else if (currentEvent === "error") {
-              assistantMsg.error = data.message || "An upstream model error occurred.";
+              assistantMsg.error = data.message || "An upstream error occurred.";
             }
           }
         }
@@ -455,6 +615,53 @@
       setStreamingUI(false);
       renderMessages(true);
     }
+  }
+
+  async function copyTextWithFeedback(text, btn) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.classList.add("is-done");
+        btn.innerHTML = ICONS.check + (btn.querySelector("span") ? "<span>Copied</span>" : "");
+        window.setTimeout(() => {
+          btn.classList.remove("is-done");
+          btn.innerHTML = orig;
+        }, 1500);
+      }
+      showToast("Copied to clipboard");
+    } catch (_) {
+      showToast("Could not copy text");
+    }
+  }
+
+  async function shareMessage(msg, btn) {
+    const text = msg.content || "";
+    const sharePayload = {
+      title: "Exergy Factor — Energy Advisor",
+      text,
+      url: "https://exergyfactor.com/advisor.html",
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(sharePayload);
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    const formatted = `${text}\n\n— Shared from Exergy Factor Energy Advisor (https://exergyfactor.com/advisor.html)`;
+    await copyTextWithFeedback(formatted, btn);
+    showToast("Share text copied to clipboard");
   }
 
   function exportActiveChat() {
@@ -489,18 +696,14 @@
         els.statusPill.classList.add("ready");
         const count = data.total_exergy_lab_tools || data.direct_tool_count || 0;
         const keyNote = data.server_key_configured || state.settings.apiKey ? "Ready" : "Add API key";
-        els.statusText.textContent = `${keyNote} · ${count} Exergy tools`;
-      }
-      if (els.modelName && data.model) {
-        els.modelName.textContent = data.model.replace("meta/", "");
+        els.statusText.textContent = `${keyNote} · ${count} tools`;
       }
       renderToolsDialog(data);
-      if (!activeChat() || activeChat().messages.length === 0) renderMessages();
     } catch (_) {
       if (els.statusPill) {
         els.statusPill.classList.remove("ready");
         els.statusPill.classList.add("offline");
-        els.statusText.textContent = "Backend connecting...";
+        els.statusText.textContent = "Connecting...";
       }
       if (els.toolsCatalogBody) {
         els.toolsCatalogBody.innerHTML = `<p class="setting-help">Could not fetch live tool list from ${esc(resolveApiBase())}.</p>`;
@@ -586,10 +789,55 @@
     els.clearChatsBtn.addEventListener("click", () => {
       state.chats = [];
       state.activeChatId = null;
+      state.workspaceByChat.clear();
       saveChats();
       renderSidebar();
       renderMessages();
       els.settingsDialog.close();
+    });
+
+    // Attachment upload button, file picker, drag-and-drop, and paste
+    els.attachBtn.addEventListener("click", () => {
+      if (els.fileInput) els.fileInput.click();
+    });
+
+    els.fileInput.addEventListener("change", async () => {
+      if (els.fileInput.files && els.fileInput.files.length) {
+        await addFiles(els.fileInput.files);
+        els.fileInput.value = "";
+      }
+    });
+
+    els.pendingList.addEventListener("click", (e) => {
+      const rem = e.target.closest("[data-remove-att]");
+      if (rem) {
+        state.pendingAttachments.splice(Number(rem.dataset.removeAtt), 1);
+        renderPendingAttachments();
+      }
+    });
+
+    els.composerForm.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.composerForm.classList.add("is-dragover");
+    });
+
+    els.composerForm.addEventListener("dragleave", () => {
+      els.composerForm.classList.remove("is-dragover");
+    });
+
+    els.composerForm.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      els.composerForm.classList.remove("is-dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        await addFiles(e.dataTransfer.files);
+      }
+    });
+
+    els.input.addEventListener("paste", async (e) => {
+      if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) {
+        e.preventDefault();
+        await addFiles(e.clipboardData.files);
+      }
     });
 
     els.chatList.addEventListener("click", (e) => {
@@ -608,10 +856,10 @@
     });
 
     els.chatContainer.addEventListener("click", async (e) => {
-      const starter = e.target.closest("[data-starter-index]");
-      if (starter) {
-        const item = STARTER_PROMPTS[Number(starter.dataset.starterIndex)];
-        if (item) sendPrompt(item.prompt);
+      const dlArt = e.target.closest("[data-download-artifact]");
+      if (dlArt) {
+        e.preventDefault();
+        downloadArtifactByFilename(dlArt.dataset.downloadArtifact);
         return;
       }
 
@@ -624,8 +872,8 @@
       const copyCode = e.target.closest("[data-copy-code]");
       if (copyCode) {
         const codeEl = copyCode.closest(".md-code-block")?.querySelector("pre code");
-        if (codeEl && navigator.clipboard) {
-          await navigator.clipboard.writeText(codeEl.textContent || "");
+        if (codeEl) {
+          await copyTextWithFeedback(codeEl.textContent || "", null);
           copyCode.textContent = "Copied";
           window.setTimeout(() => (copyCode.textContent = "Copy"), 1500);
         }
@@ -636,11 +884,15 @@
       if (copyMsg) {
         const chat = activeChat();
         const msg = chat && chat.messages[Number(copyMsg.dataset.copyMsg)];
-        if (msg && navigator.clipboard) {
-          await navigator.clipboard.writeText(msg.content || "");
-          copyMsg.textContent = "Copied";
-          window.setTimeout(() => (copyMsg.textContent = "Copy"), 1500);
-        }
+        if (msg) await copyTextWithFeedback(msg.content || "", copyMsg);
+        return;
+      }
+
+      const shareMsg = e.target.closest("[data-share-msg]");
+      if (shareMsg) {
+        const chat = activeChat();
+        const msg = chat && chat.messages[Number(shareMsg.dataset.shareMsg)];
+        if (msg) await shareMessage(msg, shareMsg);
         return;
       }
 
@@ -650,7 +902,7 @@
         if (chat && chat.messages.length && chat.messages[chat.messages.length - 1].role === "assistant") {
           chat.messages.pop();
           saveChats();
-          runAssistantCompletion(chat);
+          runAssistantCompletion(chat, []);
         }
         return;
       }
@@ -696,10 +948,14 @@
 
   function init() {
     els.shell = document.getElementById("advisor-shell");
+    els.stage = document.getElementById("advisor-stage");
     els.chatList = document.getElementById("chat-list");
     els.chatScroll = document.getElementById("chat-scroll");
     els.chatContainer = document.getElementById("chat-container");
     els.composerForm = document.getElementById("composer-form");
+    els.pendingList = document.getElementById("pending-attachments");
+    els.attachBtn = document.getElementById("attach-file-btn");
+    els.fileInput = document.getElementById("file-input");
     els.input = document.getElementById("composer-input");
     els.sendBtn = document.getElementById("composer-send");
     els.newChatBtn = document.getElementById("new-chat-btn");
@@ -710,7 +966,6 @@
     els.openSettingsBtn = document.getElementById("open-settings-btn");
     els.statusPill = document.getElementById("advisor-status-pill");
     els.statusText = document.getElementById("advisor-status-text");
-    els.modelName = document.getElementById("advisor-model-name");
     els.toolsDialog = document.getElementById("tools-dialog");
     els.toolsCatalogBody = document.getElementById("tools-catalog-body");
     els.settingsDialog = document.getElementById("settings-dialog");
@@ -718,6 +973,7 @@
     els.settingApiKey = document.getElementById("setting-api-key");
     els.settingReasoning = document.getElementById("setting-reasoning");
     els.clearChatsBtn = document.getElementById("clear-chats-btn");
+    els.toast = document.getElementById("advisor-toast");
 
     if (!els.shell || !els.composerForm) return;
     loadState();

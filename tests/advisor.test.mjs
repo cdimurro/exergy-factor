@@ -13,33 +13,38 @@ vm.createContext(sandbox);
 vm.runInContext(mdSource, sandbox, { filename: "advisor-markdown.js" });
 const md = sandbox.window.EXERGY_ADVISOR_MD;
 
-test("advisor markdown renders headings, lists, tables, code blocks, and safe links", () => {
+test("advisor markdown renders headings, lists, aligned tables, code blocks, external links, and artifact download links", () => {
   const sample = [
-    "## Bottom line",
+    "## Comparison",
     "",
     "Heat pumps destroy **5.8x less exergy** (`11.98 MWh_ex`).",
     "",
-    "| Option | Exergy Destroyed |",
-    "| --- | --- |",
-    "| Gas boiler | 68.99 MWh_ex |",
-    "| Heat pump | 11.98 MWh_ex |",
+    "| Option | Type | Exergy Destroyed |",
+    "| --- | :---: | ---: |",
+    "| Gas boiler | Fuel | 68.99 MWh_ex |",
+    "| Heat pump | Electric | 11.98 MWh_ex |",
     "",
     "```python",
     "fx = 1 - 293.15 / 363.15",
     "```",
     "",
-    "- See [Exergy Factor](https://exergyfactor.com)",
+    "- See [Exergy Factor](https://exergyfactor.com) or https://exergy-lab.com",
+    "- [Download workbook](artifact://streams_exergy.xlsx)",
   ].join("\n");
 
   const html = md.renderMarkdown(sample);
-  assert.match(html, /<h2>Bottom line<\/h2>/);
+  assert.match(html, /<h2>Comparison<\/h2>/);
   assert.match(html, /<strong>5\.8x less exergy<\/strong>/);
   assert.match(html, /<code>11\.98 MWh_ex<\/code>/);
   assert.match(html, /<div class="md-table-wrap"><table>/);
-  assert.match(html, /<td>68\.99 MWh_ex<\/td>/);
+  assert.match(html, /<th class="align-center">Type<\/th>/);
+  assert.match(html, /<th class="align-right">Exergy Destroyed<\/th>/);
+  assert.match(html, /<td class="align-right">68\.99 MWh_ex<\/td>/);
   assert.match(html, /<div class="md-code-block">/);
   assert.match(html, /data-copy-code="1"/);
-  assert.match(html, /href="https:\/\/exergyfactor\.com"/);
+  assert.match(html, /href="https:\/\/exergyfactor\.com" class="md-external-link" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /href="https:\/\/exergy-lab\.com" class="md-external-link" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /class="md-download-link" data-download-artifact="streams_exergy\.xlsx"/);
   assert.doesNotMatch(html, /style=/);
 });
 
@@ -53,13 +58,18 @@ test("advisor markdown neutralizes XSS tags and javascript: links", () => {
   assert.match(html, /&lt;img src=x onerror=alert\(3\)&gt;/);
 });
 
-test("advisor.html exists with strict CSP and Energy Advisor nav link is present on all public pages", () => {
+test("advisor.html has strict CSP, minimal composer with upload support, and nav link on all public pages", () => {
   const advisorHtml = fs.readFileSync(path.join(root, "advisor.html"), "utf8");
   assert.match(advisorHtml, /<title>Energy Advisor \| Exergy Factor<\/title>/);
   assert.match(advisorHtml, /<a href="advisor\.html" aria-current="page">Energy Advisor<\/a>/);
+  assert.match(advisorHtml, /id="advisor-stage" class="advisor-stage is-empty"/);
   assert.match(advisorHtml, /id="composer-input"/);
+  assert.match(advisorHtml, /id="attach-file-btn"/);
+  assert.match(advisorHtml, /id="file-input"/);
   assert.match(advisorHtml, /id="advisor-shell"/);
   assert.doesNotMatch(advisorHtml, /unsafe-inline/);
+  assert.doesNotMatch(advisorHtml, /model-name-badge/);
+  assert.doesNotMatch(advisorHtml, /starter-card/);
 
   const publicPages = [
     "index.html",
