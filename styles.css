@@ -691,12 +691,35 @@ select:disabled {
 /* Outside the results panel, on the page background, aligned to its right edge.
    Identical on both tools: inside the panel they inherited two different grids
    and came out different sizes and in different corners. */
+.advisor-cta-line {
+  margin: 14px 0 0;
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.advisor-cta-line a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.advisor-cta-line a:hover,
+.advisor-cta-line a:focus-visible {
+  color: var(--teal-deep);
+}
+
 .export-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 16px;
   margin-top: 14px;
+}
+
+.advisor-cta-line + .export-actions {
+  margin-top: 10px;
 }
 
 .export-actions button {
@@ -1138,7 +1161,7 @@ button,
   display: block;
   min-width: 0;
   height: 14px;
-  border-radius: 4px;
+  border-radius: 7px;
   overflow: hidden;
   background: #e2ebe7;
 }
@@ -1784,6 +1807,10 @@ button:disabled {
 
   .input-pair {
     grid-template-columns: 1fr;
+  }
+
+  .advisor-cta-line {
+    text-align: left;
   }
 
   .export-actions {
