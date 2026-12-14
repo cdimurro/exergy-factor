@@ -317,10 +317,10 @@ test("N-way comparison renders every row, ratios strongest against weakest, and 
   vm.runInContext("cacheFields(); renderCompare();", page, { filename: "nway.js" });
 
   const resultHtml = ids["compare-bars"].innerHTML;
-  const widths = [...resultHtml.matchAll(/<rect class="compare-factor-fill"[^>]*width="([0-9.]+)"/g)].map((match) => Number(match[1]));
+  const widths = [...resultHtml.matchAll(/<rect class="compare-quality-accessible"[^>]*width="([0-9.]+)"/g)].map((match) => Number(match[1]));
   assert.deepEqual(widths.length, 3);
   for (const side of ["a", "b", "c"]) {
-    assert.match(resultHtml, new RegExp(`clipPath id="compare-factor-clip-${side}"`), `missing clip id for ${side}`);
+    assert.match(resultHtml, new RegExp(`clipPath id="compare-quality-clip-${side}"`), `missing clip id for ${side}`);
     assert.match(resultHtml, new RegExp(`id="compare-${side}-notation"`), `missing notation id for ${side}`);
   }
   assert.doesNotMatch(resultHtml, /style=/);
@@ -351,7 +351,7 @@ test("compare add and remove respect the 2..8 row bounds", () => {
   assert.equal(vm.runInContext("COMPARE_MAX_ROWS", page, { filename: "cap.js" }), 8);
   assert.equal(vm.runInContext("COMPARE_MIN_ROWS", page, { filename: "min.js" }), 2);
   // At two rows, remove is disabled and the page still renders both rows.
-  assert.match(ids["compare-bars"].innerHTML, /compare-factor-clip-a/);
+  assert.match(ids["compare-bars"].innerHTML, /compare-quality-clip-a/);
 });
 
 // Row growth on restore: the page mock cannot clone real DOM subtrees, so the

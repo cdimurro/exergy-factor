@@ -14,8 +14,6 @@ PAGES = [
     'compare.html',
     'energy-costs.html',
     'ledger.html',
-    'resolve.html',
-    'batch.html',
     'methodology.html',
     'api-key.html',
     'privacy.html',

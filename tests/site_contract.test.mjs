@@ -99,7 +99,7 @@ test("calculator defaults to 5 MWh of heat at 100 C", () => {
   assert.match(css, /--anergy-red: #b2372f/);
   assert.match(css, /\.answer-item strong\.accessible\s*\{\s*color: var\(--accessible-green\)/);
   assert.match(css, /\.answer-item strong\.inaccessible\s*\{\s*color: var\(--anergy-red\)/);
-  assert.match(css, /\.exergy-notation-bracket,\s*\.compare-result-bracket\s*\{\s*display: inline-block;\s*white-space: nowrap/);
+  assert.match(css, /\.exergy-notation-bracket,\s*\.compare-result-bracket\s*\{\s*display: inline;\s*white-space: normal/);
   assert.match(css, /\.calculator-result\s*\{\s*grid-template-columns: minmax\(105px, 0\.55fr\) minmax\(0, 3\.2fr\) minmax\(125px, 0\.7fr\) minmax\(150px, 0\.85fr\)/);
 });
 
@@ -164,23 +164,26 @@ test("comparison factor meters preserve partial widths and tooltip structure", (
   vm.runInContext("cacheFields(); renderCompare();", comparisonSandbox, { filename: "comparison-render.js" });
 
   const resultHtml = elements.get("compare-bars").innerHTML;
-  const widths = [...resultHtml.matchAll(/<rect class="compare-factor-fill"[^>]*width="([0-9.]+)"/g)].map((match) => Number(match[1]));
-  assert.deepEqual(widths.length, 2);
-  assert.equal(widths[0], 100);
-  assert.ok(widths[1] > 0 && widths[1] < 100, `expected a partial Heat bar, received ${widths[1]}%`);
-  assert.match(resultHtml, /gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"/);
-  assert.match(resultHtml, /clipPath id="compare-factor-clip-a"/);
-  assert.match(resultHtml, /clip-path="url\(#compare-factor-clip-b\)"/);
-  assert.match(resultHtml, /<rect x="0" y="0" width="100" height="22" rx="8"><\/rect>/);
-  assert.match(resultHtml, /class="compare-factor-meter"/);
-  assert.match(resultHtml, /data-tooltip="Exergy Factor: 0\.214"/);
+  const accessibleWidths = [...resultHtml.matchAll(/<rect class="compare-quality-accessible"[^>]*width="([0-9.]+)"/g)].map((match) => Number(match[1]));
+  const anergyWidths = [...resultHtml.matchAll(/<rect class="compare-quality-anergy"[^>]*width="([0-9.]+)"/g)].map((match) => Number(match[1]));
+  assert.deepEqual(accessibleWidths.length, 2);
+  assert.deepEqual(anergyWidths.length, 2);
+  assert.equal(accessibleWidths[0], 100);
+  assert.equal(anergyWidths[0], 0);
+  assert.ok(accessibleWidths[1] > 0 && accessibleWidths[1] < 100, `expected a partial Heat accessible bar, received ${accessibleWidths[1]}%`);
+  assert.ok(Math.abs(accessibleWidths[1] + anergyWidths[1] - 100) < 0.05, "accessible + anergy bar widths must sum to 100%");
+  assert.match(resultHtml, /clipPath id="compare-quality-clip-a"/);
+  assert.match(resultHtml, /clip-path="url\(#compare-quality-clip-b\)"/);
+  assert.match(resultHtml, /<strong class="compare-factor-value">1\.0<\/strong>/);
+  assert.match(resultHtml, /<strong class="compare-factor-value">0\.214<\/strong>/);
+  assert.match(resultHtml, /\(100\.0%\)/);
+  assert.match(resultHtml, /\(21\.4%\)/);
+  assert.match(resultHtml, /\(78\.6%\)/);
   assert.doesNotMatch(resultHtml, /style=/);
 
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  const meterBlock = css.match(/\.compare-factor-meter\s*\{([\s\S]*?)\}/)?.[1] || "";
-  assert.doesNotMatch(meterBlock, /overflow\s*:/);
-  assert.match(css, /\.compare-factor-meter::after/);
-  assert.match(css, /\.compare-factor-chart\s*\{/);
+  assert.match(css, /\.compare-quality-accessible\s*\{\s*fill: var\(--accessible-green\)/);
+  assert.match(css, /\.compare-quality-anergy\s*\{\s*fill: var\(--anergy-red\)/);
   assert.match(css, /\.compare-page \.temperature-pair\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.compare-page \.temperature-input\s*\{\s*grid-template-columns: minmax\(0, 1fr\) 72px/);
   assert.doesNotMatch(css, /--factor-fill/);

@@ -2,15 +2,13 @@
 
 > A free browser tool and open API for reporting energy as quantity plus quality (Exergy Factor, fx, and accessible exergy).
 
-Exergy Factor includes a single-stream calculator, side-by-side comparison tool, steam and common-process estimator, local multi-stream CSV calculator, and an open downloadable energy-quality dataset on the methodology page. All browser tools run locally with no analytics or tracking cookies.
+Exergy Factor includes a single-stream calculator, side-by-side comparison tool, energy cost analysis and open data browser, and an open downloadable energy-quality dataset on the methodology page. All browser tools run locally with no analytics or tracking cookies.
 
 ## Public pages
 - [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy, with an Exergy Match Meter that scores source quality against task quality.
-- [Compare](https://exergyfactor.com/compare.html): compare two energy forms side by side.
+- [Compare](https://exergyfactor.com/compare.html): compare energy forms side by side by Exergy Factor, accessible exergy, and inaccessible anergy.
 - [Energy Cost Analysis](https://exergyfactor.com/energy-costs.html): view how much your energy would cost by different fuel types, and browse open energy data.
 - [Ledger](https://exergyfactor.com/ledger.html): compatibility link to the data browser and methodology.
-- [Processes](https://exergyfactor.com/resolve.html): estimate Exergy Factor from steam pressure, common processes, or supply and return temperatures.
-- [Multi-Stream](https://exergyfactor.com/batch.html): combine multiple energy streams or upload a CSV locally in the browser.
 - [Methodology](https://exergyfactor.com/methodology.html): definitions, reference conditions, calculation basis, and full open dataset download.
 - [API](https://exergyfactor.com/api-key.html): keyless public HTTP API.
 - [Privacy](https://exergyfactor.com/privacy.html)

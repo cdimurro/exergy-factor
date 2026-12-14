@@ -297,94 +297,30 @@ test("invalid cooling clears the current result and prevents contradictory expor
   } finally { await context.close(); }
 });
 
-test("processes page handles steam pressure, common processes, supply/return temps, unknown temp, examples, and calculator handoff", async () => {
-  const { page, context, errors } = await open("resolve.html");
+test("compare page keeps inputs uniform, wraps long notations cleanly, and renders decimal fx plus green/red quality bars", async () => {
+  const { page, context, errors } = await open("compare.html", { width: 1440, height: 900 });
   try {
-    await page.waitForFunction(() => document.querySelectorAll("#resolve-process option").length === 24);
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.359$/);
-    assert.match(await text(page, "#resolve-exergy-out"), /17\.94\d MWh/);
-
-    // Switch via quick example: Pasteurization
-    await page.click("button[data-resolve-example='pasteurization']");
-    assert.equal(await page.locator("#resolve-mode").inputValue(), "dictionary");
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.\d+–0\.\d+$/);
-
-    // Switch via quick example: District heat 85/55 C
-    await page.click("button[data-resolve-example='district85']");
-    assert.equal(await page.locator("#resolve-mode").inputValue(), "measured");
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.14\d$/);
-
-    // Switch via quick example: Chilled water cooling
-    await page.click("button[data-resolve-example='cooling']");
-    assert.equal(await page.locator("#resolve-mode").inputValue(), "dictionary");
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.\d+–0\.\d+$/);
-
-    // Fuel, cooling setpoint, radiation, and unknown-T estimation methods
-    await page.click("button[data-resolve-example='methanol']");
-    assert.equal(await page.locator("#resolve-mode").inputValue(), "fuel");
-    assert.equal(await text(page, "#resolve-fx-out"), "1.130");
-    await page.selectOption("#resolve-fuel", "ammonia_lhv");
-    assert.equal(await text(page, "#resolve-fx-out"), "1.070");
-    await page.click("button[data-resolve-example='solar']");
-    assert.equal(await page.locator("#resolve-mode").inputValue(), "radiation");
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.93\d$/);
-    await page.selectOption("#resolve-mode", "cooling");
-    assert.match(await text(page, "#resolve-fx-out"), /^0\.0\d+$/);
-    await page.selectOption("#resolve-mode", "unknown");
-    assert.equal(await text(page, "#resolve-fx-out"), "0.000–1.000");
-
-    // Calculator handoff from steam mode
-    await page.click("button[data-resolve-example='steam10']");
-    const calcHref = await page.locator("#resolve-open-calculator").getAttribute("href");
-    assert.match(calcHref, /^index\.html\?form=heat/);
-    await page.goto(`${base}/${calcHref}`);
-    await page.waitForFunction(() => document.getElementById("energy-value").value === "50");
-    assert.match(await text(page, "#work-output"), /17\.94\d MWh/);
-    assert.deepEqual(errors, []);
-  } finally { await context.close(); }
-});
-
-
-test("multi-stream page evaluates portfolios, sample presets, CSV upload, and annotated CSV download", async () => {
-  const { page, context, errors } = await open("batch.html");
-  try {
-    await page.waitForFunction(() => document.querySelectorAll("#batch-tbody tr").length === 5);
-    assert.equal(await text(page, "#batch-kpi-energy"), "700 MWh");
-    assert.match(await text(page, "#batch-kpi-fx"), /^0\.\d+–0\.\d+$/);
-
-    // Switch to District sample
-    await page.click("button[data-batch-template='district']");
-    assert.equal(await text(page, "#batch-kpi-energy"), "605 MWh");
-
-    // Upload custom CSV locally via hidden file input (including newly added fuel forms)
-    await page.setInputFiles("#batch-csv-file", {
-      name: "streams.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("label,form,quantity,unit,source_c,sink_c\nGrid Power,electricity,40,MWh,,20\nHot Water,heat,60,MWh,80,20\n"),
+    const layout = await page.evaluate(() => {
+      const inputs = [...document.querySelectorAll(".compare-row input:not([type='checkbox']), .compare-row select")]
+        .filter((el) => el.offsetParent !== null);
+      const heights = inputs.map((el) => Math.round(el.getBoundingClientRect().height));
+      const sourceWidth = document.getElementById("compare-b-source").getBoundingClientRect().width;
+      const sinkWidth = document.getElementById("compare-b-sink").getBoundingClientRect().width;
+      const notationRect = document.getElementById("compare-b-notation").getBoundingClientRect();
+      const factorRect = document.querySelectorAll(".compare-result-factor")[1].getBoundingClientRect();
+      return { heights, sourceWidth, sinkWidth, notationRight: notationRect.right, factorLeft: factorRect.left };
     });
-    await page.waitForFunction(() => document.getElementById("batch-kpi-energy").textContent.trim() === "100 MWh");
-    assert.equal(await text(page, "#batch-kpi-energy"), "100 MWh");
-    assert.equal(await text(page, "#batch-kpi-exergy"), "50.19 MWh");
-    assert.equal(await text(page, "#batch-kpi-anergy"), "49.81 MWh");
-    assert.equal(await text(page, "#batch-chart-summary"), "50.2% Accessible · 49.8% Inaccessible");
-    assert.match(await text(page, "#batch-chart-legend"), /Accessible exergy: 50\.2%/);
-    assert.match(await text(page, "#batch-chart-legend"), /Inaccessible anergy: 49\.8%/);
-
-    // Switch stream 1 to Methanol (LHV) and verify dropdown includes new energy forms
-    const formValues = await page.evaluate(() => [...document.querySelectorAll("#batch-tbody select")][0].options.length);
-    assert.ok(formValues >= 32, `expected expanded batch energy forms, got ${formValues}`);
-    await page.locator("#batch-tbody select").first().selectOption("methanol_lhv");
-    assert.equal(await text(page, "#batch-kpi-energy"), "100 MWh");
-    assert.equal(await text(page, "#batch-kpi-exergy"), "55.39 MWh");
-    assert.equal(await text(page, "#batch-chart-summary"), "55.4% Accessible · 44.6% Inaccessible");
-
-    // Download annotated CSV
-    const pending = page.waitForEvent("download");
-    await page.click("#batch-export-csv");
-    const dl = await pending;
-    const content = await fs.readFile(await dl.path(), "utf8");
-    assert.match(content, /Grid Power,methanol_lhv,40,MWh/);
-    assert.match(content, /Hot Water,heat,60,MWh/);
+    for (const h of layout.heights) {
+      assert.equal(h, 40, `expected uniform 40px controls, got ${JSON.stringify(layout.heights)}`);
+    }
+    assert.ok(layout.sourceWidth >= 100, `expected wide source temperature input, got ${layout.sourceWidth}`);
+    assert.ok(Math.abs(layout.sourceWidth - layout.sinkWidth) <= 2, "source and sink inputs should match width");
+    assert.ok(layout.notationRight <= layout.factorLeft + 1, "notation must not overlap Exergy Factor column");
+    assert.equal(await text(page, ".compare-factor-value >> nth=0"), "1.0");
+    assert.equal(await text(page, ".compare-factor-value >> nth=1"), "0.214");
+    assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
+    assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(21.4%)");
+    assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(78.6%)");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -398,7 +334,7 @@ test("methodology page exposes direct open dataset download and all suite pages 
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 
-  for (const pageName of ["index.html", "compare.html", "resolve.html", "batch.html", "methodology.html", "api-key.html"]) {
+  for (const pageName of ["index.html", "compare.html", "energy-costs.html", "methodology.html", "api-key.html"]) {
     for (const width of [375, 1440]) {
       const { page: p, context: c, errors: errs } = await open(pageName, { width, height: 900 });
       try {

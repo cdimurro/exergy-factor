@@ -464,45 +464,85 @@ label:hover + .info-button,
    not show an editable factor, so their three visible controls should use the
    available width instead of reserving a blank fourth column. */
 .compare-page .compare-rows {
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 16px;
+  padding: 16px;
 }
 
-.compare-page .compare-row {
-  gap: 6px 12px;
+.compare-page .compare-row,
+.compare-page .compare-row:not(.has-temps):not(.has-factor),
+.compare-page .compare-row.has-temps,
+.compare-page .compare-row.has-factor {
+  grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: 10px 12px;
 }
 
-.compare-page .compare-row:not(.has-temps):not(.has-factor) {
-  grid-template-columns: 32px minmax(220px, 1.6fr) minmax(130px, 0.7fr) minmax(160px, 0.85fr);
+.compare-page .compare-row + .compare-row {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
-.compare-page .compare-row.has-temps {
-  grid-template-columns: 32px minmax(0, 1.1fr) minmax(0, 0.55fr) minmax(0, 0.7fr) minmax(0, 1.65fr);
+.compare-page .compare-row > [id$="-factor-row"] {
+  grid-column: 2;
+}
+
+.compare-page .compare-row > [id$="-temps"] {
+  grid-column: 2 / -1;
 }
 
 .compare-page .compare-row .field-row {
-  gap: 4px;
+  gap: 6px;
+  align-content: start;
 }
 
 .compare-page .compare-row .field-label {
-  min-height: 30px;
+  min-height: 24px;
+  align-items: center;
 }
 
-/* Source and sink are one paired control. Keep both halves and their number/unit
-   splits identical instead of letting one temperature claim more of the row. */
+.compare-page .compare-row .info-button {
+  min-height: 16px;
+  height: 16px;
+}
+
+.compare-page .compare-row input,
+.compare-page .compare-row select {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  line-height: 1.2;
+}
+
+/* Source and sink sit on their own full-width row below Energy Form / Quantity / Unit
+   so every input has uniform height and generous room without clipping digits. */
 .compare-page .temperature-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.compare-page .temperature-pair:has(> .temperature-field:not([hidden]):nth-of-type(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .compare-page .temperature-field {
+  display: grid;
+  gap: 6px;
   min-width: 0;
+  align-content: start;
 }
 
 .compare-page .temperature-input {
   grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 8px;
+  align-items: stretch;
 }
 
 .compare-page .compare-side-label {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin-top: 30px;
   margin-bottom: 0;
 }
 
@@ -883,8 +923,9 @@ button,
 
 .exergy-notation-bracket,
 .compare-result-bracket {
-  display: inline-block;
-  white-space: nowrap;
+  display: inline;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 #fx-output {
@@ -929,50 +970,145 @@ button,
 .compare-result-row {
   display: grid;
   align-items: center;
-  grid-template-columns: 38px minmax(165px, 2.2fr) minmax(125px, 1.1fr) minmax(105px, 0.9fr) minmax(115px, 0.95fr);
+  grid-template-columns: 34px minmax(0, 1.55fr) minmax(88px, 0.55fr) minmax(240px, 1.65fr);
   column-gap: 16px;
   min-width: 0;
 }
 
 .compare-result-head {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-.compare-result-head > span:not(:first-child) {
-  text-align: center;
-}
-
-.compare-result-head > span:nth-child(2) {
+.compare-result-head > span:nth-child(2),
+.compare-result-head > span:nth-child(4) {
   text-align: left;
 }
 
+.compare-result-head > span:nth-child(3) {
+  text-align: center;
+}
+
 .compare-result-row {
-  min-height: 48px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+
+.compare-result-row + .compare-result-row {
+  border-top: 1px solid rgba(23, 32, 29, 0.08);
 }
 
 .compare-result-side {
   color: var(--teal-deep);
-  font-size: 1.7rem;
+  font-size: 1.55rem;
   font-weight: 850;
 }
 
 .compare-result-notation {
+  min-width: 0;
   color: var(--teal-deep);
-  font-size: clamp(1rem, 1.8vw, 1.4rem);
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 .compare-result-bracket {
-  margin-left: 0.35ch;
+  margin-left: 0.2ch;
 }
 
 .compare-result-factor {
   min-width: 0;
+  text-align: center;
+}
+
+.compare-factor-value {
+  display: inline-block;
+  color: var(--teal-deep);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.compare-result-quality {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compare-quality-meter {
+  display: block;
+  min-width: 0;
+}
+
+.compare-quality-chart {
+  display: block;
+  width: 100%;
+  height: 18px;
+}
+
+.compare-quality-track {
+  fill: #e2ebe7;
+}
+
+.compare-quality-accessible {
+  fill: var(--accessible-green);
+}
+
+.compare-quality-anergy {
+  fill: var(--anergy-red);
+}
+
+.compare-quality-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.compare-quality-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.compare-quality-swatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+}
+
+.compare-quality-swatch.is-accessible {
+  background: var(--accessible-green);
+}
+
+.compare-quality-swatch.is-anergy {
+  background: var(--anergy-red);
+}
+
+.compare-quality-pct {
+  font-size: 0.84rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-quality-pct.is-accessible {
+  color: var(--accessible-green);
+}
+
+.compare-quality-pct.is-anergy {
+  color: var(--anergy-red);
 }
 
 .result-evidence,
@@ -984,62 +1120,12 @@ button,
   overflow-wrap: anywhere;
 }
 
-.compare-factor-meter {
-  position: relative;
-  display: block;
-  cursor: help;
-  outline: none;
-}
-
-.compare-factor-chart {
-  display: block;
-  width: 100%;
-  height: 22px;
-}
-
-.compare-factor-track {
-  background: #e2ebe7;
-  fill: #e2ebe7;
-}
-
-.compare-factor-meter::after {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  z-index: 20;
-  width: max-content;
-  max-width: min(280px, 72vw);
-  transform: translateX(-50%);
-  border-radius: 8px;
-  background: var(--ink);
-  color: #f7fbf9;
-  content: attr(data-tooltip);
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.35;
-  opacity: 0;
-  padding: 10px 11px;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.compare-factor-meter:hover::after,
-.compare-factor-meter:focus-visible::after {
-  opacity: 1;
-}
-
-.compare-factor-meter:focus-visible .compare-factor-chart {
-  outline: 3px solid rgba(13, 118, 111, 0.18);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
-
 .compare-result-value {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(1rem, 1.8vw, 1.4rem);
-  font-weight: 600;
-  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .compare-result-value.accessible {
@@ -1353,22 +1439,23 @@ button:disabled {
      graphic. This keeps text such as the B-side 100 Â°C / 20 Â°C annotation
      completely separate from the exergy bar. */
   .compare-page .compare-row,
-  .compare-page .compare-row.has-temps {
-    grid-template-columns: 32px minmax(0, 1fr);
-    row-gap: 16px;
-  }
-
   .compare-page .compare-row:not(.has-temps):not(.has-factor),
-  .compare-page .compare-row.has-temps {
+  .compare-page .compare-row.has-temps,
+  .compare-page .compare-row.has-factor {
     grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 12px;
   }
 
-  .compare-page .compare-row > .field-row {
-    grid-column: 2;
-  }
-
+  .compare-page .compare-row > .field-row,
+  .compare-page .compare-row > [id$="-factor-row"],
+  .compare-page .compare-row > [id$="-temps"],
   .compare-page .compare-row > .compare-row-actions {
     grid-column: 2;
+  }
+
+  .compare-page .temperature-pair,
+  .compare-page .temperature-pair:has(> .temperature-field:not([hidden]):nth-of-type(3)) {
+    grid-template-columns: 1fr;
   }
 
   .compare-page .compare-side-label {
@@ -1377,7 +1464,7 @@ button:disabled {
     grid-column: 1;
     grid-row: 1 / span 4;
     align-self: start;
-    margin-top: 5px;
+    margin-top: 24px;
     font-size: 0.95rem;
   }
 
@@ -1388,8 +1475,8 @@ button:disabled {
   .compare-result-row {
     grid-template-columns: 32px minmax(0, 1fr);
     column-gap: 12px;
-    row-gap: 12px;
-    padding: 16px 0;
+    row-gap: 10px;
+    padding: 14px 0;
     border-top: 1px solid rgba(23, 32, 29, 0.1);
   }
 
@@ -1399,23 +1486,25 @@ button:disabled {
 
   .compare-result-side {
     grid-column: 1;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 3;
+    align-self: start;
   }
 
   .compare-result-notation,
   .compare-result-factor,
-  .compare-result-value {
+  .compare-result-quality {
     grid-column: 2;
     text-align: left;
   }
 
-  .compare-result-value {
+  .compare-result-factor {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: 12px;
   }
 
-  .compare-result-value::before {
+  .compare-result-factor::before {
     content: attr(data-label);
     color: var(--muted);
     font-size: 0.72rem;
@@ -1496,16 +1585,15 @@ button:disabled {
   }
 
   .compare-page .compare-row,
-  .compare-page .compare-row.has-temps {
-    grid-template-columns: 1fr;
-  }
-
   .compare-page .compare-row:not(.has-temps):not(.has-factor),
-  .compare-page .compare-row.has-temps {
+  .compare-page .compare-row.has-temps,
+  .compare-page .compare-row.has-factor {
     grid-template-columns: 1fr;
   }
 
   .compare-page .compare-row > .field-row,
+  .compare-page .compare-row > [id$="-factor-row"],
+  .compare-page .compare-row > [id$="-temps"],
   .compare-page .compare-row > .compare-row-actions {
     grid-column: auto;
   }
@@ -1536,6 +1624,7 @@ button:disabled {
   .compare-result-side,
   .compare-result-notation,
   .compare-result-factor,
+  .compare-result-quality,
   .compare-result-value {
     grid-column: 1;
     grid-row: auto;

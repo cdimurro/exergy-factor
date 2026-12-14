@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// Load suite-physics.js the way resolve.html/batch.html do: a browser global
+// Load suite-physics.js the way index.html does: a browser global
 // with the calculator kernel already defined.
 function loadSuite() {
   const sandbox = { console, window: {} };

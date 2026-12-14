@@ -1013,40 +1013,56 @@ function renderCompare() {
       <span></span>
       <span>Exergy Factor Notation</span>
       <span>Exergy Factor</span>
-      <span>Accessible Exergy</span>
-      <span>Inaccessible Anergy</span>
+      <span>Accessible Exergy vs. Inaccessible Anergy</span>
     </div>
     ${rows.map((row) => {
-      const factorOnScale = Math.min(1, Math.max(0, row.factor));
-      const factorBarWidth = factorOnScale * 100;
       const factorLabel = formatFactor(row.factor);
-      const factorGradientId = `compare-factor-gradient-${row.side.toLowerCase()}`;
-      const factorClipId = `compare-factor-clip-${row.side.toLowerCase()}`;
-      const inaccessibleInUnit = inaccessibleAnergy(row.energyJ, row.exergyJ) / ENERGY_TO_J[row.exergyUnit];
+      const inaccessibleJ = inaccessibleAnergy(row.energyJ, row.exergyJ);
+      const inaccessibleInUnit = inaccessibleJ / ENERGY_TO_J[row.exergyUnit];
+      const splitTotalJ = row.exergyJ + inaccessibleJ;
+      const accessiblePct = splitTotalJ > 0 ? Math.min(100, Math.max(0, (row.exergyJ / splitTotalJ) * 100)) : 0;
+      const anergyPct = splitTotalJ > 0 ? Math.max(0, 100 - accessiblePct) : 0;
+      const accessibleBarWidth = Number(accessiblePct.toFixed(2));
+      const anergyBarWidth = Number(anergyPct.toFixed(2));
+      const accessiblePctLabel = `${accessiblePct.toFixed(1)}%`;
+      const anergyPctLabel = `${anergyPct.toFixed(1)}%`;
+      const qualityClipId = `compare-quality-clip-${row.side.toLowerCase()}`;
       const bracket = row.bracket.trim();
       return `
         <div class="compare-result-row">
           <div class="compare-result-side">${row.side}</div>
-          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${formatFactor(row.factor)}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
-          <div class="compare-result-factor">
-            <span class="compare-factor-meter" tabindex="0" role="meter" aria-label="${factorLabel} Exergy Factor" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${factorOnScale}" aria-valuetext="${factorLabel}" data-tooltip="Exergy Factor: ${factorLabel}">
-              <svg class="compare-factor-chart" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${factorLabel}${bracket ? ` <span class="compare-result-bracket">${bracket}</span>` : ""}</div>
+          <div class="compare-result-factor" data-label="Exergy Factor">
+            <strong class="compare-factor-value">${factorLabel}</strong>
+          </div>
+          <div class="compare-result-quality">
+            <div class="compare-quality-meter" role="img" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
+              <svg class="compare-quality-chart" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <defs>
-                  <linearGradient id="${factorGradientId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
-                    <stop offset="0%" stop-color="#b66d12"></stop>
-                    <stop offset="100%" stop-color="#0d766f"></stop>
-                  </linearGradient>
-                  <clipPath id="${factorClipId}">
-                    <rect x="0" y="0" width="100" height="22" rx="8"></rect>
+                  <clipPath id="${qualityClipId}">
+                    <rect x="0" y="0" width="100" height="18" rx="6"></rect>
                   </clipPath>
                 </defs>
-                <rect class="compare-factor-track" x="0" y="0" width="100" height="22" rx="8"></rect>
-                <rect class="compare-factor-fill" x="0" y="0" width="${factorBarWidth}" height="22" clip-path="url(#${factorClipId})" fill="url(#${factorGradientId})"></rect>
+                <rect class="compare-quality-track" x="0" y="0" width="100" height="18" rx="6"></rect>
+                <g clip-path="url(#${qualityClipId})">
+                  <rect class="compare-quality-accessible" x="0" y="0" width="${accessibleBarWidth}" height="18"></rect>
+                  <rect class="compare-quality-anergy" x="${accessibleBarWidth}" y="0" width="${anergyBarWidth}" height="18"></rect>
+                </g>
               </svg>
-            </span>
+            </div>
+            <div class="compare-quality-legend">
+              <span class="compare-quality-stat">
+                <span class="compare-quality-swatch is-accessible" aria-hidden="true"></span>
+                <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}</strong>
+                <span class="compare-quality-pct is-accessible">(${accessiblePctLabel})</span>
+              </span>
+              <span class="compare-quality-stat">
+                <span class="compare-quality-swatch is-anergy" aria-hidden="true"></span>
+                <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.exergyUnit}</strong>
+                <span class="compare-quality-pct is-anergy">(${anergyPctLabel})</span>
+              </span>
+            </div>
           </div>
-          <strong class="compare-result-value accessible" data-label="Accessible Exergy">${formatDisplayEnergy(row.exergyInUnit)} ${row.exergyUnit}</strong>
-          <strong class="compare-result-value inaccessible" data-label="Inaccessible Anergy">${formatDisplayEnergy(inaccessibleInUnit)} ${row.exergyUnit}</strong>
         </div>
       `;
     }).join("")}

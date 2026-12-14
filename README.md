@@ -45,8 +45,6 @@ dependencies, served directly by GitHub Pages.
 | `index.html` | Single-stream calculator producing `quantity, fx = value`, plain-language work equivalents, an Exergy Match Meter, and CSV/PNG exports |
 | `compare.html` | Side-by-side comparison of two energy sources by accessible exergy |
 | `energy-costs.html` | Delivered energy cost comparison by fuel type and browser for the open Exergy Ledger dataset |
-| `resolve.html` | Steam pressure and common-process estimator when a temperature reading is missing, with expandable technical details |
-| `batch.html` | Local multi-stream and CSV spreadsheet calculator with combined totals and chart |
 | `methodology.html` | Thermodynamic definitions, reference conditions, calculation basis, and full dataset download |
 | `api-key.html` | Keyless public HTTP API, local MCP setup, and open dataset download |
 
