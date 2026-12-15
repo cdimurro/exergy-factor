@@ -84,6 +84,14 @@ test("advisor.html has strict CSP, icon-only controls, composer reasoning select
   assert.doesNotMatch(advisorHtml, /settings-dialog/);
   assert.doesNotMatch(advisorHtml, />Chats</);
   assert.doesNotMatch(advisorHtml, />Attach</);
+  assert.doesNotMatch(advisorHtml, /muse\s*ember/i);
+  const llmsTxt = fs.readFileSync(path.join(root, "llms.txt"), "utf8");
+  assert.doesNotMatch(llmsTxt, /muse\s*ember/i);
+  const advisorCss = fs.readFileSync(path.join(root, "advisor.css"), "utf8");
+  assert.match(advisorCss, /\.msg-markdown\s*\{[^}]*color:\s*#000000/);
+  assert.match(advisorCss, /\.md-table-wrap table\s*\{[^}]*width:\s*100%/);
+  assert.doesNotMatch(advisorCss, /\.md-table-wrap table\s*\{[^}]*width:\s*max-content/);
+  assert.match(advisorCss, /-webkit-text-size-adjust:\s*100%/);
 
   const publicPages = [
     "index.html",

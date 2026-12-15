@@ -590,15 +590,15 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
         status: 200,
         contentType: "text/event-stream",
         body: [
-          "event: meta\ndata: " + JSON.stringify({ model: "meta/muse-ember-1.1:free", tools_count: 40 }) + "\n\n",
+          "event: meta\ndata: " + JSON.stringify({ model: "energy-advisor", tools_count: 60 }) + "\n\n",
           "event: reasoning_delta\ndata: " + JSON.stringify({ text: "Converting 90 C and 20 C to Kelvin for Carnot fx." }) + "\n\n",
           "event: delta\ndata: " + JSON.stringify({ text: "Let me compute that first." }) + "\n\n",
           "event: tool_start\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", arguments: { source_c: 90, sink_c: 20 } }) + "\n\n",
           "event: tool_result\ndata: " + JSON.stringify({ id: "t1", name: "qq_thermal_exergy", layer: "qq", layer_badge: "Physics", ok: true, duration_ms: 0.4, summary: "fx = 0.1928", result: { fx: 0.1928 } }) + "\n\n",
           "event: clear_interim\ndata: " + JSON.stringify({ reason: "tool_calls_completed" }) + "\n\n",
           "event: artifact\ndata: " + JSON.stringify({ filename: "streams_exergy.csv", mime_type: "text/csv", size_bytes: 26, content_base64: csvB64 }) + "\n\n",
-          "event: delta\ndata: " + JSON.stringify({ text: "At 90 °C, **fx = 0.1928**.\n\n| Stream | fx |\n| --- | ---: |\n| Hot water | 0.1928 |\n\n- [Download CSV](artifact://streams_exergy.csv)\n- [Exergy Factor](https://exergyfactor.com)" }) + "\n\n",
-          "event: done\ndata: " + JSON.stringify({ model: "meta/muse-ember-1.1:free", tool_calls_count: 1 }) + "\n\n",
+          "event: delta\ndata: " + JSON.stringify({ text: "At 90 °C, **fx = 0.1928**.\n\n| Area | What I can do |\n| --- | --- |\n| Energy quality & exergy | Calculate exergy factors for heat, cooling, electricity, fuels, and steam; compare heat pumps vs. boilers; assess waste-heat recovery and thermal cascades; run pinch analysis |\n| Economics | Calculate LCOE, LCOH, LCOS, and LCOEx; compare options on delivered $/MWh, NPV, IRR, payback, demand charges, and marginal abatement cost |\n\n- [Download CSV](artifact://streams_exergy.csv)\n- [Exergy Factor](https://exergyfactor.com)" }) + "\n\n",
+          "event: done\ndata: " + JSON.stringify({ model: "energy-advisor", tool_calls_count: 1 }) + "\n\n",
         ].join(""),
       });
     });
@@ -670,6 +670,52 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
     assert.equal(await page.locator(".msg-markdown a.md-download-link").count(), 1);
     assert.equal(await page.locator(".msg-markdown a.md-external-link[target='_blank']").count(), 1);
     assert.equal(await page.locator(".artifact-dl-btn[data-download-artifact='streams_exergy.csv']").count(), 1);
+
+    // Agent text is pure black, uses wider desktop width, and wraps long table cells without sideways scrolling
+    const desktopLayout = await page.evaluate(() => {
+      const mdEl = document.querySelector(".msg-markdown");
+      const wrap = document.querySelector(".md-table-wrap");
+      const table = document.querySelector(".md-table-wrap table");
+      const td = document.querySelector(".md-table-wrap td");
+      const container = document.querySelector(".chat-container");
+      return {
+        mdColor: getComputedStyle(mdEl).color,
+        tdColor: getComputedStyle(td).color,
+        containerWidth: container.getBoundingClientRect().width,
+        wrapClientWidth: wrap.clientWidth,
+        tableScrollWidth: table.scrollWidth,
+        tdFontSize: parseFloat(getComputedStyle(td).fontSize),
+        mdFontSize: parseFloat(getComputedStyle(mdEl).fontSize),
+      };
+    });
+    assert.equal(desktopLayout.mdColor, "rgb(0, 0, 0)");
+    assert.equal(desktopLayout.tdColor, "rgb(0, 0, 0)");
+    assert.ok(desktopLayout.containerWidth >= 900, "desktop chat container should use more screen: " + desktopLayout.containerWidth);
+    assert.ok(desktopLayout.tableScrollWidth <= desktopLayout.wrapClientWidth + 1, "desktop table should wrap instead of scrolling sideways: " + JSON.stringify(desktopLayout));
+
+    // Mobile viewport check: multi-line table fits without sideways overflow and table font size is not inflated
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(100);
+    const mobileLayout = await page.evaluate(() => {
+      const mdEl = document.querySelector(".msg-markdown");
+      const wrap = document.querySelector(".md-table-wrap");
+      const table = document.querySelector(".md-table-wrap table");
+      const td = document.querySelector(".md-table-wrap td:nth-child(2)");
+      return {
+        pageClientWidth: document.documentElement.clientWidth,
+        pageScrollWidth: document.documentElement.scrollWidth,
+        wrapClientWidth: wrap.clientWidth,
+        tableScrollWidth: table.scrollWidth,
+        tdHeight: td.getBoundingClientRect().height,
+        tdFontSize: parseFloat(getComputedStyle(td).fontSize),
+        mdFontSize: parseFloat(getComputedStyle(mdEl).fontSize),
+      };
+    });
+    assert.ok(mobileLayout.pageScrollWidth <= mobileLayout.pageClientWidth + 1, "mobile page overflow: " + JSON.stringify(mobileLayout));
+    assert.ok(mobileLayout.tableScrollWidth <= mobileLayout.wrapClientWidth + 1, "mobile table should wrap without horizontal scroll: " + JSON.stringify(mobileLayout));
+    assert.ok(mobileLayout.tdHeight > 40, "long table description should wrap across multiple lines on mobile: " + mobileLayout.tdHeight);
+    assert.ok(mobileLayout.tdFontSize <= mobileLayout.mdFontSize + 0.5, "mobile table font must not inflate above prose font: " + JSON.stringify(mobileLayout));
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // Icon-only Copy, Share, Edit buttons on user message (no visible text, tooltips present)
     assert.equal(await text(page, ".msg-row.user [data-copy-msg]"), "");
