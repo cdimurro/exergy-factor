@@ -483,9 +483,30 @@
     ],
   };
 
-  function compareOptions(options, displayUnit) {
+  // Input price (in target's own billing unit) at which target matches reference's delivered cost.
+  function breakEvenPrice(targetOpt, referenceOpt) {
+    if (!targetOpt || !referenceOpt) return null;
+    if (referenceOpt.deliveredMwh === null || !(targetOpt.efficiencyRatio > 0)) return null;
+    const unitEnergy = energyPerUnit(targetOpt.unit, targetOpt.heatContent);
+    if (!(unitEnergy > 0)) return null;
+    const neededInputMwh = referenceOpt.deliveredMwh * targetOpt.efficiencyRatio;
+    return {
+      price: neededInputMwh * unitEnergy,
+      unit: targetOpt.unit,
+      unitLabel: UNIT_LABELS[targetOpt.unit] || targetOpt.unit,
+      currentPrice: finite(targetOpt.rawPrice),
+    };
+  }
+
+  function compareOptions(options, displayUnit, usageConfig) {
     const unit = displayUnit && (displayUnit in MWH_PER_UNIT) ? displayUnit : "kWh";
     const factor = MWH_PER_UNIT[unit];
+    const usageQty = usageConfig ? finite(usageConfig.quantity) : null;
+    const usageUnit = usageConfig && usageConfig.unit && (usageConfig.unit in MWH_PER_UNIT)
+      ? usageConfig.unit
+      : unit;
+    const usageMwh = usageQty !== null && usageQty > 0 ? usageQty * MWH_PER_UNIT[usageUnit] : null;
+
     const items = (options || []).map(function (opt, index) {
       const label = optionDisplayLabel(opt, index);
       const inputMwh = pricePerInputMwh(opt.price, opt.unit, opt.heatContent);
@@ -500,9 +521,12 @@
       const deliveredMwh = inputMwh !== null && eff !== null ? inputMwh / eff : null;
       return {
         key: opt.key || String.fromCharCode(97 + index),
+        side: String.fromCharCode(65 + index),
         fuel: opt.fuel || "custom",
         equipment: opt.equipment || "custom",
         label: label,
+        rawPrice: finite(opt.price),
+        heatContent: opt.heatContent || "",
         unit: opt.unit,
         efficiency: rawEff,
         efficiencyType: isCop ? "cop" : "pct",
@@ -511,6 +535,12 @@
         deliveredMwh: deliveredMwh,
         purchased: inputMwh !== null ? inputMwh * factor : null,
         delivered: deliveredMwh !== null ? deliveredMwh * factor : null,
+        totalPurchased: usageMwh !== null && inputMwh !== null ? inputMwh * usageMwh : null,
+        totalDelivered: usageMwh !== null && deliveredMwh !== null ? deliveredMwh * usageMwh : null,
+        diffDelivered: null,
+        pctAboveDelivered: null,
+        diffPurchased: null,
+        pctAbovePurchased: null,
         inputReason: inputReason,
         reason: inputReason || effReason,
       };
@@ -518,11 +548,38 @@
     const ranked = items.filter(function (item) { return item.delivered !== null; })
       .slice()
       .sort(function (left, right) { return left.delivered - right.delivered; });
+    const rankedPurchased = items.filter(function (item) { return item.purchased !== null; })
+      .slice()
+      .sort(function (left, right) { return left.purchased - right.purchased; });
+
+    if (ranked.length > 0) {
+      const bestDel = ranked[0].delivered;
+      ranked.forEach(function (item) {
+        item.diffDelivered = item.delivered - bestDel;
+        item.pctAboveDelivered = bestDel > 0 ? ((item.delivered - bestDel) / bestDel) * 100 : 0;
+      });
+    }
+    if (rankedPurchased.length > 0) {
+      const bestPur = rankedPurchased[0].purchased;
+      rankedPurchased.forEach(function (item) {
+        item.diffPurchased = item.purchased - bestPur;
+        item.pctAbovePurchased = bestPur > 0 ? ((item.purchased - bestPur) / bestPur) * 100 : 0;
+      });
+    }
+
+    const breakEven = ranked.length >= 2 ? breakEvenPrice(ranked[0], ranked[1]) : null;
+
     return {
       displayUnit: unit,
       unitLabel: UNIT_LABELS[unit] || unit,
+      usageQty: usageQty !== null && usageQty > 0 ? usageQty : null,
+      usageUnit: usageUnit,
+      usageUnitLabel: UNIT_LABELS[usageUnit] || usageUnit,
+      usageMwh: usageMwh,
       options: items,
       ranked: ranked,
+      rankedPurchased: rankedPurchased,
+      breakEven: breakEven,
     };
   }
 
@@ -545,6 +602,7 @@
     qualityFactor: qualityFactor,
     optionCosts: optionCosts,
     computeScenario: computeScenario,
+    breakEvenPrice: breakEvenPrice,
     compareOptions: compareOptions,
     caseB: caseB,
     caseC: caseC,

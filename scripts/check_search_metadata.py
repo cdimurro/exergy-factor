@@ -12,6 +12,7 @@ SITE = 'https://exergyfactor.com'
 PAGES = [
     'index.html',
     'compare.html',
+    'equipment.html',
     'energy-costs.html',
     'advisor.html',
     'ledger.html',
