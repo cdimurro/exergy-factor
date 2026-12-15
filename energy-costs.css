@@ -81,7 +81,7 @@
 
 .costs-option-fields {
   display: grid;
-  grid-template-columns: minmax(120px, 0.9fr) minmax(168px, 1.3fr) minmax(156px, 1.12fr) minmax(124px, 0.85fr);
+  grid-template-columns: minmax(120px, 0.9fr) minmax(156px, 1.12fr) minmax(168px, 1.3fr) minmax(124px, 0.85fr);
   gap: 8px 10px;
   min-width: 0;
 }
@@ -132,9 +132,9 @@
 
 .costs-compare-bar {
   display: grid;
-  grid-template-columns: minmax(250px, 1.25fr) auto minmax(185px, 0.9fr);
+  grid-template-columns: minmax(260px, 1fr) minmax(140px, auto);
   align-items: end;
-  gap: 12px;
+  gap: 14px;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;

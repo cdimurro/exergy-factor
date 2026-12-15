@@ -9,7 +9,7 @@
     <meta name="description" content="Terms governing use of the Exergy Factor developer API." />
     <link rel="canonical" href="https://exergyfactor.com/terms.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215a" />
+    <link rel="stylesheet" href="styles.css?v=20261215b" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
@@ -38,7 +38,7 @@
       <nav aria-label="Page navigation">
         <a href="index.html">Calculate</a>
         <a href="compare.html">Compare</a>
-        <a href="equipment.html">Equipment</a>
+        <a href="equipment.html">Equipment Analysis</a>
         <a href="energy-costs.html">Cost Analysis</a>
         <a href="advisor.html">Energy Advisor</a>
         <a href="methodology.html">Methodology</a>
@@ -91,12 +91,26 @@
       </section>
     </main>
     <footer class="paper-strip">
-      <div>
+      <div class="footer-dataset">
         <h2>Download the full dataset</h2>
         <p>Download the 20,098-record open energy-quality dataset compiled from 9 public sources, ready for Python, R, SQL, or spreadsheets.</p>
+        <div class="footer-actions">
+          <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+        </div>
         <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html" aria-current="page">Terms</a></p>
       </div>
-      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+      <div class="footer-ai-prompt">
+        <h2>Audit your project with AI</h2>
+        <p>
+          Paste this starter prompt into your coding agent to find exergy waste and source-to-task quality matches.
+        </p>
+        <blockquote class="ai-prompt-box" data-ai-prompt>Use the Exergy Factor API (https://exergyfactor.com/api-key.html) to audit my project and give me a breakdown of the top 10 places where efficiency gains can be achieved by making better use of the exergy I'm already paying for and matching the quality of my energy sources to the tasks I have.</blockquote>
+        <div class="footer-actions">
+          <button type="button" class="primary-link ai-prompt-copy-btn" data-copy-ai-prompt>Copy AI prompt</button>
+          <span class="ai-prompt-status" data-ai-prompt-status role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </footer>
+    <script src="footer-prompt.js?v=20261215b"></script>
   </body>
 </html>

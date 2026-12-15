@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215a" />
+    <link rel="stylesheet" href="styles.css?v=20261215b" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
@@ -41,7 +41,7 @@
       <nav aria-label="Page navigation">
         <a href="index.html" aria-current="page">Calculate</a>
         <a href="compare.html">Compare</a>
-        <a href="equipment.html">Equipment</a>
+        <a href="equipment.html">Equipment Analysis</a>
         <a href="energy-costs.html">Cost Analysis</a>
         <a href="advisor.html">Energy Advisor</a>
         <a href="methodology.html">Methodology</a>
@@ -130,10 +130,14 @@
                   <option value="kWh">kWh</option>
                   <option value="MWh" selected>MWh</option>
                   <option value="GWh">GWh</option>
+                  <option value="TWh">TWh</option>
                   <option value="Btu">Btu</option>
+                  <option value="kBtu">kBtu</option>
                   <option value="MMBtu">MMBtu</option>
                   <option value="Quad">Quad</option>
                   <option value="therm">therm</option>
+                  <option value="kcal">kcal</option>
+                  <option value="ton-hr">ton-hr</option>
                   <option value="boe">boe</option>
                   <option value="bbl(oil)">bbl(oil)</option>
                   <option value="scf(natural gas)">scf(natural gas)</option>
@@ -288,7 +292,7 @@
     </main>
 
     <footer class="paper-strip">
-      <div>
+      <div class="footer-dataset">
         <h2>Download the full dataset</h2>
         <p>
           Download the 20,098-record open energy-quality dataset compiled from 9 public sources, ready for Python, R, SQL, or spreadsheets.
@@ -296,13 +300,27 @@
         <p>
           For process, technology, emissions, and economic analysis, use <a href="https://github.com/cdimurro/the-exergy-imperative">The Exergy Imperative</a>.
         </p>
+        <div class="footer-actions">
+          <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+        </div>
         <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
-      <a class="primary-link" href="data/exergy_ledger.parquet" download="exergy_ledger.parquet">Download the dataset</a>
+      <div class="footer-ai-prompt">
+        <h2>Audit your project with AI</h2>
+        <p>
+          Paste this starter prompt into your coding agent to find exergy waste and source-to-task quality matches.
+        </p>
+        <blockquote class="ai-prompt-box" data-ai-prompt>Use the Exergy Factor API (https://exergyfactor.com/api-key.html) to audit my project and give me a breakdown of the top 10 places where efficiency gains can be achieved by making better use of the exergy I'm already paying for and matching the quality of my energy sources to the tasks I have.</blockquote>
+        <div class="footer-actions">
+          <button type="button" class="primary-link ai-prompt-copy-btn" data-copy-ai-prompt>Copy AI prompt</button>
+          <span class="ai-prompt-status" data-ai-prompt-status role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </footer>
 
     <script src="data/reference_examples.js?v=20260824j"></script>
-    <script src="script.js?v=20261214h"></script>
+    <script src="script.js?v=20261215b"></script>
     <script src="calc-suite-bridge.js?v=20261214a"></script>
+    <script src="footer-prompt.js?v=20261215b"></script>
   </body>
 </html>

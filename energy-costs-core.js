@@ -7,11 +7,26 @@
 
   // Exact quantity-and-quality constants. A therm is the US legal therm.
   const MWH_PER_UNIT = {
-    MWh: 1,
+    Wh: 1e-6,
     kWh: 0.001,
-    MMBtu_IT: 0.2930710701722,
-    therm: 105480400 / 3600000000,
+    MWh: 1,
+    GWh: 1000,
+    TWh: 1e6,
+    J: 1 / 3.6e9,
+    kJ: 1 / 3.6e6,
+    MJ: 1 / 3600,
     GJ: 1 / 3.6,
+    TJ: 1000 / 3.6,
+    EJ: 1e9 / 3.6,
+    Btu: 1055.05585262 / 3.6e9,
+    kBtu: 1055.05585262 / 3.6e6,
+    MMBtu_IT: 0.2930710701722,
+    MMBtu: 0.2930710701722,
+    Quad: 1.05505585262e18 / 3.6e9,
+    therm: 105480400 / 3600000000,
+    kcal: 4184 / 3.6e9,
+    "ton-hr": (12000 * 1055.05585262) / 3.6e9,
+    boe: (5.8 * 1.05505585262e9) / 3.6e9,
   };
   // These are volumes, not energies: they need a declared heat content.
   const VOLUME_MULTIPLIER = { "scf(natural gas)": 1, "Mcf(natural gas)": 1000, "MMcf(natural gas)": 1000000 };
@@ -409,11 +424,26 @@
   }
 
   const UNIT_LABELS = {
+    Wh: "Wh",
     kWh: "kWh",
     MWh: "MWh",
-    MMBtu_IT: "MMBtu",
-    therm: "therm",
+    GWh: "GWh",
+    TWh: "TWh",
+    J: "J",
+    kJ: "kJ",
+    MJ: "MJ",
     GJ: "GJ",
+    TJ: "TJ",
+    EJ: "EJ",
+    Btu: "Btu",
+    kBtu: "kBtu",
+    MMBtu_IT: "MMBtu",
+    MMBtu: "MMBtu",
+    Quad: "Quad",
+    therm: "therm",
+    kcal: "kcal",
+    "ton-hr": "ton-hr",
+    boe: "boe",
   };
 
   const FUEL_TYPES = {

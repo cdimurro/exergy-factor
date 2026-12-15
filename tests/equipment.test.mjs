@@ -148,14 +148,41 @@ test("compareOptions computes exact break-even price, purchased ranking, diffs, 
   close(res.ranked[1].diffDelivered, 0.051182125 - 0.035, 1e-7, "delivered diff");
 });
 
-test("equipment.html and energy-costs.html preserve navigation, handoff, and CSP contracts", () => {
+test("equipment.html and energy-costs.html preserve navigation, terminology, units, footer AI prompt, and CSP contracts", () => {
   const eqHtml = fs.readFileSync(path.join(root, "equipment.html"), "utf8");
   const ecHtml = fs.readFileSync(path.join(root, "energy-costs.html"), "utf8");
   const cmpHtml = fs.readFileSync(path.join(root, "compare.html"), "utf8");
+  const idxHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-  assert.match(eqHtml, /<a href="equipment\.html" aria-current="page">Equipment<\/a>/);
-  assert.match(ecHtml, /<a href="equipment\.html">Equipment<\/a>/);
-  assert.match(cmpHtml, /<a href="equipment\.html">Equipment<\/a>/);
+  assert.match(eqHtml, /<a href="equipment\.html" aria-current="page">Equipment Analysis<\/a>/);
+  assert.match(ecHtml, /<a href="equipment\.html">Equipment Analysis<\/a>/);
+  assert.match(cmpHtml, /<a href="equipment\.html">Equipment Analysis<\/a>/);
+  assert.match(eqHtml, /<title>Equipment Analysis \| Exergy Factor<\/title>/);
+  assert.match(ecHtml, /<title>Cost Analysis \| Exergy Factor<\/title>/);
+
+  // Presets removed; expanded end-use services, Energy quantity, Source/Sink temp present
+  assert.doesNotMatch(eqHtml, /scenario-pill/);
+  assert.doesNotMatch(ecHtml, /scenario-pill/);
+  assert.doesNotMatch(ecHtml, /id="usage-qty"/);
+  assert.match(eqHtml, /Energy quantity/);
+  assert.match(eqHtml, /Source temp/);
+  assert.match(eqHtml, /Sink temp/);
+  assert.ok(Object.keys(E.SERVICES).length >= 12, "expanded end-use service catalog");
+
+  // Expanded units available in core and pages
+  for (const u of ["TWh", "kBtu", "kcal", "ton-hr", "boe", "Quad"]) {
+    assert.ok(u in C.MWH_PER_UNIT, "MWH_PER_UNIT includes " + u);
+    assert.match(eqHtml, new RegExp('value="' + u + '"'));
+    assert.match(ecHtml, new RegExp('value="' + u + '"'));
+  }
+
+  // Footer dataset + Copy AI prompt present site-wide
+  for (const html of [idxHtml, cmpHtml, eqHtml, ecHtml]) {
+    assert.match(html, /data-copy-ai-prompt/);
+    assert.match(html, /data-ai-prompt/);
+    assert.match(html, /footer-prompt\.js/);
+  }
+
   assert.match(eqHtml, /id="handoff-to-costs"/);
   assert.match(ecHtml, /id="handoff-to-equipment"/);
   assert.match(ecHtml, /id="cost-table"/);

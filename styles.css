@@ -91,9 +91,9 @@ nav {
   justify-content: flex-end;
   /* Scales with the window: wide screens get real separation between the links
      instead of a tight cluster, and a narrow one still fits before wrapping. */
-  gap: clamp(14px, 2.3vw, 38px);
-  padding-right: clamp(0px, 2vw, 32px);
-  font-size: 1rem;
+  gap: clamp(12px, 1.8vw, 28px);
+  padding-right: clamp(0px, 1.5vw, 24px);
+  font-size: 0.96rem;
 }
 
 nav a {
@@ -1039,11 +1039,16 @@ button,
 .compare-answers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 14px;
+  gap: 14px 40px;
+  padding: 16px 22px;
   border: 1px solid rgba(13, 118, 111, 0.24);
   border-radius: 8px;
   background: #eef8f5;
+}
+
+.compare-answers .answer-item + .answer-item {
+  padding-left: 24px;
+  border-left: 1px solid rgba(13, 118, 111, 0.18);
 }
 
 /* Match the comparison result layout: Exergy Factor, notation, and Total Energy bar. */
@@ -1576,19 +1581,78 @@ button:disabled {
 }
 
 .paper-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: 28px 48px;
   border-top: 1px solid rgba(23, 32, 29, 0.08);
 }
 
 .paper-strip > div {
-  max-width: 780px;
+  max-width: none;
+}
+
+.footer-dataset,
+.footer-ai-prompt {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.footer-dataset p,
+.footer-ai-prompt p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ai-prompt-box {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.ai-prompt-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--teal-deep);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ai-prompt-copy-btn:hover,
+.ai-prompt-copy-btn:focus-visible {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.ai-prompt-status {
+  color: var(--teal-deep);
+  font-size: 0.86rem;
+  font-weight: 650;
 }
 
 .legal-links {
-  margin-top: 10px;
+  margin-top: 6px;
   font-size: 0.86rem;
 }
 
@@ -1739,10 +1803,14 @@ button:disabled {
 }
 
 @media (max-width: 720px) {
-  .site-header,
-  .paper-strip {
+  .site-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .paper-strip {
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
 
   .site-header {
@@ -1848,7 +1916,15 @@ button:disabled {
   .compare-rows,
   .compare-result,
   .compare-answers {
-    padding: 12px;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .compare-answers .answer-item + .answer-item {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid rgba(13, 118, 111, 0.18);
   }
 
   .compare-result-row {

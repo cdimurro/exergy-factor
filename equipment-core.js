@@ -27,7 +27,8 @@
     custom: { fx: 1.0, basis: "Custom energy source" },
   };
 
-  // End-use services keep equipment comparisons apples-to-apples.
+  // End-use services keep equipment comparisons apples-to-apples and supply
+  // sensible starter pairings when selected (no separate Presets bar needed).
   const SERVICES = {
     space_heating: {
       label: "Space heating",
@@ -38,9 +39,29 @@
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
       description: "Warm air or hydronic heat delivered to a building.",
+      defaultOptions: [
+        { fuel: "natural_gas", equipment: "boiler", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "heat_pump", efficiency: 3, efficiencyType: "cop", price: 0.105, unit: "kWh" },
+        { fuel: "electricity", equipment: "electric_resistance", efficiency: 100, efficiencyType: "pct", price: 0.105, unit: "kWh" },
+      ],
+    },
+    radiant_heating: {
+      label: "Radiant floor heating (low temp)",
+      category: "heat",
+      kind: "heat",
+      defaultDeliveryC: 35,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 1,
+      description: "Low-temperature hydronic radiant floor heating.",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "heat_pump", efficiency: 4.2, efficiencyType: "cop", price: 0.105, unit: "kWh" },
+        { fuel: "natural_gas", equipment: "boiler", efficiency: 92, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "electric_resistance", efficiency: 100, efficiencyType: "pct", price: 0.105, unit: "kWh" },
+      ],
     },
     water_heating: {
-      label: "Hot water",
+      label: "Domestic hot water",
       category: "heat",
       kind: "heat",
       defaultDeliveryC: 60,
@@ -48,36 +69,145 @@
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
       description: "Domestic or commercial hot water supply.",
+      defaultOptions: [
+        { fuel: "natural_gas", equipment: "water_heater", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "heat_pump", efficiency: 3.2, efficiencyType: "cop", price: 0.14, unit: "kWh" },
+        { fuel: "electricity", equipment: "water_heater", efficiency: 95, efficiencyType: "pct", price: 0.14, unit: "kWh" },
+      ],
     },
-    process_heat: {
-      label: "Industrial process heat",
+    district_heating: {
+      label: "District heating",
       category: "heat",
       kind: "heat",
-      defaultDeliveryC: 120,
+      defaultDeliveryC: 80,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 10,
+      description: "City or campus hot-water thermal distribution network.",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "heat_pump", efficiency: 2.8, efficiencyType: "cop", price: 0.09, unit: "kWh" },
+        { fuel: "natural_gas", equipment: "boiler", efficiency: 88, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
+        { fuel: "biomass", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
+      ],
+    },
+    process_heat_low: {
+      label: "Process heat — low temp (wash / drying)",
+      category: "heat",
+      kind: "heat",
+      defaultDeliveryC: 90,
       defaultAmbientC: 20,
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
-      description: "Low- to medium-temperature steam or process heating.",
+      description: "Industrial wash water, pasteurization, or low-temperature drying.",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "heat_pump", efficiency: 2.5, efficiencyType: "cop", price: 0.105, unit: "kWh" },
+        { fuel: "natural_gas", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "electric_resistance", efficiency: 98, efficiencyType: "pct", price: 0.105, unit: "kWh" },
+      ],
+    },
+    process_heat: {
+      label: "Process heat — medium temp (steam)",
+      category: "heat",
+      kind: "heat",
+      defaultDeliveryC: 150,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 1,
+      description: "Industrial saturated steam and medium-temperature process heat.",
+      defaultOptions: [
+        { fuel: "natural_gas", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
+        { fuel: "biomass", equipment: "boiler", efficiency: 78, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "electric_resistance", efficiency: 98, efficiencyType: "pct", price: 0.105, unit: "kWh" },
+      ],
+    },
+    process_heat_high: {
+      label: "Process heat — high temp (furnace / kiln)",
+      category: "heat",
+      kind: "heat",
+      defaultDeliveryC: 500,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 1,
+      description: "High-temperature industrial furnace, kiln, or thermal reactor.",
+      defaultOptions: [
+        { fuel: "natural_gas", equipment: "furnace", efficiency: 65, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
+        { fuel: "hydrogen", equipment: "furnace", efficiency: 65, efficiencyType: "pct", price: 90, unit: "MWh" },
+        { fuel: "electricity", equipment: "electric_resistance", efficiency: 90, efficiencyType: "pct", price: 0.09, unit: "kWh" },
+      ],
     },
     cooling: {
-      label: "Cooling / Refrigeration",
+      label: "Space cooling / Air conditioning",
       category: "cooling",
       kind: "cooling",
       defaultDeliveryC: 7,
       defaultAmbientC: 30,
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
-      description: "Chilled water, air conditioning, or cold storage.",
+      description: "Chilled water or building air conditioning.",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "chiller", efficiency: 4.5, efficiencyType: "cop", price: 0.12, unit: "kWh" },
+        { fuel: "electricity", equipment: "chiller", efficiency: 3.0, efficiencyType: "cop", price: 0.12, unit: "kWh" },
+        { fuel: "steam", equipment: "chiller", efficiency: 1.2, efficiencyType: "cop", price: 35, unit: "MWh" },
+      ],
+    },
+    refrigeration: {
+      label: "Refrigeration / Cold storage",
+      category: "cooling",
+      kind: "cooling",
+      defaultDeliveryC: -18,
+      defaultAmbientC: 25,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 1,
+      description: "Commercial freezer or industrial cold-storage cooling.",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "chiller", efficiency: 2.6, efficiencyType: "cop", price: 0.11, unit: "kWh" },
+        { fuel: "electricity", equipment: "chiller", efficiency: 1.8, efficiencyType: "cop", price: 0.11, unit: "kWh" },
+      ],
     },
     transport: {
-      label: "Driving / Mechanical work",
+      label: "Passenger driving (Gas vs EV)",
       category: "work",
       kind: "work",
       defaultDeliveryC: null,
       defaultAmbientC: 20,
       defaultOutputUnit: "kWh",
       defaultOutputQty: 100,
-      description: "Mechanical shaft work at the wheels or drive shaft (fx_out = 1.0).",
+      description: "Mechanical shaft work at the wheels (fx_out = 1.0).",
+      defaultOptions: [
+        { fuel: "gasoline", equipment: "ice_vehicle", efficiency: 28, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
+        { fuel: "gasoline", equipment: "hybrid", efficiency: 40, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
+        { fuel: "electricity", equipment: "ev_drivetrain", efficiency: 88, efficiencyType: "pct", price: 0.15, unit: "kWh" },
+      ],
+    },
+    freight: {
+      label: "Heavy transport / Freight",
+      category: "work",
+      kind: "work",
+      defaultDeliveryC: null,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "kWh",
+      defaultOutputQty: 500,
+      description: "Heavy-duty drivetrain mechanical work (fx_out = 1.0).",
+      defaultOptions: [
+        { fuel: "diesel", equipment: "ice_vehicle", efficiency: 42, efficiencyType: "pct", price: 28, unit: "MMBtu_IT" },
+        { fuel: "hydrogen", equipment: "fuel_cell", efficiency: 52, efficiencyType: "pct", price: 110, unit: "MWh" },
+        { fuel: "electricity", equipment: "ev_drivetrain", efficiency: 88, efficiencyType: "pct", price: 0.14, unit: "kWh" },
+      ],
+    },
+    mechanical_drive: {
+      label: "Industrial shaft work / Motors",
+      category: "work",
+      kind: "work",
+      defaultDeliveryC: null,
+      defaultAmbientC: 20,
+      defaultOutputUnit: "MWh",
+      defaultOutputQty: 1,
+      description: "Pumps, compressors, fans, and industrial shaft drives (fx_out = 1.0).",
+      defaultOptions: [
+        { fuel: "electricity", equipment: "electric_motor", efficiency: 92, efficiencyType: "pct", price: 0.10, unit: "kWh" },
+        { fuel: "natural_gas", equipment: "gas_turbine", efficiency: 36, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
+        { fuel: "diesel", equipment: "generator", efficiency: 38, efficiencyType: "pct", price: 28, unit: "MMBtu_IT" },
+      ],
     },
     power_gen: {
       label: "Power generation",
@@ -88,6 +218,11 @@
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
       description: "Electrical work delivered to the busbar or grid (fx_out = 1.0).",
+      defaultOptions: [
+        { fuel: "natural_gas", equipment: "gas_turbine", efficiency: 38, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
+        { fuel: "natural_gas", equipment: "combined_cycle", efficiency: 58, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
+        { fuel: "hydrogen", equipment: "fuel_cell", efficiency: 55, efficiencyType: "pct", price: 90, unit: "MWh" },
+      ],
     },
     custom: {
       label: "Custom service",
@@ -98,6 +233,7 @@
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
       description: "Specify a custom output Exergy Factor directly.",
+      defaultOptions: null,
     },
   };
 
@@ -277,7 +413,7 @@
     const tOut = finite(deliveryC);
     const tAmb = finite(ambientC);
     if (tOut === null || tAmb === null) {
-      return { fx: null, carnotLimit: null, error: "Enter valid delivery and ambient temperatures.", basis: svc.description };
+      return { fx: null, carnotLimit: null, error: "Enter valid source and sink temperatures.", basis: svc.description };
     }
     const tOutK = tOut + 273.15;
     const tAmbK = tAmb + 273.15;
@@ -286,14 +422,14 @@
     }
     if (svc.kind === "heat") {
       if (tOutK <= tAmbK) {
-        return { fx: null, carnotLimit: null, error: "Delivery temperature must be higher than ambient temperature.", basis: svc.description };
+        return { fx: null, carnotLimit: null, error: "Source temperature must be higher than sink temperature.", basis: svc.description };
       }
       const fx = 1 - tAmbK / tOutK;
       return { fx: fx, carnotLimit: tOutK / (tOutK - tAmbK), error: null, basis: "Carnot heat quality [Th = " + tOut + " °C, T0 = " + tAmb + " °C]" };
     }
     // cooling
     if (tOutK >= tAmbK) {
-      return { fx: null, carnotLimit: null, error: "Cooling temperature must be lower than ambient temperature.", basis: svc.description };
+      return { fx: null, carnotLimit: null, error: "Source temperature must be lower than sink temperature for cooling.", basis: svc.description };
     }
     const fx = tAmbK / tOutK - 1;
     return { fx: fx, carnotLimit: tOutK / (tAmbK - tOutK), error: null, basis: "Carnot cooling quality [Tc = " + tOut + " °C, T0 = " + tAmb + " °C]" };
@@ -352,6 +488,8 @@
         exergyDestroyed: exergyDestroyed,
         exergyEfficiency: exergyEfficiency,
         exergyEfficiencyPct: exergyEfficiency !== null ? exergyEfficiency * 100 : null,
+        accessibleSharePct: usefulSharePct,
+        inaccessibleSharePct: destroyedSharePct,
         usefulSharePct: usefulSharePct,
         destroyedSharePct: destroyedSharePct,
         exceedsCarnot: exceedsCarnot,
@@ -374,7 +512,7 @@
       outputFx: out.fx,
       outputBasis: out.basis,
       carnotLimit: out.carnotLimit,
-      error: out.error || (!(outputQty > 0) ? "Enter a positive target useful output." : null),
+      error: out.error || (!(outputQty > 0) ? "Enter a positive energy quantity." : null),
       options: items,
       ranked: ranked,
       serviceWarning: detectServiceMismatch(cfg.options),

@@ -1,5 +1,5 @@
-/* Energy Cost Analysis page: dynamic fuel-and-equipment cost comparison with
-   ranked breakdown table, semantic bars, break-even price, and optional load. */
+/* Cost Analysis page: dynamic fuel-and-equipment cost comparison with
+   ranked breakdown table, semantic bars, and break-even price solver. */
 (function () {
   "use strict";
 
@@ -12,11 +12,25 @@
   const FUEL_KEYS = Object.keys(C.FUEL_TYPES);
   const EQUIP_KEYS = Object.keys(C.EQUIPMENT_TYPES);
   const PRICE_UNITS = [
+    ["Wh", "Wh"],
     ["kWh", "kWh"],
     ["MWh", "MWh"],
+    ["GWh", "GWh"],
+    ["TWh", "TWh"],
+    ["J", "J"],
+    ["kJ", "kJ"],
+    ["MJ", "MJ"],
+    ["GJ", "GJ"],
+    ["TJ", "TJ"],
+    ["EJ", "EJ"],
+    ["Btu", "Btu"],
+    ["kBtu", "kBtu"],
     ["MMBtu_IT", "MMBtu"],
     ["therm", "therm"],
-    ["GJ", "GJ"],
+    ["Quad", "Quad"],
+    ["kcal", "kcal"],
+    ["ton-hr", "ton-hr"],
+    ["boe", "boe"],
     ["scf(natural gas)", "scf"],
     ["Mcf(natural gas)", "Mcf"],
     ["MMcf(natural gas)", "MMcf"],
@@ -28,11 +42,8 @@
   ];
 
   const state = {
-    presetId: "",
     denominator: "delivered",
     displayUnit: "kWh",
-    usageQty: "",
-    usageUnit: "kWh",
     rows: [],
     lastResult: null,
   };
@@ -44,6 +55,7 @@
   }
 
   function moneyDecimals(value, displayUnit) {
+    if (Math.abs(value) > 0 && Math.abs(value) < 0.01) return 4;
     if (displayUnit === "kWh" || Math.abs(value) < 0.5) return 3;
     return 2;
   }
@@ -81,12 +93,6 @@
     }).join("");
   }
 
-  function renderPresetPills() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-preset") === state.presetId));
-    });
-  }
-
   function renderRows() {
     const form = $("cost-form");
     const canRemove = state.rows.length > 2;
@@ -104,19 +110,19 @@
               "</select>" +
             "</div>" +
             '<div class="field-row">' +
+              '<div class="field-label"><label for="opt-' + idx + '-price">Fuel price</label></div>' +
+              '<div class="input-pair">' +
+                '<input id="opt-' + idx + '-price" data-field="price" type="number" min="0" step="any" inputmode="decimal" value="' + escapeHtml(row.price) + '" aria-label="Option ' + side + ' fuel price" />' +
+                '<select id="opt-' + idx + '-unit" data-field="unit" aria-label="Option ' + side + ' fuel price unit">' +
+                  buildPriceUnitOptionsHtml(row.unit) +
+                "</select>" +
+              "</div>" +
+            "</div>" +
+            '<div class="field-row">' +
               '<div class="field-label"><label for="opt-' + idx + '-equip">Equipment type</label></div>' +
               '<select id="opt-' + idx + '-equip" data-field="equipment" aria-label="Option ' + side + ' equipment type">' +
                 buildEquipmentOptionsHtml(row.fuel, row.equipment) +
               "</select>" +
-            "</div>" +
-            '<div class="field-row">' +
-              '<div class="field-label"><label for="opt-' + idx + '-price">Price</label></div>' +
-              '<div class="input-pair">' +
-                '<input id="opt-' + idx + '-price" data-field="price" type="number" min="0" step="any" inputmode="decimal" value="' + escapeHtml(row.price) + '" aria-label="Option ' + side + ' price" />' +
-                '<select id="opt-' + idx + '-unit" data-field="unit" aria-label="Option ' + side + ' price unit">' +
-                  buildPriceUnitOptionsHtml(row.unit) +
-                "</select>" +
-              "</div>" +
             "</div>" +
             '<div class="field-row">' +
               '<div class="field-label"><label for="opt-' + idx + '-eff">Efficiency</label></div>' +
@@ -148,10 +154,7 @@
   }
 
   function renderCalculator() {
-    const result = C.compareOptions(state.rows, state.displayUnit, {
-      quantity: state.usageQty,
-      unit: state.usageUnit,
-    });
+    const result = C.compareOptions(state.rows, state.displayUnit);
     state.lastResult = result;
 
     const isPurchased = state.denominator === "purchased";
@@ -159,9 +162,7 @@
     const validSet = new Set(activeRanked.map(function (item) { return item.side; }));
     const ordered = activeRanked.concat(result.options.filter(function (item) { return !validSet.has(item.side); }));
     const winnerSide = activeRanked.length >= 2 ? activeRanked[0].side : null;
-    const hasUsage = result.usageMwh !== null;
 
-    // Cross-service notice
     const warn = E.detectServiceMismatch(state.rows);
     const noticeEl = $("cost-warning");
     if (warn) {
@@ -172,7 +173,6 @@
       noticeEl.textContent = "";
     }
 
-    // 1. Always-visible ranked comparison table
     const tableHead =
       "<tr>" +
         '<th scope="col">Option</th>' +
@@ -180,7 +180,6 @@
         '<th scope="col" class="num">Efficiency</th>' +
         '<th scope="col" class="num">Delivered Cost</th>' +
         '<th scope="col" class="num">vs. Lowest</th>' +
-        (hasUsage ? '<th scope="col" class="num">Total (' + escapeHtml(C.formatNumber(result.usageQty, 0) + " " + result.usageUnitLabel) + ")</th>" : "") +
       "</tr>";
 
     const tableBody = ordered.map(function (opt) {
@@ -207,7 +206,6 @@
         }
       }
 
-      const totalVal = isPurchased ? opt.totalPurchased : opt.totalDelivered;
       const compatWarn = !E.isCompatiblePair(opt.fuel, opt.equipment) ? '<span class="warn-badge">Check fuel match</span>' : "";
       const winBadge = isWinner ? '<span class="winner-badge">Lowest</span>' : "";
 
@@ -222,14 +220,12 @@
           '<td class="num">' + escapeHtml(effText) + "</td>" +
           '<td class="num' + (!isPurchased ? " is-primary" : "") + '">' + escapeHtml(delText) + "</td>" +
           '<td class="num">' + diffHtml + "</td>" +
-          (hasUsage ? '<td class="num' + (isWinner ? " is-primary" : "") + '">' + (totalVal !== null ? escapeHtml(C.formatMoney(totalVal)) : "-") + "</td>" : "") +
         "</tr>"
       );
     }).join("");
 
     $("cost-table").innerHTML = "<thead>" + tableHead + "</thead><tbody>" + tableBody + "</tbody>";
 
-    // 2. Sorted, semantic visual bars
     const maxVal = Math.max.apply(null, [0].concat(ordered.map(function (opt) {
       const v = isPurchased ? opt.purchased : opt.delivered;
       return v || 0;
@@ -251,7 +247,6 @@
     }).join("");
     paintBars();
 
-    // 3. Synchronized 2-column Verdict Band (Lowest Cost + Break-Even)
     let conclusion;
     let breakEvenText;
     if (activeRanked.length < 2) {
@@ -269,18 +264,10 @@
       if (diff < 1e-9) {
         conclusion = "The lowest options cost the same on " + basisPhrase + " (" + formatUnitCost(bestVal, result.displayUnit, result.unitLabel) + ").";
       } else {
-        let usageNote = "";
-        if (hasUsage) {
-          const tBest = isPurchased ? best.totalPurchased : best.totalDelivered;
-          const tSec = isPurchased ? second.totalPurchased : second.totalDelivered;
-          if (tBest !== null && tSec !== null) {
-            usageNote = " Saves " + C.formatMoney(tSec - tBest) + " on " + C.formatNumber(result.usageQty, 0) + " " + result.usageUnitLabel + ".";
-          }
-        }
         conclusion = best.label + " is lowest on " + basisPhrase + " (" +
           formatUnitCost(bestVal, result.displayUnit, result.unitLabel) + "), " +
           C.formatNumber(pctSaved, 1) + "% (" +
-          formatUnitCost(diff, result.displayUnit, result.unitLabel) + ") less than " + second.label + "." + usageNote;
+          formatUnitCost(diff, result.displayUnit, result.unitLabel) + ") less than " + second.label + ".";
       }
 
       if (result.breakEven && result.ranked.length >= 2) {
@@ -298,9 +285,9 @@
     $("cost-breakeven").textContent = breakEvenText;
     $("cost-breakdown").innerHTML =
       "<dl>" +
-        "<dt>Energy conversions</dt><dd>1 MWh = 1,000 kWh = 3.6 GJ · 1 MMBtu = 0.293071 MWh · 1 therm = 0.029300 MWh</dd>" +
+        "<dt>Energy conversions</dt><dd>1 MWh = 1,000 kWh = 3.6 GJ · 1 MMBtu = 0.293071 MWh · 1 therm = 0.029300 MWh · 1 ton-hr = 3.51685 kWh</dd>" +
         "<dt>Delivered formula</dt><dd>Delivered cost = Purchased cost per unit / Efficiency ratio (COP or % / 100)</dd>" +
-        "<dt>Break-even formula</dt><dd>Break-even input price = Runner-up delivered cost x Lowest option efficiency ratio</dd>" +
+        "<dt>Break-even formula</dt><dd>Break-even fuel price = Runner-up delivered cost x Lowest option efficiency ratio</dd>" +
       "</dl>";
 
     updateHandoffLink();
@@ -310,9 +297,7 @@
     const link = $("handoff-to-equipment");
     if (!link) return;
     const qs = E.encodeHandoffParams(state.rows, {
-      preset: state.presetId || "",
-      qty: state.usageQty || 1,
-      out_unit: state.usageQty ? state.usageUnit : "MWh",
+      out_unit: state.displayUnit,
     });
     link.setAttribute("href", "equipment.html?" + qs);
   }
@@ -326,40 +311,9 @@
   }
 
   function loadDefaultTwoOptions() {
-    state.presetId = "";
     state.displayUnit = "kWh";
-    state.usageQty = "";
-    state.usageUnit = "kWh";
     state.rows = DEFAULT_ROWS.map(function (r) { return Object.assign({}, r); });
     $("display-unit").value = state.displayUnit;
-    $("usage-qty").value = state.usageQty;
-    $("usage-unit").value = state.usageUnit;
-    renderPresetPills();
-    renderRows();
-    renderCalculator();
-  }
-
-  function loadPreset(presetId) {
-    const preset = E.SCENARIO_PRESETS[presetId] || E.SCENARIO_PRESETS.heating;
-    state.presetId = preset.id;
-    state.displayUnit = preset.displayUnit || "kWh";
-    state.usageQty = preset.usageQty || "";
-    state.usageUnit = preset.usageUnit || "kWh";
-    state.rows = preset.options.map(function (opt) {
-      return {
-        fuel: opt.fuel,
-        equipment: opt.equipment,
-        price: opt.price,
-        unit: opt.unit,
-        heatContent: "",
-        efficiency: opt.efficiency,
-        efficiencyType: opt.efficiencyType,
-      };
-    });
-    $("display-unit").value = state.displayUnit;
-    $("usage-qty").value = state.usageQty;
-    $("usage-unit").value = state.usageUnit;
-    renderPresetPills();
     renderRows();
     renderCalculator();
   }
@@ -367,10 +321,7 @@
   function applyQueryParams() {
     const decoded = E.decodeHandoffParams(window.location.search);
     if (decoded.options.length >= 2) {
-      state.presetId = "";
       if (decoded.displayUnit && (decoded.displayUnit in C.MWH_PER_UNIT)) state.displayUnit = decoded.displayUnit;
-      if (decoded.usageQty !== null && decoded.usageQty !== "") state.usageQty = decoded.usageQty;
-      if (decoded.usageUnit && (decoded.usageUnit in C.MWH_PER_UNIT)) state.usageUnit = decoded.usageUnit;
       state.rows = decoded.options.slice(0, MAX_OPTIONS).map(function (o) {
         const fuel = C.FUEL_TYPES[o.fuel] ? o.fuel : "custom";
         const equipment = C.EQUIPMENT_TYPES[o.equipment] ? o.equipment : "custom";
@@ -388,15 +339,8 @@
         };
       });
       $("display-unit").value = state.displayUnit;
-      $("usage-qty").value = state.usageQty;
-      $("usage-unit").value = state.usageUnit;
-      renderPresetPills();
       renderRows();
       renderCalculator();
-      return true;
-    }
-    if (decoded.preset && E.SCENARIO_PRESETS[decoded.preset]) {
-      loadPreset(decoded.preset);
       return true;
     }
     return false;
@@ -413,7 +357,7 @@
   function copySummary() {
     const r = state.lastResult;
     if (!r) return;
-    const lines = ["Energy Cost Analysis ($/" + r.unitLabel + ")"];
+    const lines = ["Cost Analysis ($/" + r.unitLabel + ")"];
     r.ranked.forEach(function (opt) {
       const eff = opt.efficiencyType === "cop" ? "COP " + C.formatNumber(opt.efficiency, 2) : C.formatNumber(opt.efficiency, 0) + "%";
       lines.push(opt.side + ". " + opt.label + ": Purchased " + formatUnitCost(opt.purchased, r.displayUnit, r.unitLabel) + " | Eff " + eff + " | Delivered " + formatUnitCost(opt.delivered, r.displayUnit, r.unitLabel));
@@ -428,8 +372,6 @@
   function copyLink() {
     const qs = E.encodeHandoffParams(state.rows, {
       unit: state.displayUnit,
-      usage: state.usageQty,
-      usage_unit: state.usageQty ? state.usageUnit : "",
     });
     const url = window.location.origin + window.location.pathname + "?" + qs;
     if (navigator.clipboard) {
@@ -443,18 +385,17 @@
     const cols = [
       { label: "Option", value: "side" },
       { label: "Label", value: "label" },
-      { label: "Input Price", value: "rawPrice" },
-      { label: "Input Unit", value: "unit" },
+      { label: "Fuel Price", value: "rawPrice" },
+      { label: "Fuel Unit", value: "unit" },
       { label: "Efficiency", value: function (o) { return o.efficiencyType === "cop" ? "COP " + o.efficiency : o.efficiency + "%"; } },
       { label: "Purchased ($/" + r.unitLabel + ")", value: "purchased" },
       { label: "Delivered ($/" + r.unitLabel + ")", value: "delivered" },
-      { label: "Total Delivered ($)", value: "totalDelivered" },
     ];
     const blob = new Blob([C.toCsv(r.options, cols)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "energy-cost-analysis.csv";
+    a.download = "cost-analysis.csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -474,10 +415,10 @@
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = "#0a4f4a";
     ctx.font = "700 24px Inter, Arial, sans-serif";
-    ctx.fillText("Exergy Factor — Energy Cost Analysis", 36, 48);
+    ctx.fillText("Exergy Factor — Cost Analysis", 36, 48);
     ctx.fillStyle = "#586761";
     ctx.font = "500 15px Inter, Arial, sans-serif";
-    ctx.fillText("Ranked by delivered cost ($/" + r.unitLabel + ")" + (r.usageMwh ? " · Volume: " + C.formatNumber(r.usageQty, 0) + " " + r.usageUnitLabel : ""), 36, 76);
+    ctx.fillText("Ranked by delivered cost ($/" + r.unitLabel + ")", 36, 76);
 
     const maxDel = Math.max.apply(null, r.ranked.map(function (o) { return o.delivered || 0; }));
     let y = 114;
@@ -512,19 +453,13 @@
     ctx.fillText($("cost-breakeven").textContent.slice(0, 110), 36, height - 24);
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = "energy-cost-analysis.png";
+    a.download = "cost-analysis.png";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   }
 
   function bind() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (btn) {
-      btn.addEventListener("click", function () {
-        loadPreset(btn.getAttribute("data-preset"));
-      });
-    });
-
     $("cost-form").addEventListener("change", function (event) {
       const rowEl = event.target.closest("[data-row-index]");
       if (!rowEl) return;
@@ -532,8 +467,6 @@
       const field = event.target.getAttribute("data-field");
       const row = state.rows[idx];
       if (!row || !field) return;
-      state.presetId = "";
-      renderPresetPills();
 
       if (field === "fuel") {
         row.fuel = event.target.value;
@@ -574,8 +507,6 @@
       const row = state.rows[idx];
       if (!row || !field) return;
       if (field === "price" || field === "efficiency" || field === "heatContent") {
-        state.presetId = "";
-        renderPresetPills();
         row[field] = event.target.value;
         renderCalculator();
       }
@@ -585,16 +516,13 @@
       const btn = event.target.closest("[data-remove]");
       if (!btn || state.rows.length <= 2) return;
       const idx = Number(btn.getAttribute("data-remove"));
-      state.presetId = "";
       state.rows.splice(idx, 1);
-      renderPresetPills();
       renderRows();
       renderCalculator();
     });
 
     $("add-cost-option").addEventListener("click", function () {
       if (state.rows.length >= MAX_OPTIONS) return;
-      state.presetId = "";
       state.rows.push({
         fuel: "electricity",
         equipment: "electric_resistance",
@@ -604,7 +532,6 @@
         efficiency: 100,
         efficiencyType: "pct",
       });
-      renderPresetPills();
       renderRows();
       renderCalculator();
     });
@@ -613,14 +540,6 @@
       state.displayUnit = $("display-unit").value;
       renderCalculator();
     });
-
-    const onUsage = function () {
-      state.usageQty = $("usage-qty").value;
-      state.usageUnit = $("usage-unit").value;
-      renderCalculator();
-    };
-    $("usage-qty").addEventListener("input", onUsage);
-    $("usage-unit").addEventListener("change", onUsage);
 
     $("reset-example").addEventListener("click", loadDefaultTwoOptions);
     Array.prototype.forEach.call(document.querySelectorAll("[data-denominator]"), function (button) {
@@ -643,5 +562,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.EXERGY_FACTOR_ENERGY_COSTS_PAGE = { state: state, renderCalculator: renderCalculator, loadPreset: loadPreset };
+  window.EXERGY_FACTOR_ENERGY_COSTS_PAGE = { state: state, renderCalculator: renderCalculator };
 })();

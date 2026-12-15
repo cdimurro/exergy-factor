@@ -3,6 +3,7 @@ const ENERGY_TO_J = {
   kWh: 3.6e6,
   MWh: 3.6e9,
   GWh: 3.6e12,
+  TWh: 3.6e15,
   J: 1,
   kJ: 1e3,
   MJ: 1e6,
@@ -10,11 +11,14 @@ const ENERGY_TO_J = {
   TJ: 1e12,
   EJ: 1e18,
   Btu: 1055.05585262,
+  kBtu: 1.05505585262e6,
   MMBtu: 1.05505585262e9,
   Quad: 1.05505585262e18,
   // NIST U.S. legal therm. It intentionally differs slightly from 100,000
   // International Table Btu.
   therm: 105480400,
+  kcal: 4184,
+  "ton-hr": 12000 * 1055.05585262,
   // BOE is a carrier-neutral energy-equivalent unit. The fuel-volume shortcuts
   // below use pinned EIA 2026 U.S.-average heating values.
   boe: 5.8 * 1.05505585262e9,
