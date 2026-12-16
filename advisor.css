@@ -290,7 +290,7 @@ body.advisor-page {
 .advisor-stage.is-empty {
   justify-content: flex-start;
   overflow-y: auto;
-  padding-top: clamp(108px, 24vh, 240px);
+  padding-top: clamp(136px, 31vh, 310px);
   padding-bottom: 40px;
 }
 
@@ -1446,7 +1446,7 @@ textarea.composer-input:focus-visible {
   }
 
   .advisor-stage.is-empty {
-    padding-top: clamp(72px, 16vh, 130px);
+    padding-top: clamp(96px, 22vh, 175px);
     padding-bottom: 40px;
   }
 
