@@ -14,7 +14,7 @@
 
   const state = {
     service: "space_heating",
-    deliveryC: 45,
+    deliveryC: 50,
     ambientC: 20,
     customOutputFx: 0.5,
     outputQty: 1,
@@ -164,9 +164,8 @@
     $("equip-results").innerHTML =
       '<div class="equip-result-head">' +
         "<span>Equipment Option</span>" +
-        "<span>Input Needed</span>" +
-        "<span>1st-Law Eff.</span>" +
-        "<span>Exergy Eff.</span>" +
+        "<span>1st-Law Efficiency</span>" +
+        "<span>2nd-Law Efficiency</span>" +
         "<span>Accessible Exergy vs. Inaccessible Anergy</span>" +
       "</div>" +
       displayList.map(function (item) {
@@ -176,9 +175,6 @@
           : (item.efficiencyType === "cop"
             ? "COP " + C.formatNumber(item.efficiency, 2)
             : C.formatNumber(item.efficiency, 0) + "%");
-        const firstLawSub = item.efficiencyType === "cop" && item.firstLawPct !== null
-          ? C.formatNumber(item.firstLawPct, 0) + "% thermal"
-          : "fx_in = " + C.formatNumber(item.fxIn, 2);
         const badges =
           (isBest ? '<span class="winner-badge">Highest efficiency</span>' : "") +
           (item.exceedsCarnot ? '<span class="warn-badge">Exceeds Carnot limit (' + C.formatNumber(item.carnotMaxRatio, 1) + ")</span>" : "") +
@@ -186,10 +182,13 @@
 
         const accW = item.accessibleSharePct !== null ? item.accessibleSharePct.toFixed(1) : "0";
         const inaccW = item.inaccessibleSharePct !== null ? item.inaccessibleSharePct.toFixed(1) : "100";
+        const barTooltip = item.valid
+          ? "Exergy Factor: " + C.formatNumber(result.outputFx, 3) + " · 2nd-law: " + C.formatNumber(item.exergyEfficiency, 3)
+          : "";
         const barHtml = item.valid
           ? (
             '<div class="equip-split-cell">' +
-              '<span class="compare-quality-meter" role="img" aria-label="Accessible Exergy ' + accW + '%, Inaccessible Anergy ' + inaccW + '%">' +
+              '<span class="compare-quality-meter" tabindex="0" role="img" data-tooltip="' + escapeHtml(barTooltip) + '" aria-label="Accessible Exergy ' + accW + '%, Inaccessible Anergy ' + inaccW + '%">' +
                 '<svg class="compare-quality-chart" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">' +
                   '<rect class="compare-quality-track" x="0" y="0" width="100" height="14"></rect>' +
                   '<rect class="compare-quality-accessible" x="0" y="0" width="' + accW + '" height="14"></rect>' +
@@ -211,17 +210,11 @@
               '<div class="equip-option-meta"><span>' + escapeHtml(item.label) + "</span>" +
               badges +
             "</div></div>" +
-            '<div class="equip-num' + (isBest ? " is-best" : "") + '">' +
-              (item.valid ? escapeHtml(formatQty(item.inputRequired) + " " + result.outputUnitLabel) : "-") +
-              (item.valid ? '<span class="equip-num-sub">' + escapeHtml(formatQty(result.outputQty) + " " + result.outputUnitLabel) + " out</span>" : "") +
-            "</div>" +
             '<div class="equip-num">' +
               escapeHtml(firstLawLabel) +
-              '<span class="equip-num-sub">' + escapeHtml(firstLawSub) + "</span>" +
             "</div>" +
             '<div class="equip-num' + (isBest ? " is-best" : "") + '">' +
               (item.valid ? C.formatNumber(item.exergyEfficiencyPct, 1) + "%" : "-") +
-              (item.valid ? '<span class="equip-num-sub">2nd law</span>' : "") +
             "</div>" +
             barHtml +
           "</div>"

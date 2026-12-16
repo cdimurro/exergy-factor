@@ -509,7 +509,6 @@
     options: [
       { key: "a", fuel: "natural_gas", equipment: "boiler", price: 12, unit: "MMBtu_IT", heatContent: "", efficiency: 80, efficiencyType: "pct" },
       { key: "b", fuel: "electricity", equipment: "heat_pump", price: 0.105, unit: "kWh", heatContent: "", efficiency: 3, efficiencyType: "cop" },
-      { key: "c", fuel: "electricity", equipment: "electric_resistance", price: 0.105, unit: "kWh", heatContent: "", efficiency: 100, efficiencyType: "pct" },
     ],
   };
 

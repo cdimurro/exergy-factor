@@ -41,10 +41,11 @@ async function text(page, selector) { return (await page.locator(selector).textC
 test("happy heat cooling custom conversions and keyboard controls remain usable", async () => {
   const { page, context, errors } = await open();
   try {
-    assert.equal(await text(page, "#work-output"), "0.214 MWh");
-    assert.equal(await text(page, "#anergy-output"), "0.786 MWh");
-    assert.equal(await text(page, "#work-pct"), "(21.4%)");
-    assert.equal(await text(page, "#anergy-pct"), "(78.6%)");
+    assert.equal(await text(page, "#work-output"), "0.093 MWh");
+    assert.equal(await text(page, "#anergy-output"), "0.907 MWh");
+    assert.equal(await text(page, "#work-pct"), "(9.3%)");
+    assert.equal(await text(page, "#anergy-pct"), "(90.7%)");
+    assert.equal(await page.locator("#calc-quality-meter").getAttribute("data-tooltip"), "Exergy Factor: 0.093");
     assert.equal(await page.locator("#return-temp, #reverse-mode-toggle, #target-exergy, #match-meter, .costs-context-link").count(), 0);
     assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
     const calcLayout = await page.evaluate(() => {
@@ -73,14 +74,14 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     await page.click("#copy-notation");
     await page.waitForFunction(() => document.querySelector("#copy-status").textContent.trim().length > 0);
     assert.match(await copyStatus.textContent(), /Copied|Copy failed/);
-    assert.equal(await text(page, "#work-output"), "0.214 MWh");
+    assert.equal(await text(page, "#work-output"), "0.093 MWh");
     assert.equal(await page.locator("#notation-output .exergy-notation-main").count(), 1);
     const calcBracketRects = await page.locator("#notation-output .exergy-notation-bracket").evaluate((el) => {
       const range = document.createRange();
       range.selectNodeContents(el);
       return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).length;
     });
-    assert.equal(calcBracketRects, 1, "Calculate bracket [Th = 100 °C, T0 = 20 °C] must stay on one line");
+    assert.equal(calcBracketRects, 1, "Calculate bracket [Th = 50 °C, T0 = 20 °C] must stay on one line");
     await page.fill("#energy-value", "1");
     await page.fill("#source-temp", "80");
     assert.equal(await text(page, "#fx-output"), "0.170");
@@ -123,8 +124,8 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.equal(await page.locator("#energy-form").inputValue(), "heat");
     assert.equal(await page.locator("#energy-value").inputValue(), "1");
     assert.equal(await page.locator("#energy-unit").inputValue(), "MWh");
-    assert.equal(await text(page, "#fx-output"), "0.214");
-    assert.equal(await text(page, "#work-output"), "0.214 MWh");
+    assert.equal(await text(page, "#fx-output"), "0.093");
+    assert.equal(await text(page, "#work-output"), "0.093 MWh");
     await page.goto(`${base}/compare.html`);
     await page.selectOption("#compare-a-preset", "custom");
     await page.fill("#compare-a-quantity", "1");
@@ -389,7 +390,8 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
     assert.deepEqual(layout.headLabels, ["", "Exergy Factor", "Exergy Factor Notation", "Total Energy"]);
     assert.ok(layout.factorRight <= layout.notationLeft + 1, "Exergy Factor must sit to the left of Exergy Factor Notation without overlap");
     assert.equal(await text(page, ".compare-factor-value >> nth=0"), "1.0");
-    assert.equal(await text(page, ".compare-factor-value >> nth=1"), "0.214");
+    assert.equal(await text(page, ".compare-factor-value >> nth=1"), "0.093");
+    assert.equal(await page.locator("#compare-quality-meter-b").getAttribute("data-tooltip"), "Exergy Factor: 0.093");
     const compareWrap = await page.locator("#compare-b-notation").evaluate((el) => {
       const main = el.querySelector(".exergy-notation-main");
       const bracket = el.querySelector(".compare-result-bracket");
@@ -407,12 +409,12 @@ test("compare page keeps inputs uniform, wraps long notations cleanly, and rende
       };
     });
     assert.equal(compareWrap.mainLines, 1);
-    assert.equal(compareWrap.bracketLines, 1, "Compare bracket [Th = 100 °C, T0 = 20 °C] must stay intact on one line");
+    assert.equal(compareWrap.bracketLines, 1, "Compare bracket [Th = 50 °C, T0 = 20 °C] must stay intact on one line");
     assert.equal(compareWrap.sameOrNextLine, true);
-    assert.equal(compareWrap.text, "1 MWh_th, fx = 0.214 [Th = 100 °C, T0 = 20 °C]");
+    assert.equal(compareWrap.text, "1 MWh_th, fx = 0.093 [Th = 50 °C, T0 = 20 °C]");
     assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=0"), "(100.0%)");
-    assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(21.4%)");
-    assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(78.6%)");
+    assert.equal(await text(page, ".compare-quality-pct.is-accessible >> nth=1"), "(9.3%)");
+    assert.equal(await text(page, ".compare-quality-pct.is-anergy >> nth=1"), "(90.7%)");
     const legendLayout = await page.locator(".compare-result-quality").first().evaluate((el) => {
       const meter = el.querySelector(".compare-quality-meter").getBoundingClientRect();
       const stats = [...el.querySelectorAll(".compare-quality-stat")].map((s) => s.getBoundingClientRect());
@@ -447,7 +449,7 @@ test("methodology page exposes direct open dataset download and all suite pages 
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 
-  for (const pageName of ["index.html", "compare.html", "energy-costs.html", "advisor.html", "methodology.html", "api-key.html"]) {
+  for (const pageName of ["index.html", "compare.html", "equipment.html", "energy-costs.html", "advisor.html", "methodology.html", "api-key.html"]) {
     for (const width of [375, 1440]) {
       const { page: p, context: c, errors: errs } = await open(pageName, { width, height: 900 });
       try {
@@ -480,9 +482,8 @@ test("energy cost analysis compares two options across units and keeps missing i
   const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
   try {
     assert.equal(await page.locator("#browse-data").count(), 0);
+    assert.equal(await page.locator("#tab-purchased, #tab-delivered").count(), 0);
     assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
-    assert.equal(await text(page, "#tab-delivered"), "Useful energy delivered");
-    assert.equal(await page.locator("#tab-delivered").getAttribute("aria-selected"), "true");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
     const costsHeadLayout = await page.evaluate(() => {
       const head = document.querySelector(".costs-card-head").getBoundingClientRect();
@@ -499,82 +500,89 @@ test("energy cost analysis compares two options across units and keeps missing i
     assert.ok(Math.abs(costsHeadLayout.h2Center - costsHeadLayout.headCenter) <= 2, "Energy Cost Analysis heading should be centered");
     assert.ok(costsHeadLayout.btnRightDiff <= 2, "Reset button should align to the right edge of the cost card header");
     assert.ok(costsHeadLayout.h2Right <= costsHeadLayout.btnLeft, "Reset button must not overlap Energy Cost Analysis heading");
-    assert.equal(await text(page, ".costs-details summary"), "View Assumptions");
-    assert.match(await text(page, ".intro p:not(.eyebrow)"), /Compare two fuel and equipment pairs/);
+    assert.equal(await text(page, ".costs-details summary"), "Unit Conversions & Formulas");
+    assert.match(await text(page, ".intro p.speakable"), /Purchased fuel prices can flip/);
+    const unitSelectWidth = await page.locator("#opt-0-unit").evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    assert.ok(unitSelectWidth >= 100, `expected widened Cost Analysis unit box >= 100px for MMBtu, got ${unitSelectWidth}px`);
+    const dividerBorder = await page.locator(".compare-answers .answer-item + .answer-item").evaluate((el) => getComputedStyle(el).borderLeftWidth);
+    assert.equal(dividerBorder, "0px", "expected no vertical divider line between .compare-answers items");
     assert.equal(await page.locator(".costs-option-row").count(), 2);
-    assert.equal(await page.locator("#opt-c-fuel").count(), 0);
-    const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-row")].map(row => ({
-      label: row.querySelector(".costs-bar-label").textContent,
-      value: row.querySelector(".costs-bar-value").textContent,
+    assert.equal(await page.locator("#opt-2-fuel").count(), 0);
+    const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-group")].map(group => ({
+      label: group.querySelector(".costs-bar-group-title").textContent.replace(/(Lowest cost|Most efficient)/g, "").trim(),
+      purchased: group.querySelector(".costs-bar-row.is-purchased .costs-bar-value").textContent,
+      delivered: group.querySelector(".costs-bar-row.is-delivered .costs-bar-value").textContent,
     })));
+    const bySide = (list, side) => list.find((item) => item.label.startsWith(side + " · "));
     let bars = await values();
     assert.deepEqual(bars.map(bar => bar.label), [
-      "Natural gas · Boiler",
-      "Electricity · Heat pump",
+      "B · Electricity · Heat pump",
+      "A · Natural gas · Boiler",
     ]);
-    assert.equal(bars[0].value, "$0.051/kWh");
-    assert.equal(bars[1].value, "$0.035/kWh");
-    assert.match(await text(page, "#cost-conclusion"), /Electricity · Heat pump is lowest/);
+    assert.equal(bySide(bars, "A").purchased, "$0.041/kWh");
+    assert.equal(bySide(bars, "A").delivered, "$0.051/kWh");
+    assert.equal(bySide(bars, "B").purchased, "$0.105/kWh");
+    assert.equal(bySide(bars, "B").delivered, "$0.035/kWh");
+    assert.match(await text(page, "#cost-conclusion"), /Electricity · Heat pump \(\$0\.035\/kWh delivered\)/);
+    assert.match(await text(page, "#cost-most-efficient"), /Electricity · Heat pump \(COP 3\.00\)/);
 
-    // Switch output unit to MWh and check both tabs.
+    // Switch output unit to MWh and check both purchased and useful delivered values.
     await page.selectOption("#display-unit", "MWh");
     bars = await values();
-    assert.equal(bars[0].value, "$51.18/MWh");
-    assert.equal(bars[1].value, "$35.00/MWh");
+    assert.equal(bySide(bars, "A").purchased, "$40.95/MWh");
+    assert.equal(bySide(bars, "A").delivered, "$51.18/MWh");
+    assert.equal(bySide(bars, "B").purchased, "$105.00/MWh");
+    assert.equal(bySide(bars, "B").delivered, "$35.00/MWh");
 
-    await page.click("#tab-purchased");
+    // Clearing efficiency keeps the purchased price and withholds delivered cost without placeholder text.
+    await page.fill("#opt-0-eff", "");
     bars = await values();
-    assert.equal(bars[0].value, "$40.95/MWh");
-    assert.equal(bars[1].value, "$105.00/MWh");
-
-    // Clearing efficiency keeps the purchased price and withholds delivered cost.
-    await page.click("#tab-delivered");
-    await page.fill("#opt-a-eff", "");
-    bars = await values();
-    assert.equal(bars[0].value, "Need efficiency");
-    await page.fill("#opt-a-eff", "80");
+    assert.equal(bySide(bars, "A").purchased, "$40.95/MWh");
+    assert.equal(bySide(bars, "A").delivered, "-");
+    await page.fill("#opt-0-eff", "80");
 
     // A gas volume without heat content asks for it.
-    await page.selectOption("#opt-a-unit", "scf(natural gas)");
-    assert.equal(await page.locator("#opt-a-heat-row").isVisible(), true);
+    await page.selectOption("#opt-0-unit", "scf(natural gas)");
+    assert.equal(await page.locator("#opt-0-heat-row").isVisible(), true);
     bars = await values();
-    assert.equal(bars[0].value, "Need heat content");
-    await page.fill("#opt-a-heat", "1036");
-    assert.notEqual((await values())[0].value, "Need heat content");
+    assert.equal(bySide(bars, "A").purchased, "-");
+    assert.equal(bySide(bars, "A").delivered, "-");
+    await page.fill("#opt-0-heat", "1036");
+    assert.notEqual(bySide(await values(), "A").delivered, "-");
 
     // Fuel and equipment dropdowns work and prefill efficiency automatically.
-    await page.selectOption("#opt-b-fuel", "gasoline");
-    await page.selectOption("#opt-b-equip", "ice_vehicle");
-    assert.equal(await page.locator("#opt-b-eff").inputValue(), "28");
-    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "pct");
-    await page.selectOption("#opt-b-fuel", "propane");
-    await page.selectOption("#opt-b-equip", "furnace");
-    assert.equal(await page.locator("#opt-b-eff").inputValue(), "85");
-    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "pct");
-    await page.selectOption("#opt-b-equip", "heat_pump");
-    assert.equal(await page.locator("#opt-b-eff").inputValue(), "3");
-    assert.equal(await page.locator("#opt-b-eff-type").inputValue(), "cop");
+    await page.selectOption("#opt-1-fuel", "gasoline");
+    await page.selectOption("#opt-1-equip", "ice_vehicle");
+    assert.equal(await page.locator("#opt-1-eff").inputValue(), "28");
+    assert.equal(await page.locator("#opt-1-eff-type").inputValue(), "pct");
+    await page.selectOption("#opt-1-fuel", "propane");
+    await page.selectOption("#opt-1-equip", "furnace");
+    assert.equal(await page.locator("#opt-1-eff").inputValue(), "85");
+    assert.equal(await page.locator("#opt-1-eff-type").inputValue(), "pct");
+    await page.selectOption("#opt-1-equip", "heat_pump");
+    assert.equal(await page.locator("#opt-1-eff").inputValue(), "3");
+    assert.equal(await page.locator("#opt-1-eff-type").inputValue(), "cop");
     bars = await values();
-    assert.equal(bars[1].label, "Propane · Heat pump");
+    assert.equal(bySide(bars, "B").label, "B · Propane · Heat pump");
 
-    await page.selectOption("#opt-b-fuel", "methanol");
-    await page.selectOption("#opt-b-equip", "boiler");
+    await page.selectOption("#opt-1-fuel", "methanol");
+    await page.selectOption("#opt-1-equip", "boiler");
     bars = await values();
-    assert.equal(bars[1].label, "Methanol · Boiler");
-    await page.selectOption("#opt-b-fuel", "ammonia");
-    assert.equal((await values())[1].label, "Ammonia · Boiler");
-    await page.selectOption("#opt-b-fuel", "syngas");
-    assert.equal((await values())[1].label, "Syngas · Boiler");
-    await page.selectOption("#opt-b-fuel", "bunker_fuel");
-    assert.equal((await values())[1].label, "Bunker fuel · Boiler");
-    await page.selectOption("#opt-b-fuel", "district_heat");
-    assert.equal((await values())[1].label, "Heat · Boiler");
+    assert.equal(bySide(bars, "B").label, "B · Methanol · Boiler");
+    await page.selectOption("#opt-1-fuel", "ammonia");
+    assert.equal(bySide(await values(), "B").label, "B · Ammonia · Boiler");
+    await page.selectOption("#opt-1-fuel", "syngas");
+    assert.equal(bySide(await values(), "B").label, "B · Syngas · Boiler");
+    await page.selectOption("#opt-1-fuel", "bunker_fuel");
+    assert.equal(bySide(await values(), "B").label, "B · Bunker fuel · Boiler");
+    await page.selectOption("#opt-1-fuel", "district_heat");
+    assert.equal(bySide(await values(), "B").label, "B · Heat · Boiler");
 
     // Reset restores defaults.
     await page.click("#reset-example");
     bars = await values();
-    assert.equal(bars[0].label, "Natural gas · Boiler");
-    assert.equal(bars[1].value, "$0.035/kWh");
+    assert.equal(bySide(bars, "A").label, "A · Natural gas · Boiler");
+    assert.equal(bySide(bars, "B").delivered, "$0.035/kWh");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -763,4 +771,20 @@ test("energy cost analysis page fits phone and desktop without horizontal overfl
       assert.deepEqual(errors, [], pageName + " @ " + viewport.width + ": " + errors.join("; "));
     } finally { await context.close(); }
   }
+});
+
+test("equipment analysis defaults to 2 options at 50 C, omits Input Needed, and exposes exergy factor bar tooltips", async () => {
+  const { page, context, errors } = await open("equipment.html", { width: 1440, height: 900 });
+  try {
+    assert.equal(await page.locator("#equip-delivery-c").inputValue(), "50");
+    assert.equal(await page.locator(".equip-row").count(), 2);
+    const headers = await page.evaluate(() => [...document.querySelectorAll("#equip-results .equip-result-head > span")].map((s) => s.textContent.trim()));
+    assert.deepEqual(headers, ["Equipment Option", "1st-Law Efficiency", "2nd-Law Efficiency", "Accessible Exergy vs. Inaccessible Anergy"]);
+    const resultsText = await text(page, "#equip-results");
+    assert.doesNotMatch(resultsText, /fx_in|thermal|Input Needed/i);
+    const meterTooltips = await page.evaluate(() => [...document.querySelectorAll("#equip-results .compare-quality-meter")].map((m) => m.getAttribute("data-tooltip")));
+    assert.equal(meterTooltips.length, 2);
+    assert.ok(meterTooltips.every((t) => /^Exergy Factor:\s+\d/.test(t || "")));
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

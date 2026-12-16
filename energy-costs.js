@@ -42,7 +42,6 @@
   ];
 
   const state = {
-    denominator: "delivered",
     displayUnit: "kWh",
     rows: [],
     lastResult: null,
@@ -134,9 +133,9 @@
                 "</select>" +
               "</div>" +
             "</div>" +
-            '<div class="field-row costs-heat-row"' + (isVol ? "" : " hidden") + ">" +
+            '<div id="opt-' + idx + '-heat-row" class="field-row costs-heat-row"' + (isVol ? "" : " hidden") + ">" +
               '<div class="field-label"><label for="opt-' + idx + '-heat">Heat content (Btu/scf)</label></div>' +
-              '<input id="opt-' + idx + '-heat" data-field="heatContent" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1036" value="' + escapeHtml(row.heatContent || "") + '" aria-label="Option ' + side + ' heat content" />' +
+              '<input id="opt-' + idx + '-heat" data-field="heatContent" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter Btu/scf (e.g. 1036)" value="' + escapeHtml(row.heatContent || "") + '" aria-label="Option ' + side + ' heat content" />' +
             "</div>" +
           "</div>" +
           '<button type="button" class="row-remove-btn costs-row-remove" data-remove="' + idx + '" aria-label="Remove option ' + side + '"' + (canRemove ? "" : " disabled") + ">Remove</button>" +
@@ -153,15 +152,30 @@
     });
   }
 
+  function formatEff(opt) {
+    if (opt.efficiency === null || opt.efficiency === undefined) return "-";
+    return opt.efficiencyType === "cop"
+      ? "COP " + C.formatNumber(opt.efficiency, 2)
+      : C.formatNumber(opt.efficiency, 0) + "%";
+  }
+
   function renderCalculator() {
     const result = C.compareOptions(state.rows, state.displayUnit);
     state.lastResult = result;
 
-    const isPurchased = state.denominator === "purchased";
-    const activeRanked = isPurchased ? result.rankedPurchased : result.ranked;
+    const activeRanked = result.ranked;
+    const effRanked = result.options
+      .filter(function (item) { return item.efficiencyRatio !== null && item.efficiencyRatio > 0; })
+      .slice()
+      .sort(function (a, b) { return b.efficiencyRatio - a.efficiencyRatio; });
     const validSet = new Set(activeRanked.map(function (item) { return item.side; }));
     const ordered = activeRanked.concat(result.options.filter(function (item) { return !validSet.has(item.side); }));
-    const winnerSide = activeRanked.length >= 2 ? activeRanked[0].side : null;
+    const winnerSide = activeRanked.length >= 2 && (activeRanked[1].delivered - activeRanked[0].delivered) > 1e-9
+      ? activeRanked[0].side
+      : (activeRanked.length >= 2 ? activeRanked[0].side : null);
+    const mostEffSide = effRanked.length >= 2 && (effRanked[0].efficiencyRatio - effRanked[1].efficiencyRatio) > 1e-9
+      ? effRanked[0].side
+      : null;
 
     const warn = E.detectServiceMismatch(state.rows);
     const noticeEl = $("cost-warning");
@@ -173,52 +187,53 @@
       noticeEl.textContent = "";
     }
 
+    const unitLabel = result.unitLabel;
     const tableHead =
       "<tr>" +
         '<th scope="col">Option</th>' +
-        '<th scope="col" class="num">Purchased</th>' +
+        '<th scope="col" class="num">Purchased ($/' + escapeHtml(unitLabel) + ")</th>" +
         '<th scope="col" class="num">Efficiency</th>' +
-        '<th scope="col" class="num">Delivered Cost</th>' +
-        '<th scope="col" class="num">vs. Lowest</th>' +
+        '<th scope="col" class="num">Useful Delivered ($/' + escapeHtml(unitLabel) + ")</th>" +
+        '<th scope="col" class="num">vs. Lowest Delivered</th>' +
       "</tr>";
 
     const tableBody = ordered.map(function (opt) {
       const isWinner = winnerSide !== null && opt.side === winnerSide;
-      const effText = opt.efficiency === null
-        ? "-"
-        : (opt.efficiencyType === "cop" ? "COP " + C.formatNumber(opt.efficiency, 2) : C.formatNumber(opt.efficiency, 0) + "%");
+      const isMostEff = mostEffSide !== null && opt.side === mostEffSide;
+      const effText = formatEff(opt);
       const purText = opt.purchased === null
-        ? (opt.inputReason || "Need price")
-        : formatUnitCost(opt.purchased, result.displayUnit, result.unitLabel);
+        ? "-"
+        : formatUnitCost(opt.purchased, result.displayUnit, unitLabel);
       const delText = opt.delivered === null
-        ? (opt.reason || "Need efficiency")
-        : formatUnitCost(opt.delivered, result.displayUnit, result.unitLabel);
+        ? "-"
+        : formatUnitCost(opt.delivered, result.displayUnit, unitLabel);
 
-      const diffVal = isPurchased ? opt.diffPurchased : opt.diffDelivered;
-      const pctVal = isPurchased ? opt.pctAbovePurchased : opt.pctAboveDelivered;
+      const diffVal = opt.diffDelivered;
+      const pctVal = opt.pctAboveDelivered;
       let diffHtml = "-";
       if (diffVal !== null) {
         if (Math.abs(diffVal) < 1e-9) {
-          diffHtml = "Baseline";
+          diffHtml = "Lowest";
         } else {
-          diffHtml = "+" + escapeHtml(formatUnitCost(diffVal, result.displayUnit, result.unitLabel)) +
+          diffHtml = "+" + escapeHtml(formatUnitCost(diffVal, result.displayUnit, unitLabel)) +
             ' <span class="costs-diff-sub">(+' + C.formatNumber(pctVal, 0) + "%)</span>";
         }
       }
 
       const compatWarn = !E.isCompatiblePair(opt.fuel, opt.equipment) ? '<span class="warn-badge">Check fuel match</span>' : "";
-      const winBadge = isWinner ? '<span class="winner-badge">Lowest</span>' : "";
+      const winBadge = isWinner ? '<span class="winner-badge">Lowest cost</span>' : "";
+      const effBadge = isMostEff ? '<span class="eff-badge">Most efficient</span>' : "";
 
       return (
         '<tr class="' + (isWinner ? "is-winner" : "") + '">' +
           '<td><div class="costs-option-cell">' +
             '<span class="compare-side-label" aria-hidden="true">' + escapeHtml(opt.side) + "</span>" +
             '<div class="costs-option-meta"><span>' + escapeHtml(opt.label) + "</span>" +
-            winBadge + compatWarn +
+            winBadge + effBadge + compatWarn +
           "</div></div></td>" +
-          '<td class="num' + (isPurchased ? " is-primary" : "") + '">' + escapeHtml(purText) + "</td>" +
+          '<td class="num">' + escapeHtml(purText) + "</td>" +
           '<td class="num">' + escapeHtml(effText) + "</td>" +
-          '<td class="num' + (!isPurchased ? " is-primary" : "") + '">' + escapeHtml(delText) + "</td>" +
+          '<td class="num is-primary">' + escapeHtml(delText) + "</td>" +
           '<td class="num">' + diffHtml + "</td>" +
         "</tr>"
       );
@@ -226,67 +241,92 @@
 
     $("cost-table").innerHTML = "<thead>" + tableHead + "</thead><tbody>" + tableBody + "</tbody>";
 
-    const maxVal = Math.max.apply(null, [0].concat(ordered.map(function (opt) {
-      const v = isPurchased ? opt.purchased : opt.delivered;
-      return v || 0;
-    })));
+    const maxVal = Math.max.apply(null, [0].concat(ordered.reduce(function (acc, opt) {
+      if (opt.purchased !== null) acc.push(opt.purchased);
+      if (opt.delivered !== null) acc.push(opt.delivered);
+      return acc;
+    }, [])));
 
     $("cost-bars").innerHTML = ordered.map(function (opt) {
-      const raw = isPurchased ? opt.purchased : opt.delivered;
-      const reason = isPurchased ? (opt.inputReason || "Need price") : (opt.reason || "No result");
-      const display = raw === null ? reason : formatUnitCost(raw, result.displayUnit, result.unitLabel);
-      const fillPct = raw !== null && maxVal > 0 ? Math.max(Math.min(raw / maxVal, 1) * 100, 0).toFixed(2) : "0";
-      const cls = winnerSide !== null && opt.side === winnerSide ? " is-winner" : (winnerSide !== null ? " is-costly" : "");
+      const isWinner = winnerSide !== null && opt.side === winnerSide;
+      const isMostEff = mostEffSide !== null && opt.side === mostEffSide;
+      const purDisplay = opt.purchased === null ? "-" : formatUnitCost(opt.purchased, result.displayUnit, unitLabel);
+      const delDisplay = opt.delivered === null ? "-" : formatUnitCost(opt.delivered, result.displayUnit, unitLabel);
+      const purFill = opt.purchased !== null && maxVal > 0 ? Math.max(Math.min(opt.purchased / maxVal, 1) * 100, 0).toFixed(2) : "0";
+      const delFill = opt.delivered !== null && maxVal > 0 ? Math.max(Math.min(opt.delivered / maxVal, 1) * 100, 0).toFixed(2) : "0";
+      const badges =
+        (isWinner ? '<span class="winner-badge">Lowest cost</span>' : "") +
+        (isMostEff ? '<span class="eff-badge">Most efficient</span>' : "");
       return (
-        '<div class="costs-bar-row' + cls + '" data-fill="' + fillPct + '">' +
-          '<span class="costs-bar-label">' + escapeHtml(opt.side + " · " + opt.label) + "</span>" +
-          '<span class="costs-bar-track"><span class="costs-bar-fill"></span></span>' +
-          '<span class="costs-bar-value">' + escapeHtml(display) + "</span>" +
+        '<div class="costs-bar-group">' +
+          '<div class="costs-bar-group-head">' +
+            '<span class="costs-bar-group-title">' + escapeHtml(opt.side + " · " + opt.label) + badges + "</span>" +
+            '<span class="costs-bar-eff">Efficiency: ' + escapeHtml(formatEff(opt)) + "</span>" +
+          "</div>" +
+          '<div class="costs-bar-row is-purchased" data-fill="' + purFill + '">' +
+            '<span class="costs-bar-label">Purchased ($/' + escapeHtml(unitLabel) + ")</span>" +
+            '<span class="costs-bar-track"><span class="costs-bar-fill"></span></span>' +
+            '<span class="costs-bar-value">' + escapeHtml(purDisplay) + "</span>" +
+          "</div>" +
+          '<div class="costs-bar-row is-delivered' + (isWinner ? " is-winner" : "") + '" data-fill="' + delFill + '">' +
+            '<span class="costs-bar-label">Useful delivered ($/' + escapeHtml(unitLabel) + ")</span>" +
+            '<span class="costs-bar-track"><span class="costs-bar-fill"></span></span>' +
+            '<span class="costs-bar-value">' + escapeHtml(delDisplay) + "</span>" +
+          "</div>" +
         "</div>"
       );
     }).join("");
     paintBars();
 
     let conclusion;
-    let breakEvenText;
+    let mostEfficientText;
+    let breakEvenText = "";
     if (activeRanked.length < 2) {
       conclusion = "Enter prices and efficiencies for at least two options to compare.";
-      breakEvenText = "Enter two valid options to calculate the break-even price.";
     } else {
       const best = activeRanked[0];
       const second = activeRanked[1];
-      const bestVal = isPurchased ? best.purchased : best.delivered;
-      const secondVal = isPurchased ? second.purchased : second.delivered;
-      const diff = secondVal - bestVal;
-      const pctSaved = secondVal > 0 ? (diff / secondVal) * 100 : 0;
-      const basisPhrase = isPurchased ? "purchased energy price (before efficiency)" : "delivered cost";
+      const diff = second.delivered - best.delivered;
+      const pctSaved = second.delivered > 0 ? (diff / second.delivered) * 100 : 0;
 
       if (diff < 1e-9) {
-        conclusion = "The lowest options cost the same on " + basisPhrase + " (" + formatUnitCost(bestVal, result.displayUnit, result.unitLabel) + ").";
+        conclusion = "The lowest options tie on useful delivered cost (" + formatUnitCost(best.delivered, result.displayUnit, unitLabel) + ").";
       } else {
-        conclusion = best.label + " is lowest on " + basisPhrase + " (" +
-          formatUnitCost(bestVal, result.displayUnit, result.unitLabel) + "), " +
+        conclusion = best.label + " (" +
+          formatUnitCost(best.delivered, result.displayUnit, unitLabel) + " delivered), " +
           C.formatNumber(pctSaved, 1) + "% (" +
-          formatUnitCost(diff, result.displayUnit, result.unitLabel) + ") less than " + second.label + ".";
+          formatUnitCost(diff, result.displayUnit, unitLabel) + ") less than " + second.label + ".";
       }
 
-      if (result.breakEven && result.ranked.length >= 2) {
+      if (result.breakEven) {
         const be = result.breakEven;
-        const winDel = result.ranked[0];
-        const runDel = result.ranked[1];
         const beFmt = formatUnitCost(be.price, be.unit, be.unitLabel);
         const curFmt = formatUnitCost(be.currentPrice, be.unit, be.unitLabel);
-        breakEvenText = winDel.label + " stays cheaper than " + runDel.label + " up to " + beFmt + " (currently " + curFmt + ").";
-      } else {
-        breakEvenText = "Enter efficiencies for at least two options to solve break-even price.";
+        breakEvenText = "Break-even fuel price: " + best.label + " stays cheaper than " + second.label + " up to " + beFmt + " (currently " + curFmt + ").";
       }
     }
+
+    if (effRanked.length < 2) {
+      mostEfficientText = "Enter efficiencies for at least two options to compare.";
+    } else {
+      const bestEff = effRanked[0];
+      const secondEff = effRanked[1];
+      const ratio = bestEff.efficiencyRatio / secondEff.efficiencyRatio;
+      if (Math.abs(bestEff.efficiencyRatio - secondEff.efficiencyRatio) < 1e-9) {
+        mostEfficientText = "Compared options match at " + formatEff(bestEff) + " conversion efficiency.";
+      } else {
+        mostEfficientText = bestEff.label + " (" + formatEff(bestEff) + "), " +
+          C.formatNumber(ratio, 2) + "x higher than " + secondEff.label + " (" + formatEff(secondEff) + ").";
+      }
+    }
+
     $("cost-conclusion").textContent = conclusion;
+    $("cost-most-efficient").textContent = mostEfficientText;
     $("cost-breakeven").textContent = breakEvenText;
     $("cost-breakdown").innerHTML =
       "<dl>" +
         "<dt>Energy conversions</dt><dd>1 MWh = 1,000 kWh = 3.6 GJ · 1 MMBtu = 0.293071 MWh · 1 therm = 0.029300 MWh · 1 ton-hr = 3.51685 kWh</dd>" +
-        "<dt>Delivered formula</dt><dd>Delivered cost = Purchased cost per unit / Efficiency ratio (COP or % / 100)</dd>" +
+        "<dt>Delivered formula</dt><dd>Useful delivered cost = Purchased cost per unit / Efficiency ratio (COP or % / 100)</dd>" +
         "<dt>Break-even formula</dt><dd>Break-even fuel price = Runner-up delivered cost x Lowest option efficiency ratio</dd>" +
       "</dl>";
 
@@ -300,14 +340,6 @@
       out_unit: state.displayUnit,
     });
     link.setAttribute("href", "equipment.html?" + qs);
-  }
-
-  function setDenominator(next) {
-    state.denominator = next;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-denominator]"), function (button) {
-      button.setAttribute("aria-selected", String(button.getAttribute("data-denominator") === next));
-    });
-    renderCalculator();
   }
 
   function loadDefaultTwoOptions() {
@@ -362,8 +394,9 @@
       const eff = opt.efficiencyType === "cop" ? "COP " + C.formatNumber(opt.efficiency, 2) : C.formatNumber(opt.efficiency, 0) + "%";
       lines.push(opt.side + ". " + opt.label + ": Purchased " + formatUnitCost(opt.purchased, r.displayUnit, r.unitLabel) + " | Eff " + eff + " | Delivered " + formatUnitCost(opt.delivered, r.displayUnit, r.unitLabel));
     });
-    lines.push($("cost-conclusion").textContent);
-    lines.push($("cost-breakeven").textContent);
+    lines.push("Lowest Cost Option: " + $("cost-conclusion").textContent);
+    lines.push("Most Efficient Option: " + $("cost-most-efficient").textContent);
+    if ($("cost-breakeven").textContent) lines.push($("cost-breakeven").textContent);
     if (navigator.clipboard) {
       navigator.clipboard.writeText(lines.join("\n")).then(function () { showStatus("Summary copied."); });
     }
@@ -542,9 +575,6 @@
     });
 
     $("reset-example").addEventListener("click", loadDefaultTwoOptions);
-    Array.prototype.forEach.call(document.querySelectorAll("[data-denominator]"), function (button) {
-      button.addEventListener("click", function () { setDenominator(button.getAttribute("data-denominator")); });
-    });
 
     $("cost-copy-summary").addEventListener("click", copySummary);
     $("cost-copy-link").addEventListener("click", copyLink);

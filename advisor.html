@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-d3Ss3oLN1X/RQKl7da1hqaPfJiVklOn+PlO4zdXGDJg='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-BU7aLDYogRSqMnvEqh5UcvDcmW8IzmrDLRAIZZb48Dc='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Energy Advisor | Exergy Factor</title>
@@ -12,7 +12,7 @@
     />
     <link rel="canonical" href="https://exergyfactor.com/advisor.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215b" />
+    <link rel="stylesheet" href="styles.css?v=20261215c" />
     <link rel="stylesheet" href="advisor.css?v=20261215a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
@@ -26,11 +26,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ExergyLab" />
     <meta name="twitter:title" content="Energy Advisor | Exergy Factor" />
     <meta name="twitter:description" content="Chat with an AI Energy Advisor powered by Exergy Lab with native thermodynamic, economic, and dataset tools." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/advisor.html#webpage","url":"https://exergyfactor.com/advisor.html","name":"Energy Advisor | Exergy Factor","description":"Chat with an AI Energy Advisor powered by Exergy Lab with native thermodynamic, economic, and dataset tools.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Energy Advisor | Exergy Factor","item":"https://exergyfactor.com/advisor.html"}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/advisor.html#webpage","url":"https://exergyfactor.com/advisor.html","name":"Energy Advisor | Exergy Factor","description":"Chat with an AI Energy Advisor powered by Exergy Lab with native thermodynamic, economic, and dataset tools.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/advisor.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/advisor.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Energy Advisor | Exergy Factor","item":"https://exergyfactor.com/advisor.html"}]},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor by Exergy Lab","alternateName":["Exergy Factor","fx calculator"],"url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://exergyfactor.com/social-preview.png","publisher":{"@id":"https://exergy-lab.com/#organization"}}]}</script>
   </head>
   <body class="advisor-page">
     <header class="site-header">
@@ -68,6 +69,7 @@
       </aside>
 
       <main class="advisor-main">
+        <p class="visually-hidden speakable">Chat with an AI Energy Advisor powered by Exergy Lab with native thermodynamic, economic, and dataset tools.</p>
         <div class="advisor-topbar">
           <button
             type="button"

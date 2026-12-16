@@ -973,7 +973,7 @@ function renderCompare() {
           </div>
           <div class="compare-result-notation" id="compare-${row.side.toLowerCase()}-notation"><span class="exergy-notation-main">${format(row.reportQuantity, 4)} ${row.displayUnit}, fx = ${factorLabel}</span>${bracket ? ` <span class="compare-result-bracket">${bracket.trim()}</span>` : ""}</div>
           <div class="compare-result-quality" data-label="Total Energy">
-            <div class="compare-quality-meter" id="compare-quality-meter-${row.side.toLowerCase()}" role="img" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
+            <div class="compare-quality-meter" id="compare-quality-meter-${row.side.toLowerCase()}" tabindex="0" role="img" data-tooltip="Exergy Factor: ${factorLabel}" aria-label="Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}">
               <svg class="compare-quality-chart" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <rect class="compare-quality-track" x="0" y="0" width="100" height="14"></rect>
                 <rect class="compare-quality-accessible" x="0" y="0" width="${accessibleBarWidth}" height="14"></rect>
@@ -1071,7 +1071,7 @@ function applyCalculatorForm() {
   if (hasField("custom-factor")) fields["custom-factor"].value = "";
   if (hasField("source-temp")) {
     fields["source-temp"].value = preset.needsTemperature === "heat"
-      ? "100"
+      ? "50"
       : preset.needsTemperature === "cooling" ? "0" : "";
   }
   if (hasField("source-unit")) fields["source-unit"].value = "C";
@@ -1126,6 +1126,9 @@ function renderCalculatorError(method, tier, preset) {
   }
   if (hasField("calc-quality-meter") && fields["calc-quality-meter"].setAttribute) {
     fields["calc-quality-meter"].setAttribute("aria-label", "No result");
+    if (fields["calc-quality-meter"].removeAttribute) {
+      fields["calc-quality-meter"].removeAttribute("data-tooltip");
+    }
   }
   if (hasField("exergy-output")) fields["exergy-output"].textContent = "No result";
   if (hasField("method-output")) fields["method-output"].textContent = method;
@@ -1224,6 +1227,7 @@ function updateCalculator() {
   }
   if (hasField("calc-quality-meter") && fields["calc-quality-meter"].setAttribute) {
     fields["calc-quality-meter"].setAttribute("aria-label", `Accessible Exergy ${accessiblePctLabel}, Inaccessible Anergy ${anergyPctLabel}`);
+    fields["calc-quality-meter"].setAttribute("data-tooltip", `Exergy Factor: ${formatFactor(factor)}`);
   }
   if (hasField("exergy-output")) fields["exergy-output"].textContent = `${formatDisplayEnergy(exergyInInputUnit)} ${exergyUnit}`;
   if (hasField("method-output")) fields["method-output"].textContent = method;
@@ -1272,7 +1276,7 @@ function applyComparePreset(side) {
     // Two bare boxes give no clue which is which, and a placeholder of "7" or
     // "80" only looks like a value someone forgot to type. They say what they are.
     if (source) {
-      source.value = cooling ? "0" : "100";
+      source.value = cooling ? "0" : "50";
       source.placeholder = cooling ? "cooling to" : "source";
     }
     // Cooling is rejected to ambient, which is warmer than the service.

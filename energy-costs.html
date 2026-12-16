@@ -2,17 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-6kn5VYEAE18Imq1qYZiMFGciaLonuQel3aZPAYQ5xwk='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-XT3m+ROEqfwnuPdUCTfBqnNvIDWY4GXzosT9648ZtUg='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cost Analysis | Exergy Factor</title>
     <meta
       name="description"
-      content="Compare purchased fuel prices, equipment efficiency, delivered energy cost, and break-even price side by side in the same unit."
+      content="Compare purchased fuel prices, equipment efficiency, useful delivered energy cost, and break-even price side by side."
     />
     <link rel="canonical" href="https://exergyfactor.com/energy-costs.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215b" />
+    <link rel="stylesheet" href="styles.css?v=20261215c" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <link rel="stylesheet" href="equipment.css?v=20261215b" />
     <link rel="stylesheet" href="energy-costs.css?v=20261215b" />
@@ -21,18 +21,19 @@
     <meta property="og:site_name" content="Exergy Factor" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Cost Analysis | Exergy Factor" />
-    <meta property="og:description" content="Compare purchased fuel prices, equipment efficiency, delivered energy cost, and break-even price side by side in the same unit." />
+    <meta property="og:description" content="Compare purchased fuel prices, equipment efficiency, useful delivered energy cost, and break-even price side by side." />
     <meta property="og:url" content="https://exergyfactor.com/energy-costs.html" />
     <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ExergyLab" />
     <meta name="twitter:title" content="Cost Analysis | Exergy Factor" />
-    <meta name="twitter:description" content="Compare purchased fuel prices, equipment efficiency, delivered energy cost, and break-even price side by side in the same unit." />
+    <meta name="twitter:description" content="Compare purchased fuel prices, equipment efficiency, useful delivered energy cost, and break-even price side by side." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/energy-costs.html#webpage","url":"https://exergyfactor.com/energy-costs.html","name":"Cost Analysis | Exergy Factor","description":"Compare purchased fuel prices, equipment efficiency, delivered energy cost, and break-even price side by side in the same unit.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Cost Analysis | Exergy Factor","item":"https://exergyfactor.com/energy-costs.html"}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/energy-costs.html#webpage","url":"https://exergyfactor.com/energy-costs.html","name":"Cost Analysis | Exergy Factor","description":"Compare purchased fuel prices, equipment efficiency, useful delivered energy cost, and break-even price side by side.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/energy-costs.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/energy-costs.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Cost Analysis | Exergy Factor","item":"https://exergyfactor.com/energy-costs.html"}]},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor by Exergy Lab","alternateName":["Exergy Factor","fx calculator"],"url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://exergyfactor.com/social-preview.png","publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between purchased energy cost and useful energy delivered cost?","acceptedAnswer":{"@type":"Answer","text":"Purchased energy cost reflects the price you pay at the meter or fuel bill, while useful delivered cost divides by equipment efficiency or COP to show what each unit of delivered service actually costs."}},{"@type":"Question","name":"Why can a heat pump cost less per unit of delivered heat than natural gas?","acceptedAnswer":{"@type":"Answer","text":"A heat pump with a COP of 3 delivers three units of heat for each unit of electricity, cutting delivered heat cost per kWh even when electricity costs more per purchased kWh than natural gas."}},{"@type":"Question","name":"What does the break-even fuel price tell me?","acceptedAnswer":{"@type":"Answer","text":"It shows the maximum fuel or electricity price the winning option can reach before the runner-up catches up on useful delivered energy cost."}},{"@type":"Question","name":"Can I compare prices quoted in MMBtu, therms, and kWh together?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter each fuel in its native billing unit and Cost Analysis converts both purchased and useful delivered costs into the shared comparison unit you choose."}}]}]}</script>
   </head>
   <body class="costs-page">
     <header class="site-header">
@@ -56,7 +57,7 @@
         <div class="intro">
           <p class="eyebrow">Cost analysis</p>
           <h1>Compare the Delivered Cost of Different Energy Options.</h1>
-          <p>
+          <p class="speakable">
             Purchased fuel prices can flip once equipment efficiency is included. Compare fuel price, equipment efficiency, delivered cost, and break-even price side by side in the same unit.
           </p>
           <p>
@@ -79,13 +80,7 @@
           <p class="equip-notice" id="cost-warning" hidden></p>
 
           <div class="costs-compare-bar">
-            <div class="costs-control-field">
-              <span>Rank by</span>
-              <div class="costs-tabs" role="tablist" aria-label="Cost basis">
-                <button type="button" role="tab" id="tab-delivered" data-denominator="delivered" aria-selected="true">Useful energy delivered</button>
-                <button type="button" role="tab" id="tab-purchased" data-denominator="purchased" aria-selected="false">Energy purchased</button>
-              </div>
-            </div>
+            <p class="costs-view-note">Showing purchased fuel price and useful delivered cost together in the same unit.</p>
             <label class="costs-control-field">
               <span>Compare in</span>
               <select id="display-unit" aria-label="Compare cost per unit">
@@ -124,10 +119,11 @@
               <strong id="cost-conclusion"></strong>
             </div>
             <div class="answer-item">
-              <span class="result-label">Break-Even Price</span>
-              <strong id="cost-breakeven"></strong>
+              <span class="result-label">Most Efficient Option</span>
+              <strong id="cost-most-efficient"></strong>
             </div>
           </div>
+          <p class="costs-breakeven-note" id="cost-breakeven" aria-live="polite"></p>
 
           <details class="costs-details">
             <summary>Unit Conversions &amp; Formulas</summary>
@@ -167,9 +163,38 @@
             </p>
             <pre><code>Break-Even Rate = Runner-Up Delivered Cost x Efficiency</code></pre>
             <p>
-              Switch between delivered and purchased cost views to see how equipment efficiency changes which option wins.
+              Compare purchased price, equipment efficiency, and useful delivered cost side by side to see how efficiency changes which option wins.
             </p>
           </article>
+        </div>
+      </section>
+      <section class="aeo-section" aria-labelledby="costs-faq-heading">
+        <div class="aeo-shell">
+          <div class="aeo-head">
+            <h2 id="costs-faq-heading">Common questions</h2>
+          </div>
+          <div class="aeo-faq-list" aria-labelledby="costs-faq-heading">
+            <details>
+              <summary>What is the difference between purchased energy cost and useful energy delivered cost?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Purchased energy cost reflects the price you pay at the meter or fuel bill, while useful delivered cost divides by equipment efficiency or COP to show what each unit of delivered service actually costs.</p>
+            </details>
+            <details>
+              <summary>Why can a heat pump cost less per unit of delivered heat than natural gas?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>A heat pump with a COP of 3 delivers three units of heat for each unit of electricity, cutting delivered heat cost per kWh even when electricity costs more per purchased kWh than natural gas.</p>
+            </details>
+            <details>
+              <summary>What does the break-even fuel price tell me?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>It shows the maximum fuel or electricity price the winning option can reach before the runner-up catches up on useful delivered energy cost.</p>
+            </details>
+            <details>
+              <summary>Can I compare prices quoted in MMBtu, therms, and kWh together?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Yes. Enter each fuel in its native billing unit and Cost Analysis converts both purchased and useful delivered costs into the shared comparison unit you choose.</p>
+            </details>
+          </div>
+          <div class="aeo-meta-row">
+            <span>Last updated <time datetime="2026-12-15">December 15, 2026</time></span>
+            <span>More tools: <a href="equipment.html">Equipment Analysis</a> · <a href="index.html">Calculate</a> · <a href="methodology.html">Methodology</a></span>
+          </div>
         </div>
       </section>
     </main>

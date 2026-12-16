@@ -34,7 +34,7 @@
       label: "Space heating",
       category: "heat",
       kind: "heat",
-      defaultDeliveryC: 45,
+      defaultDeliveryC: 50,
       defaultAmbientC: 20,
       defaultOutputUnit: "MWh",
       defaultOutputQty: 1,
@@ -42,7 +42,6 @@
       defaultOptions: [
         { fuel: "natural_gas", equipment: "boiler", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "heat_pump", efficiency: 3, efficiencyType: "cop", price: 0.105, unit: "kWh" },
-        { fuel: "electricity", equipment: "electric_resistance", efficiency: 100, efficiencyType: "pct", price: 0.105, unit: "kWh" },
       ],
     },
     radiant_heating: {
@@ -57,7 +56,6 @@
       defaultOptions: [
         { fuel: "electricity", equipment: "heat_pump", efficiency: 4.2, efficiencyType: "cop", price: 0.105, unit: "kWh" },
         { fuel: "natural_gas", equipment: "boiler", efficiency: 92, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
-        { fuel: "electricity", equipment: "electric_resistance", efficiency: 100, efficiencyType: "pct", price: 0.105, unit: "kWh" },
       ],
     },
     water_heating: {
@@ -72,7 +70,6 @@
       defaultOptions: [
         { fuel: "natural_gas", equipment: "water_heater", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "heat_pump", efficiency: 3.2, efficiencyType: "cop", price: 0.14, unit: "kWh" },
-        { fuel: "electricity", equipment: "water_heater", efficiency: 95, efficiencyType: "pct", price: 0.14, unit: "kWh" },
       ],
     },
     district_heating: {
@@ -87,7 +84,6 @@
       defaultOptions: [
         { fuel: "electricity", equipment: "heat_pump", efficiency: 2.8, efficiencyType: "cop", price: 0.09, unit: "kWh" },
         { fuel: "natural_gas", equipment: "boiler", efficiency: 88, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
-        { fuel: "biomass", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
       ],
     },
     process_heat_low: {
@@ -102,7 +98,6 @@
       defaultOptions: [
         { fuel: "electricity", equipment: "heat_pump", efficiency: 2.5, efficiencyType: "cop", price: 0.105, unit: "kWh" },
         { fuel: "natural_gas", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
-        { fuel: "electricity", equipment: "electric_resistance", efficiency: 98, efficiencyType: "pct", price: 0.105, unit: "kWh" },
       ],
     },
     process_heat: {
@@ -117,7 +112,6 @@
       defaultOptions: [
         { fuel: "natural_gas", equipment: "boiler", efficiency: 82, efficiencyType: "pct", price: 10, unit: "MMBtu_IT" },
         { fuel: "biomass", equipment: "boiler", efficiency: 78, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
-        { fuel: "electricity", equipment: "electric_resistance", efficiency: 98, efficiencyType: "pct", price: 0.105, unit: "kWh" },
       ],
     },
     process_heat_high: {
@@ -131,7 +125,6 @@
       description: "High-temperature industrial furnace, kiln, or thermal reactor.",
       defaultOptions: [
         { fuel: "natural_gas", equipment: "furnace", efficiency: 65, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
-        { fuel: "hydrogen", equipment: "furnace", efficiency: 65, efficiencyType: "pct", price: 90, unit: "MWh" },
         { fuel: "electricity", equipment: "electric_resistance", efficiency: 90, efficiencyType: "pct", price: 0.09, unit: "kWh" },
       ],
     },
@@ -147,7 +140,6 @@
       defaultOptions: [
         { fuel: "electricity", equipment: "chiller", efficiency: 4.5, efficiencyType: "cop", price: 0.12, unit: "kWh" },
         { fuel: "electricity", equipment: "chiller", efficiency: 3.0, efficiencyType: "cop", price: 0.12, unit: "kWh" },
-        { fuel: "steam", equipment: "chiller", efficiency: 1.2, efficiencyType: "cop", price: 35, unit: "MWh" },
       ],
     },
     refrigeration: {
@@ -175,7 +167,6 @@
       description: "Mechanical shaft work at the wheels (fx_out = 1.0).",
       defaultOptions: [
         { fuel: "gasoline", equipment: "ice_vehicle", efficiency: 28, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
-        { fuel: "gasoline", equipment: "hybrid", efficiency: 40, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "ev_drivetrain", efficiency: 88, efficiencyType: "pct", price: 0.15, unit: "kWh" },
       ],
     },
@@ -190,7 +181,6 @@
       description: "Heavy-duty drivetrain mechanical work (fx_out = 1.0).",
       defaultOptions: [
         { fuel: "diesel", equipment: "ice_vehicle", efficiency: 42, efficiencyType: "pct", price: 28, unit: "MMBtu_IT" },
-        { fuel: "hydrogen", equipment: "fuel_cell", efficiency: 52, efficiencyType: "pct", price: 110, unit: "MWh" },
         { fuel: "electricity", equipment: "ev_drivetrain", efficiency: 88, efficiencyType: "pct", price: 0.14, unit: "kWh" },
       ],
     },
@@ -206,7 +196,6 @@
       defaultOptions: [
         { fuel: "electricity", equipment: "electric_motor", efficiency: 92, efficiencyType: "pct", price: 0.10, unit: "kWh" },
         { fuel: "natural_gas", equipment: "gas_turbine", efficiency: 36, efficiencyType: "pct", price: 8, unit: "MMBtu_IT" },
-        { fuel: "diesel", equipment: "generator", efficiency: 38, efficiencyType: "pct", price: 28, unit: "MMBtu_IT" },
       ],
     },
     power_gen: {
@@ -221,7 +210,6 @@
       defaultOptions: [
         { fuel: "natural_gas", equipment: "gas_turbine", efficiency: 38, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
         { fuel: "natural_gas", equipment: "combined_cycle", efficiency: 58, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
-        { fuel: "hydrogen", equipment: "fuel_cell", efficiency: 55, efficiencyType: "pct", price: 90, unit: "MWh" },
       ],
     },
     custom: {
@@ -295,7 +283,7 @@
       id: "heating",
       label: "Space Heating",
       service: "space_heating",
-      deliveryC: 45,
+      deliveryC: 50,
       ambientC: 20,
       outputQty: 1,
       outputUnit: "MWh",
@@ -305,7 +293,6 @@
       options: [
         { fuel: "natural_gas", equipment: "boiler", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "heat_pump", efficiency: 3, efficiencyType: "cop", price: 0.105, unit: "kWh" },
-        { fuel: "electricity", equipment: "electric_resistance", efficiency: 100, efficiencyType: "pct", price: 0.105, unit: "kWh" },
       ],
     },
     water: {
@@ -322,7 +309,6 @@
       options: [
         { fuel: "natural_gas", equipment: "water_heater", efficiency: 80, efficiencyType: "pct", price: 12, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "heat_pump", efficiency: 3.2, efficiencyType: "cop", price: 0.14, unit: "kWh" },
-        { fuel: "electricity", equipment: "water_heater", efficiency: 95, efficiencyType: "pct", price: 0.14, unit: "kWh" },
       ],
     },
     driving: {
@@ -338,7 +324,6 @@
       usageUnit: "kWh",
       options: [
         { fuel: "gasoline", equipment: "ice_vehicle", efficiency: 28, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
-        { fuel: "gasoline", equipment: "hybrid", efficiency: 40, efficiencyType: "pct", price: 29, unit: "MMBtu_IT" },
         { fuel: "electricity", equipment: "ev_drivetrain", efficiency: 88, efficiencyType: "pct", price: 0.15, unit: "kWh" },
       ],
     },
@@ -356,7 +341,6 @@
       options: [
         { fuel: "natural_gas", equipment: "gas_turbine", efficiency: 38, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
         { fuel: "natural_gas", equipment: "combined_cycle", efficiency: 58, efficiencyType: "pct", price: 4.5, unit: "MMBtu_IT" },
-        { fuel: "hydrogen", equipment: "fuel_cell", efficiency: 55, efficiencyType: "pct", price: 90, unit: "MWh" },
       ],
     },
   };

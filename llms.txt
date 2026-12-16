@@ -1,28 +1,32 @@
 # Exergy Factor
 
-> A free browser tool and open API for reporting energy as quantity plus quality (Exergy Factor, fx, and accessible exergy).
+> Exergy Factor by Exergy Lab is a free browser calculator and keyless public REST API for reporting energy as quantity plus quality (Exergy Factor, fx, and accessible exergy).
 
-Exergy Factor includes a single-stream calculator, side-by-side comparison tool, energy cost analysis and open data browser, and an open downloadable energy-quality dataset on the methodology page. All browser tools run locally with no analytics or tracking cookies.
+All browser calculators run locally in your browser with no account, no analytics, and no tracking cookies.
 
-## Public pages
-- [Calculate](https://exergyfactor.com/): calculate Exergy Factor, accessible exergy, and inaccessible anergy, with an Exergy Match Meter that scores source quality against task quality.
-- [Compare](https://exergyfactor.com/compare.html): compare raw energy forms side by side by Exergy Factor, accessible exergy, and inaccessible anergy.
-- [Equipment](https://exergyfactor.com/equipment.html): compare first-law and second-law exergy efficiency of fuel and equipment pairs (heat pumps, boilers, EVs, turbines) for the same useful output.
-- [Cost Analysis](https://exergyfactor.com/energy-costs.html): compare purchased vs. delivered energy costs, break-even fuel prices, and total energy spend across fuel and equipment pairs.
-- [Energy Advisor](https://exergyfactor.com/advisor.html): interactive AI advisor powered by Exergy Lab with native access to all 60 Exergy Lab tools, the 20,113-row Exergy Ledger database, web search, and Python modeling.
-- [Ledger](https://exergyfactor.com/ledger.html): compatibility link to the data browser and methodology.
-- [Methodology](https://exergyfactor.com/methodology.html): definitions, reference conditions, calculation basis, and full open dataset download.
-- [API](https://exergyfactor.com/api-key.html): keyless public HTTP API.
-- [Privacy](https://exergyfactor.com/privacy.html)
-- [Terms](https://exergyfactor.com/terms.html)
+## Canonical definitions and facts
+- **Exergy Factor (fx)**: Accessible work potential per unit of reported energy under stated reference conditions. Accessible exergy = energy quantity x fx.
+- **Notation**: `quantity unit_carrier, fx = value [conditions]` — for example, `1 MWh_th, fx = 0.093 [Th = 50 °C, T0 = 20 °C]`.
+- **Canonical values**: Electricity `fx = 1.0`; Natural gas (HHV) `fx = 0.930`; Hydrogen (HHV) `fx = 0.830`; Warm heat (50 °C vs 20 °C) `fx = 0.093`; Hot water (80 °C vs 20 °C) `fx = 0.170`; Chilled water (7 °C vs 30 °C) `fx = 0.082`.
+- **Open dataset**: 20,098 energy-quality, price, service, equipment, and available-heat records compiled from 9 public sources (`exergy_ledger.parquet`).
+- **Keyless public API**: `https://exergy-factor-api.onrender.com/v1` (interactive docs at `https://exergy-factor-api.onrender.com/docs`).
 
-## Exergy Lab suite (5 MIT-licensed repositories)
-- [Exergy Factor](https://exergyfactor.com/): free browser calculator, energy cost browser, and keyless hosted HTTP API.
-- [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
-- [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): open glocal physical-state energy-quality database (20,098 records, 9 public sources, 15 SQLite views, Parquet exports, and MCP server).
-- [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.
-- [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`): The Physics of Information Capital - observation channels, identifiability, Value of Information, and vector Real-Value Accounts.
+## Public tools and pages
+- [Calculate](https://exergyfactor.com/): Calculate Exergy Factor, accessible exergy, inaccessible anergy, typed notation, and CSV/PNG exports.
+- [Compare](https://exergyfactor.com/compare.html): Compare up to eight energy forms side by side by Exergy Factor, accessible exergy, and quality split.
+- [Equipment Analysis](https://exergyfactor.com/equipment.html): Compare first-law and second-law exergy efficiency of fuel and equipment pairs (heat pumps, boilers, EVs, turbines) for the same end-use service.
+- [Cost Analysis](https://exergyfactor.com/energy-costs.html): Compare purchased fuel prices, equipment efficiencies, useful delivered costs, and break-even prices in the same unit.
+- [Energy Advisor](https://exergyfactor.com/advisor.html): Interactive AI advisor powered by Exergy Lab with thermodynamic, economic, and Exergy Ledger dataset tools.
+- [Ledger](https://exergyfactor.com/ledger.html): Compatibility link to the open energy database and dataset methodology.
+- [Methodology](https://exergyfactor.com/methodology.html): Thermodynamic definitions, Carnot and Petela equations, typed carrier suffixes, reference conditions, and dataset download.
+- [Public REST API](https://exergyfactor.com/api-key.html): Keyless HTTP endpoints, Google Sheets/Excel formulas, Exergy Ledger MCP setup, and terminal curl examples.
+- [Privacy](https://exergyfactor.com/privacy.html): Local-first browser privacy notice and API log boundaries.
+- [Terms](https://exergyfactor.com/terms.html): Public beta API and screening tool terms of use.
 
-## Exergy Matching
-
-Exergy Matching pairs the thermodynamic quality of a source (`fx_source`) with the quality a task actually needs (`fx_demand`), so work potential is not destroyed by a mismatched pair. The Gouy-Stodola relation fixes the accounting: `X_dest = X_source - X_demand = T0 * S_gen`, with `1 MWh = 3600 MJ`, so `entropy_generated_mj_per_k = exergy_destroyed_mwh * 3600 / (sink_c + 273.15)`. Matching efficiency is `X_demand / X_source`; a high-quality source serving a low-temperature task is better cascaded, and a task above the source quality needs a heat pump or mechanical vapor recompression.
+## Exergy Lab ecosystem
+- [Exergy Lab](https://exergy-lab.com/): AI tools for technical work where being wrong is not an option.
+- [What is exergy?](https://exergy-lab.com/exergy): Plain-language definition, worked examples, and research articles.
+- [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): Canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
+- [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): Open physical-state energy-quality database (20,098 records, 9 public sources, Parquet exports, and MCP server).
+- [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): Progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.
+- [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`): The Physics of Information Capital, observation channels, identifiability, Value of Information, and vector Real-Value Accounts.

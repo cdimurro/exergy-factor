@@ -2,17 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-F8p22vypitFR02xPD+/tlUGU9JLJcEK1f8tBUm0Gj84='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-qBG7cvLYTVSWKBg92VgwIFzy8/nD9yCekvYnDqnlICE='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Equipment Analysis | Exergy Factor</title>
     <meta
       name="description"
-      content="Compare first-law and second-law exergy efficiencies of energy equipment such as heat pumps, boilers, EVs, and turbines for the same end-use service."
+      content="Compare first-law and second-law exergy efficiencies of heat pumps, boilers, EVs, and turbines for the same end-use service."
     />
     <link rel="canonical" href="https://exergyfactor.com/equipment.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215b" />
+    <link rel="stylesheet" href="styles.css?v=20261215c" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <link rel="stylesheet" href="equipment.css?v=20261215b" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -20,18 +20,19 @@
     <meta property="og:site_name" content="Exergy Factor" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Equipment Analysis | Exergy Factor" />
-    <meta property="og:description" content="Compare first-law and second-law exergy efficiencies of energy equipment such as heat pumps, boilers, EVs, and turbines for the same end-use service." />
+    <meta property="og:description" content="Compare first-law and second-law exergy efficiencies of heat pumps, boilers, EVs, and turbines for the same end-use service." />
     <meta property="og:url" content="https://exergyfactor.com/equipment.html" />
     <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ExergyLab" />
     <meta name="twitter:title" content="Equipment Analysis | Exergy Factor" />
-    <meta name="twitter:description" content="Compare first-law and second-law exergy efficiencies of energy equipment such as heat pumps, boilers, EVs, and turbines for the same end-use service." />
+    <meta name="twitter:description" content="Compare first-law and second-law exergy efficiencies of heat pumps, boilers, EVs, and turbines for the same end-use service." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/equipment.html#webpage","url":"https://exergyfactor.com/equipment.html","name":"Equipment Analysis | Exergy Factor","description":"Compare first-law and second-law exergy efficiencies of energy equipment such as heat pumps, boilers, EVs, and turbines for the same end-use service.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Equipment Analysis | Exergy Factor","item":"https://exergyfactor.com/equipment.html"}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/equipment.html#webpage","url":"https://exergyfactor.com/equipment.html","name":"Equipment Analysis | Exergy Factor","description":"Compare first-law and second-law exergy efficiencies of heat pumps, boilers, EVs, and turbines for the same end-use service.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/equipment.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/equipment.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Equipment Analysis | Exergy Factor","item":"https://exergyfactor.com/equipment.html"}]},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor by Exergy Lab","alternateName":["Exergy Factor","fx calculator"],"url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://exergyfactor.com/social-preview.png","publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between first-law and second-law efficiency?","acceptedAnswer":{"@type":"Answer","text":"First-law efficiency compares total energy output to input, while second-law exergy efficiency accounts for energy quality by comparing accessible exergy delivered to input exergy supplied."}},{"@type":"Question","name":"Why does a heat pump beat a boiler on second-law efficiency?","acceptedAnswer":{"@type":"Answer","text":"A heat pump uses electricity to move ambient heat rather than burning high-quality fuel for low-temperature warmth, preserving several times more accessible exergy."}},{"@type":"Question","name":"Which end-use services can I compare in Equipment Analysis?","acceptedAnswer":{"@type":"Answer","text":"You can compare space heating, radiant floor heating, domestic hot water, district heating, industrial process heat, cooling, refrigeration, passenger driving, freight, motors, and power generation."}},{"@type":"Question","name":"Can I send my equipment comparison into Cost Analysis?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click Cost Analysis in the export bar to transfer your selected fuels, equipment types, and efficiencies straight into Cost Analysis."}}]}]}</script>
   </head>
   <body class="compare-page equipment-page">
     <header class="site-header">
@@ -55,7 +56,7 @@
         <div class="intro">
           <p class="eyebrow">Equipment analysis</p>
           <h1>Compare How Efficiently Equipment Turns Fuel Into Accessible Exergy.</h1>
-          <p>
+          <p class="speakable">
             Select a shared end-use service, pair each energy source with a machine, and compare first-law efficiency, second-law exergy efficiency, Accessible Exergy, and Inaccessible Anergy side by side.
           </p>
           <p>
@@ -118,7 +119,7 @@
             </div>
             <div class="field-row" id="equip-delivery-wrap">
               <div class="field-label"><label id="equip-delivery-label" for="equip-delivery-c">Source temp (°C)</label></div>
-              <input id="equip-delivery-c" type="number" step="any" inputmode="decimal" value="45" />
+              <input id="equip-delivery-c" type="number" step="any" inputmode="decimal" value="50" />
             </div>
             <div class="field-row" id="equip-ambient-wrap">
               <div class="field-label"><label for="equip-ambient-c">Sink temp (°C)</label></div>
@@ -191,6 +192,35 @@
               Green shows Accessible Exergy delivered in the end-use service; red shows Inaccessible Anergy lost during conversion.
             </p>
           </article>
+        </div>
+      </section>
+      <section class="aeo-section" aria-labelledby="equip-faq-heading">
+        <div class="aeo-shell">
+          <div class="aeo-head">
+            <h2 id="equip-faq-heading">Common questions</h2>
+          </div>
+          <div class="aeo-faq-list" aria-labelledby="equip-faq-heading">
+            <details>
+              <summary>What is the difference between first-law and second-law efficiency?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>First-law efficiency compares total energy output to input, while second-law exergy efficiency accounts for energy quality by comparing accessible exergy delivered to input exergy supplied.</p>
+            </details>
+            <details>
+              <summary>Why does a heat pump beat a boiler on second-law efficiency?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>A heat pump uses electricity to move ambient heat rather than burning high-quality fuel for low-temperature warmth, preserving several times more accessible exergy.</p>
+            </details>
+            <details>
+              <summary>Which end-use services can I compare in Equipment Analysis?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>You can compare space heating, radiant floor heating, domestic hot water, district heating, industrial process heat, cooling, refrigeration, passenger driving, freight, motors, and power generation.</p>
+            </details>
+            <details>
+              <summary>Can I send my equipment comparison into Cost Analysis?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Yes. Click Cost Analysis in the export bar to transfer your selected fuels, equipment types, and efficiencies straight into Cost Analysis.</p>
+            </details>
+          </div>
+          <div class="aeo-meta-row">
+            <span>Last updated <time datetime="2026-12-15">December 15, 2026</time></span>
+            <span>More tools: <a href="energy-costs.html">Cost Analysis</a> · <a href="compare.html">Compare</a> · <a href="methodology.html">Methodology</a></span>
+          </div>
         </div>
       </section>
     </main>

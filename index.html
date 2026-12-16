@@ -2,35 +2,36 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-LpO4PiWAgj8Z4cbeB1aeX5qH4nXS+Zf6NnB+jpT8JxI='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-fh1y1qdJH+g+N7r+QFOTUo2+1aoMbiZXhzvoCFQdTAM='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Energy Quality Calculator | Exergy Factor</title>
     <meta
       name="description"
-      content="A simple calculator for converting energy quantities into typed Exergy Factor notation and accessible exergy."
+      content="Calculate the Exergy Factor (fx) and accessible exergy of electricity, heat, cooling, and fuels directly in your browser."
     />
     <link rel="canonical" href="https://exergyfactor.com/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261215b" />
+    <link rel="stylesheet" href="styles.css?v=20261215c" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Energy Quality Calculator | Exergy Factor" />
-    <meta property="og:description" content="A simple calculator for converting energy quantities into typed Exergy Factor notation and accessible exergy." />
+    <meta property="og:description" content="Calculate the Exergy Factor (fx) and accessible exergy of electricity, heat, cooling, and fuels directly in your browser." />
     <meta property="og:url" content="https://exergyfactor.com/" />
     <meta property="og:image" content="https://exergyfactor.com/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Exergy Factor: energy quantity and energy quality" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ExergyLab" />
     <meta name="twitter:title" content="Energy Quality Calculator | Exergy Factor" />
-    <meta name="twitter:description" content="A simple calculator for converting energy quantities into typed Exergy Factor notation and accessible exergy." />
+    <meta name="twitter:description" content="Calculate the Exergy Factor (fx) and accessible exergy of electricity, heat, cooling, and fuels directly in your browser." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com"},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/#webpage","url":"https://exergyfactor.com/","name":"Energy Quality Calculator | Exergy Factor","description":"A simple calculator for converting energy quantities into typed Exergy Factor notation and accessible exergy.","isPartOf":{"@id":"https://exergyfactor.com/#website"},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor","url":"https://exergyfactor.com/","description":"Calculate and compare accessible exergy from stated energy quantities and reference conditions.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"publisher":{"@id":"https://exergy-lab.com/#organization"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/#webpage","url":"https://exergyfactor.com/","name":"Energy Quality Calculator | Exergy Factor","description":"Calculate the Exergy Factor (fx) and accessible exergy of electricity, heat, cooling, and fuels directly in your browser.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/#calculator"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"}]},{"@type":"WebApplication","@id":"https://exergyfactor.com/#calculator","name":"Exergy Factor by Exergy Lab","alternateName":["Exergy Factor","fx calculator"],"url":"https://exergyfactor.com/","description":"Calculate the Exergy Factor (fx) and accessible exergy of electricity, heat, cooling, and fuels directly in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://exergyfactor.com/social-preview.png","publisher":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does heat have a lower Exergy Factor than electricity?","acceptedAnswer":{"@type":"Answer","text":"Only part of thermal energy can be converted into useful work, and that fraction depends on the heat temperature relative to the surrounding reference temperature."}},{"@type":"Question","name":"Is the Exergy Factor calculator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Exergy Factor runs locally in your browser with no account, no installation, and no tracking cookies."}},{"@type":"Question","name":"Which energy carriers does Exergy Factor support?","acceptedAnswer":{"@type":"Answer","text":"It supports electricity, mechanical work, heat, cooling, natural gas, hydrogen, diesel, gasoline, coal, crude oil, methanol, ammonia, ethanol, propane, kerosene, biomass, biogas, syngas, and solar."}},{"@type":"Question","name":"Can I export results or use an API?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can download results as CSV or PNG, or call the keyless public REST API powered by Quantity and Quality."}}]}]}</script>
   </head>
   <body>
     <header class="site-header">
@@ -54,7 +55,7 @@
         <div class="intro">
           <p class="eyebrow">Energy Quantity + Energy Quality</p>
           <h1>Calculate the Exergy Factor of Different Forms of Energy.</h1>
-          <p>
+          <p class="speakable">
             Choose the energy form and enter what you know. For heat or cooling, add the temperatures. The calculator gives you <code>fx</code> and the accessible exergy.
           </p>
         </div>
@@ -154,7 +155,7 @@
                   <button class="info-button" type="button" aria-label="Source temperature help" data-tooltip="The temperature your heat is delivered at: hot water supply, steam, flue gas, or process stream. Enter it for Heat or Cooling; it is what sets the Exergy Factor. Example: 80 for 80 °C hot water.">ⓘ</button>
                 </div>
                 <div class="temperature-input">
-                  <input id="source-temp" type="number" step="any" value="100" inputmode="decimal" placeholder="80" />
+                  <input id="source-temp" type="number" step="any" value="50" inputmode="decimal" placeholder="80" />
                   <select id="source-unit" aria-label="Temperature source unit">
                     <option value="C" selected>°C</option>
                     <option value="F">°F</option>
@@ -200,15 +201,15 @@
             </div>
             <div class="calculator-result-row">
               <div class="compare-result-factor" data-label="Exergy Factor">
-                <strong class="compare-factor-value" id="fx-output">0.214</strong>
+                <strong class="compare-factor-value" id="fx-output">0.093</strong>
               </div>
-              <div class="compare-result-notation" id="notation-output"><span class="exergy-notation-main">1 MWh_th, fx = 0.214</span> <span class="exergy-notation-bracket">[Th = 100 °C, T0 = 20 °C]</span></div>
+              <div class="compare-result-notation" id="notation-output"><span class="exergy-notation-main">1 MWh_th, fx = 0.093</span> <span class="exergy-notation-bracket">[Th = 50 °C, T0 = 20 °C]</span></div>
               <div class="compare-result-quality" data-label="Total Energy">
-                <div class="compare-quality-meter" id="calc-quality-meter" role="img" aria-label="Accessible Exergy 21.4%, Inaccessible Anergy 78.6%">
+                <div class="compare-quality-meter" id="calc-quality-meter" tabindex="0" role="img" data-tooltip="Exergy Factor: 0.093" aria-label="Accessible Exergy 9.3%, Inaccessible Anergy 90.7%">
                   <svg class="compare-quality-chart" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     <rect class="compare-quality-track" x="0" y="0" width="100" height="14"></rect>
-                    <rect class="compare-quality-accessible" id="calc-quality-accessible" x="0" y="0" width="21.44" height="14"></rect>
-                    <rect class="compare-quality-anergy" id="calc-quality-anergy" x="21.44" y="0" width="78.56" height="14"></rect>
+                    <rect class="compare-quality-accessible" id="calc-quality-accessible" x="0" y="0" width="9.28" height="14"></rect>
+                    <rect class="compare-quality-anergy" id="calc-quality-anergy" x="9.28" y="0" width="90.72" height="14"></rect>
                   </svg>
                 </div>
                 <div class="compare-quality-legend">
@@ -218,8 +219,8 @@
                       <span class="compare-quality-name is-accessible">Accessible Exergy</span>
                     </span>
                     <span class="compare-quality-metric">
-                      <strong class="compare-result-value accessible" id="work-output" data-label="Accessible Exergy">0.214 MWh</strong>
-                      <span class="compare-quality-pct is-accessible" id="work-pct">(21.4%)</span>
+                      <strong class="compare-result-value accessible" id="work-output" data-label="Accessible Exergy">0.093 MWh</strong>
+                      <span class="compare-quality-pct is-accessible" id="work-pct">(9.3%)</span>
                     </span>
                   </div>
                   <div class="compare-quality-stat">
@@ -228,8 +229,8 @@
                       <span class="compare-quality-name is-anergy">Inaccessible Anergy</span>
                     </span>
                     <span class="compare-quality-metric">
-                      <strong class="compare-result-value inaccessible" id="anergy-output" data-label="Inaccessible Anergy">0.786 MWh</strong>
-                      <span class="compare-quality-pct is-anergy" id="anergy-pct">(78.6%)</span>
+                      <strong class="compare-result-value inaccessible" id="anergy-output" data-label="Inaccessible Anergy">0.907 MWh</strong>
+                      <span class="compare-quality-pct is-anergy" id="anergy-pct">(90.7%)</span>
                     </span>
                   </div>
                 </div>
@@ -286,6 +287,36 @@
             <strong>Energy Advisor</strong>
             <span>Ask energy questions across thermodynamics, economics, environment, and policy.</span>
           </a>
+        </div>
+      </section>
+
+      <section class="aeo-section" aria-labelledby="calc-faq-heading">
+        <div class="aeo-shell">
+          <div class="aeo-head">
+            <h2 id="calc-faq-heading">Common questions</h2>
+          </div>
+          <div class="aeo-faq-list" aria-labelledby="calc-faq-heading">
+            <details>
+              <summary>Why does heat have a lower Exergy Factor than electricity?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Only part of thermal energy can be converted into useful work, and that fraction depends on the heat temperature relative to the surrounding reference temperature.</p>
+            </details>
+            <details>
+              <summary>Is the Exergy Factor calculator free?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Yes. Exergy Factor runs locally in your browser with no account, no installation, and no tracking cookies.</p>
+            </details>
+            <details>
+              <summary>Which energy carriers does Exergy Factor support?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>It supports electricity, mechanical work, heat, cooling, natural gas, hydrogen, diesel, gasoline, coal, crude oil, methanol, ammonia, ethanol, propane, kerosene, biomass, biogas, syngas, and solar.</p>
+            </details>
+            <details>
+              <summary>Can I export results or use an API?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Yes. You can download results as CSV or PNG, or call the keyless public REST API powered by Quantity and Quality.</p>
+            </details>
+          </div>
+          <div class="aeo-meta-row">
+            <span>Last updated <time datetime="2026-12-15">December 15, 2026</time></span>
+            <span>More tools: <a href="compare.html">Compare</a> · <a href="equipment.html">Equipment Analysis</a> · <a href="energy-costs.html">Cost Analysis</a> · <a href="methodology.html">Methodology</a></span>
+          </div>
         </div>
       </section>
 

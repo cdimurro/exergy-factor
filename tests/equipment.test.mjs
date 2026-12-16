@@ -93,9 +93,10 @@ test("evaluateEquipmentComparison flags Carnot limit violations and ranks drivin
     outputUnit: "kWh",
     options: E.SCENARIO_PRESETS.driving.options,
   });
+  assert.equal(driving.ranked.length, 2);
   assert.equal(driving.ranked[0].equipment, "ev_drivetrain");
   close(driving.ranked[0].exergyEfficiencyPct, 88, 1e-9, "EV exergy efficiency");
-  close(driving.ranked[2].exergyEfficiencyPct, 28, 1e-9, "Gasoline HHV ICE exergy efficiency");
+  close(driving.ranked[1].exergyEfficiencyPct, 28, 1e-9, "Gasoline HHV ICE exergy efficiency");
   assert.equal(driving.serviceWarning, null);
 });
 
@@ -123,9 +124,9 @@ test("URL handoff round-trips equipment and cost rows cleanly", () => {
   });
   const decoded = E.decodeHandoffParams("?" + qs);
   assert.equal(decoded.service, "transport");
-  assert.equal(decoded.options.length, 3);
+  assert.equal(decoded.options.length, 2);
   assert.equal(decoded.options[0].fuel, "gasoline");
-  assert.equal(decoded.options[2].equipment, "ev_drivetrain");
+  assert.equal(decoded.options[1].equipment, "ev_drivetrain");
   assert.equal(decoded.usageQty, "3000");
 });
 
