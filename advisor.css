@@ -1140,8 +1140,8 @@ body.advisor-page {
 
 textarea.composer-input {
   width: 100%;
-  min-height: 74px;
-  max-height: 240px;
+  min-height: 120px;
+  max-height: 260px;
   border: 0;
   border-radius: 0;
   outline: none;
@@ -1167,7 +1167,7 @@ textarea.composer-input:focus-visible {
 }
 
 .advisor-stage:not(.is-empty) textarea.composer-input {
-  min-height: 50px;
+  min-height: 60px;
 }
 
 .composer-toolbar {
