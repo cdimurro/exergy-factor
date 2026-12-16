@@ -506,6 +506,23 @@ test("energy cost analysis compares two options across units and keeps missing i
     assert.ok(unitSelectWidth >= 100, `expected widened Cost Analysis unit box >= 100px for MMBtu, got ${unitSelectWidth}px`);
     const dividerBorder = await page.locator(".compare-answers .answer-item + .answer-item").evaluate((el) => getComputedStyle(el).borderLeftWidth);
     assert.equal(dividerBorder, "0px", "expected no vertical divider line between .compare-answers items");
+    const costRowAlignment = await page.evaluate(() =>
+      [...document.querySelectorAll(".costs-option-row")].map((row) => {
+        const circle = row.querySelector(".compare-side-label").getBoundingClientRect();
+        const input = row.querySelector("select").getBoundingClientRect();
+        const remove = row.querySelector(".costs-row-remove").getBoundingClientRect();
+        const mid = (r) => (r.top + r.bottom) / 2;
+        return {
+          circleDelta: Math.abs(mid(circle) - mid(input)),
+          removeTopDelta: Math.abs(remove.top - input.top),
+          removeHeightDelta: Math.abs(remove.height - input.height),
+        };
+      })
+    );
+    assert.ok(
+      costRowAlignment.every((a) => a.circleDelta <= 1.5 && a.removeTopDelta <= 1.5 && a.removeHeightDelta <= 1.5),
+      "expected A/B circles and Remove buttons aligned with inputs, got " + JSON.stringify(costRowAlignment)
+    );
     assert.equal(await page.locator(".costs-option-row").count(), 2);
     assert.equal(await page.locator("#opt-2-fuel").count(), 0);
     const tableHeaders = await page.evaluate(() => [...document.querySelectorAll("#cost-table thead th")].map((th) => th.textContent.trim()));

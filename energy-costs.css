@@ -75,7 +75,7 @@
 
 .costs-option-row .compare-side-label {
   align-self: start;
-  margin-top: 30px;
+  margin-top: 34px;
   margin-bottom: 0;
 }
 
@@ -92,7 +92,8 @@
 }
 
 .costs-option-fields .field-label {
-  min-height: 20px;
+  min-height: 24px;
+  line-height: 24px;
   align-items: center;
 }
 
@@ -119,7 +120,7 @@
 }
 
 .costs-row-remove {
-  margin-top: 25px;
+  margin-top: 29px;
 }
 
 .costs-add-bar {
