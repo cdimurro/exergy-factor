@@ -831,6 +831,14 @@ test("equipment analysis defaults to 2 options at 50 C, omits Input Needed, and 
     const meterTooltips = await page.evaluate(() => [...document.querySelectorAll("#equip-results .compare-quality-meter")].map((m) => m.getAttribute("data-tooltip")));
     assert.equal(meterTooltips.length, 2);
     assert.ok(meterTooltips.every((t) => /^Exergy Factor:\s+\d/.test(t || "")));
+    const equipBadgeAlignment = await page.evaluate(() =>
+      [...document.querySelectorAll("#equip-results .equip-option-title")].map((el) => {
+        const box = el.getBoundingClientRect();
+        const circle = el.querySelector(".compare-side-label").getBoundingClientRect();
+        return Math.abs((circle.top + circle.height / 2) - (box.top + box.height / 2));
+      })
+    );
+    assert.ok(equipBadgeAlignment.every((delta) => delta <= 2), "expected A/B circles vertically centered in Equipment Option, got " + JSON.stringify(equipBadgeAlignment));
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
