@@ -482,7 +482,7 @@ test("energy cost analysis compares two options across units and keeps missing i
   const { page, context, errors } = await open("energy-costs.html", { width: 1440, height: 900 });
   try {
     assert.equal(await page.locator("#browse-data").count(), 0);
-    assert.equal(await page.locator("#tab-purchased, #tab-delivered").count(), 0);
+    assert.equal(await page.locator("#tab-purchased, #tab-delivered, #cost-bars, .costs-view-note").count(), 0);
     assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
     const costsHeadLayout = await page.evaluate(() => {
@@ -508,45 +508,58 @@ test("energy cost analysis compares two options across units and keeps missing i
     assert.equal(dividerBorder, "0px", "expected no vertical divider line between .compare-answers items");
     assert.equal(await page.locator(".costs-option-row").count(), 2);
     assert.equal(await page.locator("#opt-2-fuel").count(), 0);
-    const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-bars .costs-bar-group")].map(group => ({
-      label: group.querySelector(".costs-bar-group-title").textContent.replace(/(Lowest cost|Most efficient)/g, "").trim(),
-      purchased: group.querySelector(".costs-bar-row.is-purchased .costs-bar-value").textContent,
-      delivered: group.querySelector(".costs-bar-row.is-delivered .costs-bar-value").textContent,
-    })));
-    const bySide = (list, side) => list.find((item) => item.label.startsWith(side + " · "));
-    let bars = await values();
-    assert.deepEqual(bars.map(bar => bar.label), [
+    const tableHeaders = await page.evaluate(() => [...document.querySelectorAll("#cost-table thead th")].map((th) => th.textContent.trim()));
+    assert.equal(tableHeaders[4], "Cost vs. Lowest");
+    const values = () => page.evaluate(() => [...document.querySelectorAll("#cost-table tbody tr")].map(tr => {
+      const tds = [...tr.querySelectorAll("td")];
+      return {
+        side: tr.querySelector(".compare-side-label").textContent.trim(),
+        label: tr.querySelector(".costs-option-meta span:first-child").textContent.trim(),
+        purchased: tds[1].textContent.trim(),
+        eff: tds[2].textContent.trim(),
+        delivered: tds[3].textContent.trim(),
+        diff: tds[4].textContent.trim(),
+        diffColor: getComputedStyle(tds[4]).color,
+        isCostlier: tds[4].classList.contains("is-costlier"),
+      };
+    }));
+    const bySide = (list, side) => list.find((item) => item.side === side);
+    let rows = await values();
+    assert.deepEqual(rows.map(r => r.side + " · " + r.label), [
       "B · Electricity · Heat pump",
       "A · Natural gas · Boiler",
     ]);
-    assert.equal(bySide(bars, "A").purchased, "$0.041/kWh");
-    assert.equal(bySide(bars, "A").delivered, "$0.051/kWh");
-    assert.equal(bySide(bars, "B").purchased, "$0.105/kWh");
-    assert.equal(bySide(bars, "B").delivered, "$0.035/kWh");
+    assert.equal(bySide(rows, "A").purchased, "$0.041/kWh");
+    assert.equal(bySide(rows, "A").delivered, "$0.051/kWh");
+    assert.equal(bySide(rows, "A").isCostlier, true);
+    assert.equal(bySide(rows, "A").diffColor, "rgb(178, 55, 47)");
+    assert.equal(bySide(rows, "B").purchased, "$0.105/kWh");
+    assert.equal(bySide(rows, "B").delivered, "$0.035/kWh");
+    assert.equal(bySide(rows, "B").diff, "Lowest");
     assert.match(await text(page, "#cost-conclusion"), /Electricity · Heat pump \(\$0\.035\/kWh delivered\)/);
     assert.match(await text(page, "#cost-most-efficient"), /Electricity · Heat pump \(COP 3\.00\)/);
 
     // Switch output unit to MWh and check both purchased and useful delivered values.
     await page.selectOption("#display-unit", "MWh");
-    bars = await values();
-    assert.equal(bySide(bars, "A").purchased, "$40.95/MWh");
-    assert.equal(bySide(bars, "A").delivered, "$51.18/MWh");
-    assert.equal(bySide(bars, "B").purchased, "$105.00/MWh");
-    assert.equal(bySide(bars, "B").delivered, "$35.00/MWh");
+    rows = await values();
+    assert.equal(bySide(rows, "A").purchased, "$40.95/MWh");
+    assert.equal(bySide(rows, "A").delivered, "$51.18/MWh");
+    assert.equal(bySide(rows, "B").purchased, "$105.00/MWh");
+    assert.equal(bySide(rows, "B").delivered, "$35.00/MWh");
 
     // Clearing efficiency keeps the purchased price and withholds delivered cost without placeholder text.
     await page.fill("#opt-0-eff", "");
-    bars = await values();
-    assert.equal(bySide(bars, "A").purchased, "$40.95/MWh");
-    assert.equal(bySide(bars, "A").delivered, "-");
+    rows = await values();
+    assert.equal(bySide(rows, "A").purchased, "$40.95/MWh");
+    assert.equal(bySide(rows, "A").delivered, "-");
     await page.fill("#opt-0-eff", "80");
 
     // A gas volume without heat content asks for it.
     await page.selectOption("#opt-0-unit", "scf(natural gas)");
     assert.equal(await page.locator("#opt-0-heat-row").isVisible(), true);
-    bars = await values();
-    assert.equal(bySide(bars, "A").purchased, "-");
-    assert.equal(bySide(bars, "A").delivered, "-");
+    rows = await values();
+    assert.equal(bySide(rows, "A").purchased, "-");
+    assert.equal(bySide(rows, "A").delivered, "-");
     await page.fill("#opt-0-heat", "1036");
     assert.notEqual(bySide(await values(), "A").delivered, "-");
 
@@ -562,27 +575,27 @@ test("energy cost analysis compares two options across units and keeps missing i
     await page.selectOption("#opt-1-equip", "heat_pump");
     assert.equal(await page.locator("#opt-1-eff").inputValue(), "3");
     assert.equal(await page.locator("#opt-1-eff-type").inputValue(), "cop");
-    bars = await values();
-    assert.equal(bySide(bars, "B").label, "B · Propane · Heat pump");
+    rows = await values();
+    assert.equal(bySide(rows, "B").label, "Propane · Heat pump");
 
     await page.selectOption("#opt-1-fuel", "methanol");
     await page.selectOption("#opt-1-equip", "boiler");
-    bars = await values();
-    assert.equal(bySide(bars, "B").label, "B · Methanol · Boiler");
+    rows = await values();
+    assert.equal(bySide(rows, "B").label, "Methanol · Boiler");
     await page.selectOption("#opt-1-fuel", "ammonia");
-    assert.equal(bySide(await values(), "B").label, "B · Ammonia · Boiler");
+    assert.equal(bySide(await values(), "B").label, "Ammonia · Boiler");
     await page.selectOption("#opt-1-fuel", "syngas");
-    assert.equal(bySide(await values(), "B").label, "B · Syngas · Boiler");
+    assert.equal(bySide(await values(), "B").label, "Syngas · Boiler");
     await page.selectOption("#opt-1-fuel", "bunker_fuel");
-    assert.equal(bySide(await values(), "B").label, "B · Bunker fuel · Boiler");
+    assert.equal(bySide(await values(), "B").label, "Bunker fuel · Boiler");
     await page.selectOption("#opt-1-fuel", "district_heat");
-    assert.equal(bySide(await values(), "B").label, "B · Heat · Boiler");
+    assert.equal(bySide(await values(), "B").label, "Heat · Boiler");
 
     // Reset restores defaults.
     await page.click("#reset-example");
-    bars = await values();
-    assert.equal(bySide(bars, "A").label, "A · Natural gas · Boiler");
-    assert.equal(bySide(bars, "B").delivered, "$0.035/kWh");
+    rows = await values();
+    assert.equal(bySide(rows, "A").label, "Natural gas · Boiler");
+    assert.equal(bySide(rows, "B").delivered, "$0.035/kWh");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

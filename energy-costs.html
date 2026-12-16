@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="styles.css?v=20261215c" />
     <link rel="stylesheet" href="suite.css?v=20261202a" />
     <link rel="stylesheet" href="equipment.css?v=20261215b" />
-    <link rel="stylesheet" href="energy-costs.css?v=20261215b" />
+    <link rel="stylesheet" href="energy-costs.css?v=20261215c" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Exergy Factor" />
@@ -75,12 +75,6 @@
 
           <div class="costs-add-bar">
             <button type="button" class="equip-add-btn" id="add-cost-option">+ Add option</button>
-          </div>
-
-          <p class="equip-notice" id="cost-warning" hidden></p>
-
-          <div class="costs-compare-bar">
-            <p class="costs-view-note">Showing purchased fuel price and useful delivered cost together in the same unit.</p>
             <label class="costs-control-field">
               <span>Compare in</span>
               <select id="display-unit" aria-label="Compare cost per unit">
@@ -107,11 +101,11 @@
             </label>
           </div>
 
+          <p class="equip-notice" id="cost-warning" hidden></p>
+
           <div class="costs-table-wrap" aria-live="polite">
             <table class="costs-table" id="cost-table"></table>
           </div>
-
-          <div class="costs-bars" id="cost-bars" aria-live="polite"></div>
 
           <div class="compare-answers" aria-live="polite">
             <div class="answer-item">
@@ -225,7 +219,7 @@
 
     <script src="energy-costs-core.js?v=20261215b"></script>
     <script src="equipment-core.js?v=20261215b"></script>
-    <script src="energy-costs.js?v=20261215b"></script>
+    <script src="energy-costs.js?v=20261215c"></script>
     <script src="footer-prompt.js?v=20261215b"></script>
   </body>
 </html>

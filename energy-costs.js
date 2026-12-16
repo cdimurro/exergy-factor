@@ -145,13 +145,6 @@
     $("add-cost-option").disabled = state.rows.length >= MAX_OPTIONS;
   }
 
-  function paintBars() {
-    Array.prototype.forEach.call(document.querySelectorAll("#cost-bars .costs-bar-row"), function (row) {
-      const fill = row.querySelector(".costs-bar-fill");
-      if (fill) fill.style.width = row.getAttribute("data-fill") + "%";
-    });
-  }
-
   function formatEff(opt) {
     if (opt.efficiency === null || opt.efficiency === undefined) return "-";
     return opt.efficiencyType === "cop"
@@ -194,7 +187,7 @@
         '<th scope="col" class="num">Purchased ($/' + escapeHtml(unitLabel) + ")</th>" +
         '<th scope="col" class="num">Efficiency</th>' +
         '<th scope="col" class="num">Useful Delivered ($/' + escapeHtml(unitLabel) + ")</th>" +
-        '<th scope="col" class="num">vs. Lowest Delivered</th>' +
+        '<th scope="col" class="num">Cost vs. Lowest</th>' +
       "</tr>";
 
     const tableBody = ordered.map(function (opt) {
@@ -211,12 +204,15 @@
       const diffVal = opt.diffDelivered;
       const pctVal = opt.pctAboveDelivered;
       let diffHtml = "-";
+      let diffClass = "num";
       if (diffVal !== null) {
         if (Math.abs(diffVal) < 1e-9) {
           diffHtml = "Lowest";
+          diffClass = "num is-lowest";
         } else {
           diffHtml = "+" + escapeHtml(formatUnitCost(diffVal, result.displayUnit, unitLabel)) +
             ' <span class="costs-diff-sub">(+' + C.formatNumber(pctVal, 0) + "%)</span>";
+          diffClass = "num is-costlier";
         }
       }
 
@@ -234,49 +230,12 @@
           '<td class="num">' + escapeHtml(purText) + "</td>" +
           '<td class="num">' + escapeHtml(effText) + "</td>" +
           '<td class="num is-primary">' + escapeHtml(delText) + "</td>" +
-          '<td class="num">' + diffHtml + "</td>" +
+          '<td class="' + diffClass + '">' + diffHtml + "</td>" +
         "</tr>"
       );
     }).join("");
 
     $("cost-table").innerHTML = "<thead>" + tableHead + "</thead><tbody>" + tableBody + "</tbody>";
-
-    const maxVal = Math.max.apply(null, [0].concat(ordered.reduce(function (acc, opt) {
-      if (opt.purchased !== null) acc.push(opt.purchased);
-      if (opt.delivered !== null) acc.push(opt.delivered);
-      return acc;
-    }, [])));
-
-    $("cost-bars").innerHTML = ordered.map(function (opt) {
-      const isWinner = winnerSide !== null && opt.side === winnerSide;
-      const isMostEff = mostEffSide !== null && opt.side === mostEffSide;
-      const purDisplay = opt.purchased === null ? "-" : formatUnitCost(opt.purchased, result.displayUnit, unitLabel);
-      const delDisplay = opt.delivered === null ? "-" : formatUnitCost(opt.delivered, result.displayUnit, unitLabel);
-      const purFill = opt.purchased !== null && maxVal > 0 ? Math.max(Math.min(opt.purchased / maxVal, 1) * 100, 0).toFixed(2) : "0";
-      const delFill = opt.delivered !== null && maxVal > 0 ? Math.max(Math.min(opt.delivered / maxVal, 1) * 100, 0).toFixed(2) : "0";
-      const badges =
-        (isWinner ? '<span class="winner-badge">Lowest cost</span>' : "") +
-        (isMostEff ? '<span class="eff-badge">Most efficient</span>' : "");
-      return (
-        '<div class="costs-bar-group">' +
-          '<div class="costs-bar-group-head">' +
-            '<span class="costs-bar-group-title">' + escapeHtml(opt.side + " · " + opt.label) + badges + "</span>" +
-            '<span class="costs-bar-eff">Efficiency: ' + escapeHtml(formatEff(opt)) + "</span>" +
-          "</div>" +
-          '<div class="costs-bar-row is-purchased" data-fill="' + purFill + '">' +
-            '<span class="costs-bar-label">Purchased ($/' + escapeHtml(unitLabel) + ")</span>" +
-            '<span class="costs-bar-track"><span class="costs-bar-fill"></span></span>' +
-            '<span class="costs-bar-value">' + escapeHtml(purDisplay) + "</span>" +
-          "</div>" +
-          '<div class="costs-bar-row is-delivered' + (isWinner ? " is-winner" : "") + '" data-fill="' + delFill + '">' +
-            '<span class="costs-bar-label">Useful delivered ($/' + escapeHtml(unitLabel) + ")</span>" +
-            '<span class="costs-bar-track"><span class="costs-bar-fill"></span></span>' +
-            '<span class="costs-bar-value">' + escapeHtml(delDisplay) + "</span>" +
-          "</div>" +
-        "</div>"
-      );
-    }).join("");
-    paintBars();
 
     let conclusion;
     let mostEfficientText;
@@ -451,9 +410,8 @@
     ctx.fillText("Exergy Factor — Cost Analysis", 36, 48);
     ctx.fillStyle = "#586761";
     ctx.font = "500 15px Inter, Arial, sans-serif";
-    ctx.fillText("Ranked by delivered cost ($/" + r.unitLabel + ")", 36, 76);
+    ctx.fillText("Ranked by useful delivered cost ($/" + r.unitLabel + ")", 36, 76);
 
-    const maxDel = Math.max.apply(null, r.ranked.map(function (o) { return o.delivered || 0; }));
     let y = 114;
     r.ranked.forEach(function (opt, idx) {
       ctx.fillStyle = idx === 0 ? "#f2fbf5" : "#ffffff";
@@ -467,14 +425,18 @@
       ctx.font = "500 12px monospace";
       const eff = opt.efficiencyType === "cop" ? "COP " + C.formatNumber(opt.efficiency, 2) : C.formatNumber(opt.efficiency, 0) + "%";
       ctx.fillText("Purchased: " + formatUnitCost(opt.purchased, r.displayUnit, r.unitLabel) + "  |  Eff: " + eff, 50, y + 41);
-      const barW = maxDel > 0 ? (opt.delivered / maxDel) * 240 : 0;
-      ctx.fillStyle = "#e2ebe7";
-      ctx.fillRect(540, y + 18, 240, 16);
-      ctx.fillStyle = idx === 0 ? "#16803d" : "#64748b";
-      ctx.fillRect(540, y + 18, barW, 16);
       ctx.fillStyle = idx === 0 ? "#16803d" : "#17201d";
       ctx.font = "700 15px monospace";
-      ctx.fillText(formatUnitCost(opt.delivered, r.displayUnit, r.unitLabel), 795, y + 31);
+      ctx.fillText(formatUnitCost(opt.delivered, r.displayUnit, r.unitLabel), 620, y + 31);
+      if (opt.diffDelivered !== null && Math.abs(opt.diffDelivered) >= 1e-9) {
+        ctx.fillStyle = "#b2372f";
+        ctx.font = "700 13px monospace";
+        ctx.fillText("+" + formatUnitCost(opt.diffDelivered, r.displayUnit, r.unitLabel) + " (+" + C.formatNumber(opt.pctAboveDelivered, 0) + "%)", 740, y + 31);
+      } else {
+        ctx.fillStyle = "#16803d";
+        ctx.font = "700 13px monospace";
+        ctx.fillText("Lowest", 740, y + 31);
+      }
       y += 62;
     });
 
