@@ -54,13 +54,20 @@
   }
 
   function moneyDecimals(value, displayUnit) {
-    if (Math.abs(value) > 0 && Math.abs(value) < 0.01) return 4;
-    if (displayUnit === "kWh" || Math.abs(value) < 0.5) return 3;
+    const abs = Math.abs(value);
+    if (abs > 0 && abs < 0.01) {
+      const leadingZeros = Math.floor(-Math.log10(abs));
+      return Math.min(20, Math.max(4, leadingZeros + 3));
+    }
+    if (displayUnit === "kWh" || (abs > 0 && abs < 0.5)) return 3;
     return 2;
   }
 
   function formatUnitCost(value, displayUnit, unitLabel) {
     if (value === null || value === undefined || !Number.isFinite(value)) return null;
+    if (value !== 0 && Math.abs(value) < 1e-12) {
+      return "$" + value.toExponential(2) + "/" + unitLabel;
+    }
     return C.formatMoney(value, moneyDecimals(value, displayUnit)) + "/" + unitLabel;
   }
 
@@ -163,9 +170,9 @@
       .sort(function (a, b) { return b.efficiencyRatio - a.efficiencyRatio; });
     const validSet = new Set(activeRanked.map(function (item) { return item.side; }));
     const ordered = activeRanked.concat(result.options.filter(function (item) { return !validSet.has(item.side); }));
-    const winnerSide = activeRanked.length >= 2 && (activeRanked[1].delivered - activeRanked[0].delivered) > 1e-9
-      ? activeRanked[0].side
-      : (activeRanked.length >= 2 ? activeRanked[0].side : null);
+    const bestDelMwh = activeRanked.length > 0 ? activeRanked[0].deliveredMwh : null;
+    const hasClearWinner = activeRanked.length >= 2 && (activeRanked[1].deliveredMwh - activeRanked[0].deliveredMwh) > 1e-9;
+    const winnerSide = hasClearWinner ? activeRanked[0].side : null;
     const mostEffSide = effRanked.length >= 2 && (effRanked[0].efficiencyRatio - effRanked[1].efficiencyRatio) > 1e-9
       ? effRanked[0].side
       : null;
@@ -202,16 +209,19 @@
         : formatUnitCost(opt.delivered, result.displayUnit, unitLabel);
 
       const diffVal = opt.diffDelivered;
+      const diffMwh = opt.deliveredMwh !== null && bestDelMwh !== null ? opt.deliveredMwh - bestDelMwh : null;
       const pctVal = opt.pctAboveDelivered;
       let diffHtml = "-";
       let diffClass = "num";
-      if (diffVal !== null) {
-        if (Math.abs(diffVal) < 1e-9) {
+      if (diffVal !== null && diffMwh !== null) {
+        if (diffMwh <= 1e-9) {
           diffHtml = "Lowest";
           diffClass = "num is-lowest";
         } else {
-          diffHtml = "+" + escapeHtml(formatUnitCost(diffVal, result.displayUnit, unitLabel)) +
-            ' <span class="costs-diff-sub">(+' + C.formatNumber(pctVal, 0) + "%)</span>";
+          const pctSub = bestDelMwh > 0
+            ? ' <span class="costs-diff-sub">(+' + C.formatNumber(pctVal, 0) + "%)</span>"
+            : "";
+          diffHtml = "+" + escapeHtml(formatUnitCost(diffVal, result.displayUnit, unitLabel)) + pctSub;
           diffClass = "num is-costlier";
         }
       }
@@ -246,9 +256,10 @@
       const best = activeRanked[0];
       const second = activeRanked[1];
       const diff = second.delivered - best.delivered;
+      const diffMwh = second.deliveredMwh - best.deliveredMwh;
       const pctSaved = second.delivered > 0 ? (diff / second.delivered) * 100 : 0;
 
-      if (diff < 1e-9) {
+      if (diffMwh <= 1e-9) {
         conclusion = "The lowest options tie on useful delivered cost (" + formatUnitCost(best.delivered, result.displayUnit, unitLabel) + ").";
       } else {
         conclusion = best.label + " (" +
@@ -412,9 +423,13 @@
     ctx.font = "500 15px Inter, Arial, sans-serif";
     ctx.fillText("Ranked by useful delivered cost ($/" + r.unitLabel + ")", 36, 76);
 
+    const bestDelMwh = r.ranked[0].deliveredMwh;
+    const hasClearWinner = r.ranked.length >= 2 && (r.ranked[1].deliveredMwh - bestDelMwh) > 1e-9;
     let y = 114;
     r.ranked.forEach(function (opt, idx) {
-      ctx.fillStyle = idx === 0 ? "#f2fbf5" : "#ffffff";
+      const isRowWinner = hasClearWinner && idx === 0;
+      const diffMwh = opt.deliveredMwh - bestDelMwh;
+      ctx.fillStyle = isRowWinner ? "#f2fbf5" : "#ffffff";
       ctx.fillRect(36, y, width - 72, 52);
       ctx.strokeStyle = "#cbd8d3";
       ctx.strokeRect(36, y, width - 72, 52);
@@ -425,13 +440,14 @@
       ctx.font = "500 12px monospace";
       const eff = opt.efficiencyType === "cop" ? "COP " + C.formatNumber(opt.efficiency, 2) : C.formatNumber(opt.efficiency, 0) + "%";
       ctx.fillText("Purchased: " + formatUnitCost(opt.purchased, r.displayUnit, r.unitLabel) + "  |  Eff: " + eff, 50, y + 41);
-      ctx.fillStyle = idx === 0 ? "#16803d" : "#17201d";
+      ctx.fillStyle = isRowWinner ? "#16803d" : "#17201d";
       ctx.font = "700 15px monospace";
       ctx.fillText(formatUnitCost(opt.delivered, r.displayUnit, r.unitLabel), 620, y + 31);
-      if (opt.diffDelivered !== null && Math.abs(opt.diffDelivered) >= 1e-9) {
+      if (opt.diffDelivered !== null && diffMwh > 1e-9) {
         ctx.fillStyle = "#b2372f";
         ctx.font = "700 13px monospace";
-        ctx.fillText("+" + formatUnitCost(opt.diffDelivered, r.displayUnit, r.unitLabel) + " (+" + C.formatNumber(opt.pctAboveDelivered, 0) + "%)", 740, y + 31);
+        const pctPart = bestDelMwh > 0 ? " (+" + C.formatNumber(opt.pctAboveDelivered, 0) + "%)" : "";
+        ctx.fillText("+" + formatUnitCost(opt.diffDelivered, r.displayUnit, r.unitLabel) + pctPart, 740, y + 31);
       } else {
         ctx.fillStyle = "#16803d";
         ctx.font = "700 13px monospace";

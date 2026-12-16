@@ -547,6 +547,37 @@ test("energy cost analysis compares two options across units and keeps missing i
     assert.equal(bySide(rows, "B").purchased, "$105.00/MWh");
     assert.equal(bySide(rows, "B").delivered, "$35.00/MWh");
 
+    // Purchased column is left-aligned and sits close to Option.
+    const tableSpacing = await page.evaluate(() => {
+      const thPur = document.querySelectorAll("#cost-table thead th")[1];
+      const tdPur = document.querySelectorAll("#cost-table tbody tr td")[1];
+      const optMeta = document.querySelector("#cost-table tbody tr .costs-option-meta").getBoundingClientRect();
+      return {
+        thAlign: getComputedStyle(thPur).textAlign,
+        tdAlign: getComputedStyle(tdPur).textAlign,
+        gapPx: Math.round(tdPur.getBoundingClientRect().left - optMeta.right),
+      };
+    });
+    assert.equal(tableSpacing.thAlign, "left");
+    assert.equal(tableSpacing.tdAlign, "left");
+    assert.ok(tableSpacing.gapPx >= 8 && tableSpacing.gapPx <= 48, "expected Purchased column close to Option, got " + JSON.stringify(tableSpacing));
+
+    // Small energy units (kJ, J) preserve significant digits instead of rounding to $0.0000 and keep tie detection unit-independent.
+    await page.selectOption("#display-unit", "kJ");
+    rows = await values();
+    assert.equal(bySide(rows, "A").purchased, "$0.0000114/kJ");
+    assert.equal(bySide(rows, "A").delivered, "$0.0000142/kJ");
+    assert.equal(bySide(rows, "B").purchased, "$0.0000292/kJ");
+    assert.equal(bySide(rows, "B").delivered, "$0.00000972/kJ");
+    assert.equal(bySide(rows, "B").diff, "Lowest");
+    assert.match(bySide(rows, "A").diff, /^\+\$0\.00000450\/kJ/);
+    await page.selectOption("#display-unit", "J");
+    rows = await values();
+    assert.equal(bySide(rows, "B").delivered, "$0.00000000972/J");
+    assert.equal(bySide(rows, "B").diff, "Lowest");
+    assert.match(bySide(rows, "A").diff, /^\+\$0\.00000000450\/J \(\+46%\)/);
+    await page.selectOption("#display-unit", "MWh");
+
     // Clearing efficiency keeps the purchased price and withholds delivered cost without placeholder text.
     await page.fill("#opt-0-eff", "");
     rows = await values();
@@ -793,6 +824,8 @@ test("equipment analysis defaults to 2 options at 50 C, omits Input Needed, and 
     assert.equal(await page.locator(".equip-row").count(), 2);
     const headers = await page.evaluate(() => [...document.querySelectorAll("#equip-results .equip-result-head > span")].map((s) => s.textContent.trim()));
     assert.deepEqual(headers, ["Equipment Option", "1st-Law Efficiency", "2nd-Law Efficiency", "Accessible Exergy vs. Inaccessible Anergy"]);
+    const answerLabels = await page.evaluate(() => [...document.querySelectorAll(".compare-answers .result-label")].map((s) => s.textContent.trim()));
+    assert.deepEqual(answerLabels, ["Input Energy Comparison", "Exergy Efficiency"]);
     const resultsText = await text(page, "#equip-results");
     assert.doesNotMatch(resultsText, /fx_in|thermal|Input Needed/i);
     const meterTooltips = await page.evaluate(() => [...document.querySelectorAll("#equip-results .compare-quality-meter")].map((m) => m.getAttribute("data-tooltip")));

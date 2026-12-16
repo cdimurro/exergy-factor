@@ -225,6 +225,17 @@ test("compareOptions compares two default option inputs across generic energy un
   close(mwh.options[0].purchased, 40.9457, 5e-5, "gas purchased MWh");
   close(mwh.options[0].delivered, 51.182125, 1e-6, "gas delivered MWh");
 
+  const kj = C.compareOptions(C.OPTION_DEFAULTS.options, "kJ");
+  close(kj.options[0].purchased, 40.9457 / 3.6e6, 1e-10, "gas purchased kJ");
+  close(kj.options[0].delivered, 51.182125 / 3.6e6, 1e-10, "gas delivered kJ");
+  close(kj.options[1].purchased, 105 / 3.6e6, 1e-12, "heat pump purchased kJ");
+  close(kj.options[1].delivered, 35 / 3.6e6, 1e-12, "heat pump delivered kJ");
+  close(kj.options[0].diffDelivered, (51.182125 - 35) / 3.6e6, 1e-10, "kJ delivered diff");
+
+  const joule = C.compareOptions(C.OPTION_DEFAULTS.options, "J");
+  close(joule.options[1].delivered, 35 / 3.6e9, 1e-15, "heat pump delivered J");
+  assert.ok(joule.options[0].diffDelivered > 0 && joule.options[0].pctAboveDelivered > 45, "J keeps relative difference");
+
   const mmbtu = C.compareOptions([{ label: "Propane", price: 2.5, unit: "therm", efficiency: 85, efficiencyType: "pct" }], "MMBtu_IT");
   close(mmbtu.options[0].purchased, (2.5 / C.energyPerUnit("therm")) * C.energyPerUnit("MMBtu_IT"), 1e-6, "therm to MMBtu");
 

@@ -188,9 +188,15 @@
   white-space: nowrap;
 }
 
+.costs-table th:first-child,
+.costs-table td:first-child {
+  width: 1%;
+  padding-right: 18px;
+}
+
 .costs-table th.num,
 .costs-table td.num {
-  text-align: right;
+  text-align: left;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
