@@ -108,8 +108,12 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     const exampleLabels = await page.evaluate(() => [...document.querySelectorAll(".example-grid button")].map((b) => b.textContent.trim()));
     assert.ok(exampleLabels.some((t) => t.includes("MWh_th")), "expected MWh_th in Examples");
     assert.ok(exampleLabels.some((t) => t.includes("f_X")), "expected f_X in Examples");
-    assert.ok(exampleLabels.some((t) => t.includes("CH4_HHV")), "expected CH4_HHV in Examples");
+    assert.ok(exampleLabels.some((t) => t.includes("MWh_solar")), "expected MWh_solar in Examples");
     assert.ok(exampleLabels.some((t) => t.includes("EJ")), "expected EJ in Examples");
+    await page.click("button[data-example='solar']");
+    assert.equal(await page.locator("#energy-form").inputValue(), "solar");
+    assert.equal(await text(page, "#fx-output"), "0.932");
+    assert.match(await text(page, "#notation-output"), /1\.3 MWh_solar, fx = 0\.932/);
     await page.click("button[data-example='hydrogen']");
     assert.equal(await page.locator("#energy-unit").inputValue(), "EJ");
     assert.equal(await text(page, "#work-output"), "2.05 EJ");
