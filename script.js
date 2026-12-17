@@ -135,7 +135,7 @@ function apiBaseUrl() {
   if (window.location && ["localhost", "127.0.0.1"].includes(window.location.hostname)) {
     return "http://127.0.0.1:8000/v1";
   }
-  return "https://exergy-factor-api.onrender.com/v1";
+  return "https://api.exergyfactor.com/v1";
 }
 
 // These name carriers, so they had to follow the carrier list when it was

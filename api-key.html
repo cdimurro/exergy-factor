@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-bO1tADirw9D8rNxY255DutZEoLq3+heGUjQR85GLVTw='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-2krSr0Jwvka0vViG0WkiZW+AmolrykDx0rod8q04jLY='; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 https://api.exergyfactor.com https://exergy-factor-api.onrender.com; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Public REST API &amp; MCP Commands | Exergy Factor</title>
@@ -32,7 +32,7 @@
     <meta name="twitter:description" content="Run deterministic energy quantity and quality calculations against the keyless public Exergy Factor REST API or local MCP server." />
     <meta name="twitter:image" content="https://exergyfactor.com/social-preview.png" />
     <meta name="twitter:image:alt" content="Exergy Factor: energy quantity and energy quality" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/api-key.html#webpage","url":"https://exergyfactor.com/api-key.html","name":"Public REST API & MCP Commands | Exergy Factor","description":"Run deterministic energy quantity and quality calculations against the keyless public Exergy Factor REST API or local MCP server.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/api-key.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/api-key.html#api"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/api-key.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Public REST API & MCP Commands | Exergy Factor","item":"https://exergyfactor.com/api-key.html"}]},{"@type":"WebAPI","@id":"https://exergyfactor.com/api-key.html#api","name":"Exergy Factor Public API","description":"Keyless REST API for deterministic energy quantity, Exergy Factor, and end-use applied exergy calculations.","url":"https://exergy-factor-api.onrender.com/v1","documentation":"https://exergy-factor-api.onrender.com/docs","provider":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need an API key to call the Exergy Factor API?","acceptedAnswer":{"@type":"Answer","text":"No. The public beta endpoint at exergy-factor-api.onrender.com/v1 is keyless and requires no account, sign-up, or email address."}},{"@type":"Question","name":"What stream types does the API calculate?","acceptedAnswer":{"@type":"Answer","text":"It supports heat, sensible heat, cooling, fuels, electricity, solar, thermal radiation, pressurized fluids, mechanical shaft work, custom streams, and multi-stage end-use accounting chains."}},{"@type":"Question","name":"Can I self-host the API or run it from Python?","acceptedAnswer":{"@type":"Answer","text":"Yes. Install the MIT-licensed quantity-and-quality package with the api extra and run quantity-quality serve-api locally."}},{"@type":"Question","name":"Can AI agents connect through an MCP server?","acceptedAnswer":{"@type":"Answer","text":"Yes. The quantity-and-quality, exergy-ledger, and exergy-imperative packages provide local deterministic MCP servers over stdio."}}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://exergy-lab.com/#organization","name":"Exergy Lab","url":"https://exergy-lab.com","logo":"https://exergy-lab.com/logo.png","email":"info@exergy-lab.com","description":"Exergy Lab builds AI tools for technical work where being wrong is not an option.","sameAs":["https://www.linkedin.com/company/exergy-lab/","https://x.com/ExergyLab","https://chromewebstore.google.com/detail/jbpljbepkibkpmiolpeihfleoomhdhcd","https://exergyfactor.com"]},{"@type":"WebSite","@id":"https://exergyfactor.com/#website","name":"Exergy Factor","url":"https://exergyfactor.com/","publisher":{"@id":"https://exergy-lab.com/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://exergyfactor.com/api-key.html#webpage","url":"https://exergyfactor.com/api-key.html","name":"Public REST API & MCP Commands | Exergy Factor","description":"Run deterministic energy quantity and quality calculations against the keyless public Exergy Factor REST API or local MCP server.","dateModified":"2026-12-15","isPartOf":{"@id":"https://exergyfactor.com/#website"},"publisher":{"@id":"https://exergy-lab.com/#organization"},"breadcrumb":{"@id":"https://exergyfactor.com/api-key.html#breadcrumb"},"speakable":{"@type":"SpeakableSpecification","cssSelector":[".speakable"]},"inLanguage":"en","mainEntity":{"@id":"https://exergyfactor.com/api-key.html#api"}},{"@type":"BreadcrumbList","@id":"https://exergyfactor.com/api-key.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Exergy Factor","item":"https://exergyfactor.com/"},{"@type":"ListItem","position":2,"name":"Public REST API & MCP Commands | Exergy Factor","item":"https://exergyfactor.com/api-key.html"}]},{"@type":"WebAPI","@id":"https://exergyfactor.com/api-key.html#api","name":"Exergy Factor Public API","description":"Keyless REST API for deterministic energy quantity, Exergy Factor, and end-use applied exergy calculations.","url":"https://api.exergyfactor.com/v1","documentation":"https://api.exergyfactor.com/docs","provider":{"@id":"https://exergy-lab.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need an API key to call the Exergy Factor API?","acceptedAnswer":{"@type":"Answer","text":"No. The public beta endpoint at api.exergyfactor.com/v1 is keyless and requires no account, sign-up, or email address."}},{"@type":"Question","name":"What stream types does the API calculate?","acceptedAnswer":{"@type":"Answer","text":"It supports heat, sensible heat, cooling, fuels, electricity, solar, thermal radiation, pressurized fluids, mechanical shaft work, custom streams, and multi-stage end-use accounting chains."}},{"@type":"Question","name":"Can I self-host the API or run it from Python?","acceptedAnswer":{"@type":"Answer","text":"Yes. Install the MIT-licensed quantity-and-quality package with the api extra and run quantity-quality serve-api locally."}},{"@type":"Question","name":"Can AI agents connect through an MCP server?","acceptedAnswer":{"@type":"Answer","text":"Yes. The quantity-and-quality, exergy-ledger, and exergy-imperative packages provide local deterministic MCP servers over stdio."}}]}]}</script>
   </head>
   <body>
     <header class="site-header">
@@ -109,7 +109,7 @@
             <a href="#python-packages" class="docs-sidebar__link">Python packages</a>
             <a href="#mcp-servers" class="docs-sidebar__link">Local MCP servers</a>
             <a
-              href="https://exergy-factor-api.onrender.com/docs"
+              href="https://api.exergyfactor.com/docs"
               target="_blank"
               rel="noopener noreferrer"
               class="docs-sidebar__link docs-sidebar__external"
@@ -144,11 +144,11 @@
                 <div>
                   <p class="docs-portal-card__label">Hosted base URL</p>
                   <div class="docs-portal-card__url">
-                    <code>https://exergy-factor-api.onrender.com/v1</code>
+                    <code>https://api.exergyfactor.com/v1</code>
                     <button
                       type="button"
                       class="docs-btn docs-btn--subtle"
-                      data-copy-text="https://exergy-factor-api.onrender.com/v1"
+                      data-copy-text="https://api.exergyfactor.com/v1"
                     >
                       Copy URL
                     </button>
@@ -162,7 +162,7 @@
                 </button>
                 <a
                   class="docs-btn docs-btn--secondary"
-                  href="https://exergy-factor-api.onrender.com/docs"
+                  href="https://api.exergyfactor.com/docs"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -251,12 +251,12 @@
                     <button type="button" class="docs-code__copy" aria-label="Copy health and schema commands">Copy</button>
                   </div>
                   <pre><code># Health and supported stream types
-curl -s https://exergy-factor-api.onrender.com/v1/health
-curl -s https://exergy-factor-api.onrender.com/v1/capabilities
+curl -s https://api.exergyfactor.com/v1/health
+curl -s https://api.exergyfactor.com/v1/capabilities
 
 # JSON schemas for request validation
-curl -s https://exergy-factor-api.onrender.com/v1/calculate/schema
-curl -s https://exergy-factor-api.onrender.com/v1/accounting/schema</code></pre>
+curl -s https://api.exergyfactor.com/v1/calculate/schema
+curl -s https://api.exergyfactor.com/v1/accounting/schema</code></pre>
                 </div>
               </section>
 
@@ -293,7 +293,7 @@ quantity-quality serve-api</code></pre>
               <section id="endpoints" class="docs-section" data-doc-group="HTTP reference">
                 <h2><a href="#endpoints">Endpoints</a></h2>
                 <p>
-                  All routes live under <code>https://exergy-factor-api.onrender.com/v1</code>. Interactive Swagger documentation is also available at <a href="https://exergy-factor-api.onrender.com/docs" target="_blank" rel="noopener noreferrer">/docs</a>.
+                  All routes live under <code>https://api.exergyfactor.com/v1</code>. Interactive Swagger documentation is also available at <a href="https://api.exergyfactor.com/docs" target="_blank" rel="noopener noreferrer">/docs</a>.
                 </p>
 
                 <div class="docs-endpoints">
@@ -381,7 +381,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Constant-temperature heat (80 °C against 20 °C)</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy constant-temperature heat example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"heat","quantity":1,"unit":"MWh_th","source_c":80,"sink_c":20}'</code></pre>
                 </div>
@@ -391,7 +391,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Sensible heat with supply &amp; return temperatures</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy sensible heat example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"heat","quantity":10,"unit":"MWh_th","source_c":90,"return_c":60,"sink_c":20}'</code></pre>
                 </div>
@@ -401,7 +401,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Cooling (7 °C chilled water against 30 °C ambient)</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy cooling example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"cooling","quantity":1,"unit":"MWh_cooling","cold_service_c":7,"ambient_sink_c":30}'</code></pre>
                 </div>
@@ -418,7 +418,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Standard fuel (natural gas, hydrogen, diesel, coal)</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy standard fuel example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"natural gas","basis":"HHV","quantity":10,"unit":"MWh"}'</code></pre>
                 </div>
@@ -428,7 +428,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Syngas, methanol, ammonia, biomass, or biogas</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy expanded fuel example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"syngas","basis":"LHV","quantity":10,"unit":"MWh","fx":0.97}'</code></pre>
                 </div>
@@ -438,7 +438,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Methanol or ammonia from chemical exergy &amp; heating value</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy chemical exergy fuel example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fuel","fuel":"methanol","basis":"HHV","quantity":10,"unit":"MWh","chemical_exergy":718.0,"energy_basis_value":726.1}'</code></pre>
                 </div>
@@ -455,7 +455,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Electricity from power &amp; duration</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy electricity example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"electricity","power":100,"power_unit":"kW","duration_hours":8}'</code></pre>
                 </div>
@@ -465,7 +465,7 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Solar from irradiance, collector area &amp; hours</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy solar example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"solar","irradiance_w_m2":800,"area_m2":50,"duration_hours":6}'</code></pre>
                 </div>
@@ -475,11 +475,11 @@ quantity-quality serve-api</code></pre>
                     <span><strong>Thermal radiation &amp; pressurized fluid streams</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy radiation and fluid examples">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"radiation","quantity":1,"unit":"MWh_rad","radiation_model":"blackbody","source_temperature_c":900,"reference_c":20}'
 
-curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"fluid","fluid":"Air","mass":100,"temperature_c":40,"pressure_pa":700000,"reference_temperature_c":20,"reference_pressure_pa":101325}'</code></pre>
                 </div>
@@ -496,11 +496,11 @@ curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
                     <span><strong>Mechanical shaft work &amp; custom stream</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy mechanical and custom examples">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"mechanical","mechanical_mode":"shaft","torque_nm":500,"rotational_speed_rpm":1800,"duration_hours":2}'
 
-curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
+curl -s -X POST https://api.exergyfactor.com/v1/calculate \
   -H "Content-Type: application/json" \
   -d '{"stream_type":"custom","quantity":5,"unit":"MWh","fx":0.73}'</code></pre>
                 </div>
@@ -517,7 +517,7 @@ curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
                     <span><strong>Multi-stage energy &amp; Applied Exergy chain</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy multi-stage accounting example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/account \
   -H "Content-Type: application/json" \
   -d '{"label":"Heat pump","primary":{"quantity":2.5,"unit":"MWh_fuel","fx":1.04},"final":{"quantity":1,"unit":"MWh_e","fx":1.0},"useful":{"quantity":3.2,"unit":"MWh_th","fx":0.145},"service":{"name":"Space heating","quantity":1200,"unit":"m2_day","category":"building comfort"}}'</code></pre>
                 </div>
@@ -527,7 +527,7 @@ curl -s -X POST https://exergy-factor-api.onrender.com/v1/calculate \
                     <span><strong>Applied Exergy from final stream &amp; efficiency</strong> · bash</span>
                     <button type="button" class="docs-code__copy" aria-label="Copy applied exergy accounting example">Copy</button>
                   </div>
-                  <pre><code>curl -s -X POST https://exergy-factor-api.onrender.com/v1/account \
+                  <pre><code>curl -s -X POST https://api.exergyfactor.com/v1/account \
   -H "Content-Type: application/json" \
   -d '{"label":"Industrial motor","final":{"quantity":10,"unit":"MWh_e","fx":1.0},"end_use_exergy_efficiency":0.88}'</code></pre>
                 </div>
@@ -605,7 +605,7 @@ exergy-mcp</code></pre>
                   <div class="aeo-faq-list" aria-labelledby="api-faq-heading">
                     <details>
                       <summary>Do I need an API key to call the Exergy Factor API?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
-                      <p>No. The public beta endpoint at exergy-factor-api.onrender.com/v1 is keyless and requires no account, sign-up, or email address.</p>
+                      <p>No. The public beta endpoint at api.exergyfactor.com/v1 is keyless and requires no account, sign-up, or email address.</p>
                     </details>
                     <details>
                       <summary>What stream types does the API calculate?<span class="aeo-faq-plus" aria-hidden="true">+</span></summary>
@@ -622,7 +622,7 @@ exergy-mcp</code></pre>
                   </div>
                   <div class="aeo-meta-row">
                     <span>Last updated <time datetime="2026-12-15">December 15, 2026</time></span>
-                    <span>Read more: <a href="https://exergy-factor-api.onrender.com/docs" target="_blank" rel="noopener noreferrer">OpenAPI Docs</a> · <a href="https://exergy-lab.com/quantity-and-quality" target="_blank" rel="noopener noreferrer">Quantity &amp; Quality</a> · <a href="methodology.html">Methodology</a></span>
+                    <span>Read more: <a href="https://api.exergyfactor.com/docs" target="_blank" rel="noopener noreferrer">OpenAPI Docs</a> · <a href="https://exergy-lab.com/quantity-and-quality" target="_blank" rel="noopener noreferrer">Quantity &amp; Quality</a> · <a href="methodology.html">Methodology</a></span>
                   </div>
                 </div>
               </section>

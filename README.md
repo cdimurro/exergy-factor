@@ -100,11 +100,11 @@ python scripts/sync_suite_data.py
 The public beta API is keyless and available at:
 
 ```text
-https://exergy-factor-api.onrender.com/v1
+https://api.exergyfactor.com/v1
 ```
 
 Interactive documentation is at
-<https://exergy-factor-api.onrender.com/docs>. A health check and sample
+<https://api.exergyfactor.com/docs>. A health check and sample
 calculation are available from the `API` page on the website.
 
 ## One Product Stack

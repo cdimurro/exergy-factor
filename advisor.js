@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const DEFAULT_API_BASE = "https://exergy-factor-api.onrender.com";
+  const DEFAULT_API_BASE = "https://api.exergyfactor.com";
   const STORAGE_CHATS = "ef_advisor_chats_v1";
   const STORAGE_SETTINGS = "ef_advisor_settings_v1";
   const MAX_ATTACHMENTS = 8;
