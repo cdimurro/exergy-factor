@@ -1864,12 +1864,12 @@ async function copyShareLink() {
 
 function sendRecordToCompare() {
   const record = captureCalculatorRecord();
-  window.location.href = `compare.html?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "compare", handoff: record })}`;
+  window.location.href = `/compare?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "compare", handoff: record })}`;
 }
 
 function sendRowToCalculator(side) {
   const record = captureCompareRecord(side);
-  window.location.href = `index.html?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "calc", handoff: record })}`;
+  window.location.href = `/?s=${encodeStateEnvelope({ v: STATE_VERSION, page: "calc", handoff: record })}`;
 }
 
 function applyCalculatorState(state) {

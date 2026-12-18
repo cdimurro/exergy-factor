@@ -68,7 +68,7 @@ test("hosted API page points to the live keyless service", () => {
   assert.match(html, /No API key required/);
   assert.match(html, /id="api-health-check"/);
   assert.match(html, /id="api-health-status"/);
-  assert.match(html, /href="terms\.html"/);
+  assert.match(html, /href="\/terms"/);
   assert.match(source, /https:\/\/api\.exergyfactor\.com\/v1/);
   assert.doesNotMatch(source, /api-keys\/request|requestApiKey|accept_terms/);
 });
@@ -90,9 +90,9 @@ test("calculator and compare default to 1 MWh and share the unified result layou
   const costsHtml = fs.readFileSync(path.join(root, "energy-costs.html"), "utf8");
   assert.doesNotMatch(html, /id="return-temp"|id="reverse-mode-toggle"|id="target-exergy"|id="match-meter"|costs-context-link/);
   assert.doesNotMatch(costsHtml, /id="browse-data"/);
-  assert.match(html, /<a href="energy-costs\.html">Cost Analysis<\/a>/);
-  assert.match(compareHtml, /<a href="energy-costs\.html">Cost Analysis<\/a>/);
-  assert.match(costsHtml, /<a href="energy-costs\.html" aria-current="page">Cost Analysis<\/a>/);
+  assert.match(html, /<a href="\/energy-costs">Cost Analysis<\/a>/);
+  assert.match(compareHtml, /<a href="\/energy-costs">Cost Analysis<\/a>/);
+  assert.match(costsHtml, /<a href="\/energy-costs" aria-current="page">Cost Analysis<\/a>/);
   assert.match(compareHtml, /id="compare-a-quantity"[^>]*value="1"/);
   assert.match(compareHtml, /id="compare-b-quantity"[^>]*value="1"/);
   assert.match(compareHtml, /id="add-compare-row">Add energy form<\/button>/);
@@ -123,8 +123,15 @@ test("every local HTML link resolves", () => {
     const html = fs.readFileSync(path.join(root, filename), "utf8");
     for (const match of html.matchAll(/(?:href|src)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
       const target = match[1];
-      if (/^(?:https?:|mailto:|\/)/.test(target)) continue;
-      assert.ok(fs.existsSync(path.resolve(root, target)), `${filename}: missing ${target}`);
+      if (/^(?:https?:|mailto:)/.test(target)) continue;
+      if (target === "/") {
+        assert.ok(fs.existsSync(path.join(root, "index.html")), `${filename}: missing index.html`);
+        continue;
+      }
+      const rel = target.replace(/^\//, "");
+      const candidate = path.resolve(root, rel);
+      const resolved = fs.existsSync(candidate) || (!path.extname(candidate) && fs.existsSync(candidate + ".html"));
+      assert.ok(resolved, `${filename}: missing ${target}`);
     }
   }
 });

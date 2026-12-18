@@ -155,9 +155,9 @@ test("equipment.html and energy-costs.html preserve navigation, terminology, uni
   const cmpHtml = fs.readFileSync(path.join(root, "compare.html"), "utf8");
   const idxHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-  assert.match(eqHtml, /<a href="equipment\.html" aria-current="page">Equipment Analysis<\/a>/);
-  assert.match(ecHtml, /<a href="equipment\.html">Equipment Analysis<\/a>/);
-  assert.match(cmpHtml, /<a href="equipment\.html">Equipment Analysis<\/a>/);
+  assert.match(eqHtml, /<a href="\/equipment" aria-current="page">Equipment Analysis<\/a>/);
+  assert.match(ecHtml, /<a href="\/equipment">Equipment Analysis<\/a>/);
+  assert.match(cmpHtml, /<a href="\/equipment">Equipment Analysis<\/a>/);
   assert.match(eqHtml, /<title>Equipment Analysis \| Exergy Factor<\/title>/);
   assert.match(ecHtml, /<title>Cost Analysis \| Exergy Factor<\/title>/);
 

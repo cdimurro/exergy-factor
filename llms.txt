@@ -13,15 +13,15 @@ All browser calculators run locally in your browser with no account, no analytic
 
 ## Public tools and pages
 - [Calculate](https://exergyfactor.com/): Calculate Exergy Factor, accessible exergy, inaccessible anergy, typed notation, and CSV/PNG exports.
-- [Compare](https://exergyfactor.com/compare.html): Compare up to eight energy forms side by side by Exergy Factor, accessible exergy, and quality split.
-- [Equipment Analysis](https://exergyfactor.com/equipment.html): Compare first-law and second-law exergy efficiency of fuel and equipment pairs (heat pumps, boilers, EVs, turbines) for the same end-use service.
-- [Cost Analysis](https://exergyfactor.com/energy-costs.html): Compare purchased fuel prices, equipment efficiencies, useful delivered costs, and break-even prices in the same unit.
-- [Energy Advisor](https://exergyfactor.com/advisor.html): Interactive AI advisor powered by Exergy Lab with thermodynamic, economic, and Exergy Ledger dataset tools.
-- [Ledger](https://exergyfactor.com/ledger.html): Compatibility link to the open energy database and dataset methodology.
-- [Methodology](https://exergyfactor.com/methodology.html): Thermodynamic definitions, Carnot and Petela equations, typed carrier suffixes, reference conditions, and dataset download.
-- [Public REST API](https://exergyfactor.com/api-key.html): Keyless HTTP endpoints, Google Sheets/Excel formulas, Exergy Ledger MCP setup, and terminal curl examples.
-- [Privacy](https://exergyfactor.com/privacy.html): Local-first browser privacy notice and API log boundaries.
-- [Terms](https://exergyfactor.com/terms.html): Public beta API and screening tool terms of use.
+- [Compare](https://exergyfactor.com/compare): Compare up to eight energy forms side by side by Exergy Factor, accessible exergy, and quality split.
+- [Equipment Analysis](https://exergyfactor.com/equipment): Compare first-law and second-law exergy efficiency of fuel and equipment pairs (heat pumps, boilers, EVs, turbines) for the same end-use service.
+- [Cost Analysis](https://exergyfactor.com/energy-costs): Compare purchased fuel prices, equipment efficiencies, useful delivered costs, and break-even prices in the same unit.
+- [Energy Advisor](https://exergyfactor.com/advisor): Interactive AI advisor powered by Exergy Lab with thermodynamic, economic, and Exergy Ledger dataset tools.
+- [Ledger](https://exergyfactor.com/ledger): Compatibility link to the open energy database and dataset methodology.
+- [Methodology](https://exergyfactor.com/methodology): Thermodynamic definitions, Carnot and Petela equations, typed carrier suffixes, reference conditions, and dataset download.
+- [Public REST API](https://exergyfactor.com/api-key): Keyless HTTP endpoints, Google Sheets/Excel formulas, Exergy Ledger MCP setup, and terminal curl examples.
+- [Privacy](https://exergyfactor.com/privacy): Local-first browser privacy notice and API log boundaries.
+- [Terms](https://exergyfactor.com/terms): Public beta API and screening tool terms of use.
 
 ## Exergy Lab ecosystem
 - [Exergy Lab](https://exergy-lab.com/): AI tools for technical work where being wrong is not an option.
@@ -29,4 +29,5 @@ All browser calculators run locally in your browser with no account, no analytic
 - [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): Canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
 - [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): Open physical-state energy-quality database (20,098 records, 9 public sources, Parquet exports, and MCP server).
 - [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): Progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.
-- [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`): The Physics of Information Capital, observation channels, identifiability, Value of Information, and vector Real-Value Accounts.
+- [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`, `information-physics-mcp`): Continuous priors, observation channels, identifiability, Value of Information, multi-period phased MCKP portfolios, and non-compensatory Real-Value Accounts.
+- [Exergy Lab CLI & vMCP v2.0](https://github.com/cdimurro/exergy-lab) (`npx -y exergy-lab setup --vmcp router`, `pip install exergy-lab==0.4.0`): Unified installer, 60 domain MCP tools + 2 router tools, 11 composable vMCP profiles, `run_exergy_pipeline`, Streamable HTTP transport, and SHA-256 audit logging.

@@ -31,6 +31,18 @@ FAQ_PAGES = {
     'api-key.html',
 }
 CLIENT_RENDERED_H1_PAGES = {'advisor.html'}
+PAGE_IMAGES = {
+    'index.html': 'social-preview.png',
+    'compare.html': 'og/compare.png',
+    'equipment.html': 'og/equipment.png',
+    'energy-costs.html': 'og/energy-costs.png',
+    'advisor.html': 'og/advisor.png',
+    'ledger.html': 'og/ledger.png',
+    'methodology.html': 'og/methodology.png',
+    'api-key.html': 'og/api-key.png',
+    'privacy.html': 'social-preview.png',
+    'terms.html': 'social-preview.png',
+}
 AI_CRAWLERS = [
     'GPTBot',
     'OAI-SearchBot',
@@ -120,7 +132,8 @@ csp_mismatches = []
 for name in PAGES:
     p = PageAudit()
     p.feed((ROOT / name).read_text(encoding='utf-8'))
-    expected = SITE + ('/' if name == 'index.html' else '/' + name)
+    expected = SITE + ('/' if name == 'index.html' else '/' + name.removesuffix('.html'))
+    expected_image = SITE + '/' + PAGE_IMAGES[name]
     assert p.canonical == [expected], (name, p.canonical)
     assert len(p.titles) == 1 and 0 < len(p.titles[0]) <= 60, (name, p.titles)
     assert p.titles[0] not in seen_titles, f'Duplicate title {p.titles[0]!r} on {name} and {seen_titles[p.titles[0]]}'
@@ -146,6 +159,8 @@ for name in PAGES:
     desc = p.meta['description'][0]
     assert 80 < len(desc) <= 155, (name, len(desc), desc)
     assert p.meta['og:url'] == [expected], (name, p.meta['og:url'])
+    assert p.meta['og:image'] == [expected_image], (name, p.meta['og:image'])
+    assert p.meta['twitter:image'] == [expected_image], (name, p.meta['twitter:image'])
     assert p.meta['twitter:site'] == ['@ExergyLab'], (name, p.meta['twitter:site'])
     assert p.titles == p.meta['og:title'] == p.meta['twitter:title'], (name, p.titles, p.meta['og:title'], p.meta['twitter:title'])
     assert p.meta['description'] == p.meta['og:description'] == p.meta['twitter:description'], name
@@ -188,8 +203,9 @@ if csp_mismatches:
         print(f'CSP_MISMATCH {name}: {expected_csp}')
     raise SystemExit(1)
 
-image = (ROOT / 'social-preview.png').read_bytes()
-assert image[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', image[16:24]) == (1200, 630)
+for rel_img in sorted(set(PAGE_IMAGES.values())):
+    image = (ROOT / rel_img).read_bytes()
+    assert image[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', image[16:24]) == (1200, 630), rel_img
 
 xml = ET.parse(ROOT / 'sitemap.xml')
 urls = xml.findall('{*}url')
@@ -199,6 +215,7 @@ for u in urls:
     assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', lastmod), lastmod
     loc = u.findtext('{*}loc') or ''
     assert 'calculate.html' not in loc
+    assert not loc.endswith('.html'), loc
 
 robots_txt = (ROOT / 'robots.txt').read_text(encoding='utf-8')
 for crawler in AI_CRAWLERS:
@@ -207,7 +224,7 @@ assert 'Sitemap: https://exergyfactor.com/sitemap.xml' in robots_txt
 
 llms_txt = (ROOT / 'llms.txt').read_text(encoding='utf-8')
 for name in PAGES:
-    expected = SITE + ('/' if name == 'index.html' else '/' + name)
+    expected = SITE + ('/' if name == 'index.html' else '/' + name.removesuffix('.html'))
     assert expected in llms_txt, f'llms.txt missing {expected}'
 assert 'https://exergy-lab.com/' in llms_txt
 

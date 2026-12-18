@@ -66,7 +66,7 @@ test("advisor markdown neutralizes XSS tags and javascript: links", () => {
 test("advisor.html has strict CSP, icon-only controls, composer reasoning selector, and no tools/settings modals", () => {
   const advisorHtml = fs.readFileSync(path.join(root, "advisor.html"), "utf8");
   assert.match(advisorHtml, /<title>Energy Advisor \| Exergy Factor<\/title>/);
-  assert.match(advisorHtml, /<a href="advisor\.html" aria-current="page">Energy Advisor<\/a>/);
+  assert.match(advisorHtml, /<a href="\/advisor" aria-current="page">Energy Advisor<\/a>/);
   assert.match(advisorHtml, /id="advisor-stage" class="advisor-stage is-empty"/);
   assert.match(advisorHtml, /id="composer-input"/);
   assert.match(advisorHtml, /id="attach-file-btn"/);
@@ -105,6 +105,6 @@ test("advisor.html has strict CSP, icon-only controls, composer reasoning select
   ];
   for (const page of publicPages) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
-    assert.match(html, /<a href="advisor\.html">Energy Advisor<\/a>/, `${page} missing Energy Advisor nav link`);
+    assert.match(html, /<a href="\/advisor">Energy Advisor<\/a>/, `${page} missing Energy Advisor nav link`);
   }
 });

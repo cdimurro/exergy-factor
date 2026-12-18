@@ -34,6 +34,20 @@
     abortController: null,
   };
 
+  const SHARE_URL = "https://exergyfactor.com/advisor";
+
+  function normalizeCleanPath() {
+    if (
+      typeof window !== "undefined" &&
+      window.location &&
+      (window.location.hostname === "exergyfactor.com" || window.location.hostname === "www.exergyfactor.com") &&
+      window.location.pathname === "/advisor.html" &&
+      window.history &&
+      typeof window.history.replaceState === "function"
+    ) {
+      window.history.replaceState(null, "", "/advisor" + window.location.search + window.location.hash);
+    }
+  }
   const els = {};
   let toastTimer = null;
 
@@ -738,7 +752,7 @@
     const sharePayload = {
       title: "Exergy Factor — Energy Advisor",
       text,
-      url: "https://exergyfactor.com/advisor.html",
+      url: SHARE_URL,
     };
     if (navigator.share) {
       try {
@@ -748,7 +762,7 @@
         if (err && err.name === "AbortError") return;
       }
     }
-    const formatted = `${text}\n\n— Shared from Exergy Factor Energy Advisor (https://exergyfactor.com/advisor.html)`;
+    const formatted = `${text}\n\n— Shared from Exergy Factor Energy Advisor (${SHARE_URL})`;
     await copyTextWithFeedback(formatted, btn);
     showToast("Share text copied to clipboard");
   }
@@ -1065,6 +1079,7 @@
     els.toast = document.getElementById("advisor-toast");
 
     if (!els.shell || !els.composerForm) return;
+    normalizeCleanPath();
     loadState();
     bindEvents();
     syncSidebarToggleTooltip();

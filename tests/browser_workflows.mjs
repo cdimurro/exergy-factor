@@ -47,7 +47,7 @@ test("happy heat cooling custom conversions and keyboard controls remain usable"
     assert.equal(await text(page, "#anergy-pct"), "(90.7%)");
     assert.equal(await page.locator("#calc-quality-meter").getAttribute("data-tooltip"), "Exergy Factor: 0.093");
     assert.equal(await page.locator("#return-temp, #reverse-mode-toggle, #target-exergy, #match-meter, .costs-context-link").count(), 0);
-    assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
+    assert.equal(await text(page, "nav a[href='/energy-costs']"), "Cost Analysis");
     const calcLayout = await page.evaluate(() => {
       const inputs = [...document.querySelectorAll("#calculator-form input:not([type='checkbox']), #calculator-form select")]
         .filter((el) => el.offsetParent !== null);
@@ -495,7 +495,7 @@ test("energy cost analysis compares two options across units and keeps missing i
   try {
     assert.equal(await page.locator("#browse-data").count(), 0);
     assert.equal(await page.locator("#tab-purchased, #tab-delivered, #cost-bars, .costs-view-note").count(), 0);
-    assert.equal(await text(page, "nav a[href='energy-costs.html']"), "Cost Analysis");
+    assert.equal(await text(page, "nav a[href='/energy-costs']"), "Cost Analysis");
     assert.equal(await page.locator("#reset-example").textContent(), "Reset");
     const costsHeadLayout = await page.evaluate(() => {
       const head = document.querySelector(".costs-card-head").getBoundingClientRect();
@@ -684,7 +684,7 @@ test("energy advisor renders icon-only controls, composer reasoning selector, co
       });
     });
     await page.reload({ waitUntil: "networkidle" });
-    assert.equal(await text(page, "nav a[href='advisor.html']"), "Energy Advisor");
+    assert.equal(await text(page, "nav a[href='/advisor']"), "Energy Advisor");
     assert.equal(await page.locator("#advisor-stage.is-empty").count(), 1);
     assert.equal(await page.locator(".empty-ai-icon svg").count(), 1);
     assert.equal(await text(page, ".empty-heading"), "Energy Advisor");

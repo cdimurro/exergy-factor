@@ -2,6 +2,21 @@
 (function () {
   "use strict";
 
+  if (
+    typeof window !== "undefined" &&
+    window.location &&
+    (window.location.hostname === "exergyfactor.com" || window.location.hostname === "www.exergyfactor.com") &&
+    window.history &&
+    typeof window.history.replaceState === "function"
+  ) {
+    const pathname = window.location.pathname;
+    if (pathname === "/index.html") {
+      window.history.replaceState(null, "", "/" + window.location.search + window.location.hash);
+    } else if (/^\/[a-z0-9-]+\.html$/i.test(pathname)) {
+      window.history.replaceState(null, "", pathname.slice(0, -5) + window.location.search + window.location.hash);
+    }
+  }
+
   function fallbackCopy(text) {
     const area = document.createElement("textarea");
     area.value = text;

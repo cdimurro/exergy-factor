@@ -47,7 +47,12 @@ def local_target(page: Path, href: str):
     path = parsed.path
     if not path or path == "/":
         return ROOT / "index.html"
-    return (ROOT / path.lstrip("/")) if path.startswith("/") else (page.parent / path)
+    candidate = (ROOT / path.lstrip("/")) if path.startswith("/") else (page.parent / path)
+    if not candidate.exists() and not candidate.suffix:
+        html_candidate = candidate.with_suffix(".html")
+        if html_candidate.exists():
+            return html_candidate
+    return candidate
 
 
 def main() -> None:

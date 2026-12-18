@@ -309,7 +309,7 @@
     const qs = E.encodeHandoffParams(state.rows, {
       out_unit: state.displayUnit,
     });
-    link.setAttribute("href", "equipment.html?" + qs);
+    link.setAttribute("href", "/equipment?" + qs);
   }
 
   function loadDefaultTwoOptions() {
