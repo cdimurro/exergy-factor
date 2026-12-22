@@ -1,11 +1,11 @@
 {
   "schema_version": "exergy_factor_web_data_v1",
   "source": "quantity-quality bundled reference_examples.json",
-  "source_version": "quantity-and-quality@0.14.0",
+  "source_version": "quantity-and-quality@0.15.1",
   "source_sha256": "1516296fb21ead8800099b3d87d0f12ca290b6c4e9766d490936f81f1459b7da",
   "conformance_contract": {
     "schema_version": "exergy_conformance_contract_v1",
-    "sha256": "e91ed6d212d8cda20b7ef91610bf865b083b7cc695ff9f555a61293cdc13e241"
+    "sha256": "d30120709418644fd66735e80edf55214fb0ff91f4b609aebef0c4d67a462f32"
   },
   "presets": {
     "electricity": {
