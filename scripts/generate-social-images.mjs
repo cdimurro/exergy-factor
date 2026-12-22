@@ -92,7 +92,7 @@ const cards = [
     tag: "METHODOLOGY",
     eyebrow: "EXERGY FACTOR · FRAMEWORK",
     lines: ["Equations, basis,", "and open data."],
-    subtitle: ["Carnot, Petela, reference T₀ = 20 °C,", "and 20,098 public ledger records."],
+    subtitle: ["Carnot, Petela, reference T₀ = 20 °C,", "and 20,124 public ledger records."],
     footer: "By Exergy Lab",
     url: "exergyfactor.com/methodology",
     accent: "#2c6670",
@@ -115,7 +115,7 @@ const cards = [
     outPath: path.join(ogDir, "ledger.png"),
     tag: "OPEN DATA",
     eyebrow: "EXERGY FACTOR · LEDGER",
-    lines: ["20,098 energy", "quality records."],
+    lines: ["20,124 energy", "quality records."],
     subtitle: ["Nine public sources compiled into", "one open physical-state ledger."],
     footer: "By Exergy Lab",
     url: "exergyfactor.com/ledger",
@@ -176,7 +176,7 @@ function renderArtwork(id, t) {
           ${[
             ["fx = 0.170", "80 °C heat vs. 20 °C sink", "#1f6b5e"],
             ["5.8× less", "exergy destroyed (Gouy-Stodola)", "#3f8a63"],
-            ["20,098 rows", "Exergy Ledger & cost check", "#36566d"],
+            ["20,124 rows", "Exergy Ledger & cost check", "#36566d"],
           ]
             .map(([metric, desc, color], i) => {
               const y = 78 + i * 54;

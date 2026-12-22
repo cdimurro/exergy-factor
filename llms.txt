@@ -8,7 +8,7 @@ All browser calculators run locally in your browser with no account, no analytic
 - **Exergy Factor (fx)**: Accessible work potential per unit of reported energy under stated reference conditions. Accessible exergy = energy quantity x fx.
 - **Notation**: `quantity unit_carrier, fx = value [conditions]` — for example, `1 MWh_th, fx = 0.093 [Th = 50 °C, T0 = 20 °C]`.
 - **Canonical values**: Electricity `fx = 1.0`; Natural gas (HHV) `fx = 0.930`; Hydrogen (HHV) `fx = 0.830`; Warm heat (50 °C vs 20 °C) `fx = 0.093`; Hot water (80 °C vs 20 °C) `fx = 0.170`; Chilled water (7 °C vs 30 °C) `fx = 0.082`.
-- **Open dataset**: 20,098 energy-quality, price, service, equipment, and available-heat records compiled from 9 public sources (`exergy_ledger.parquet`).
+- **Open dataset**: 20,124 energy-quality, price, service, equipment, and available-heat records compiled from 9 public sources (`exergy_ledger.parquet`).
 - **Keyless public API**: `https://api.exergyfactor.com/v1` (interactive docs at `https://api.exergyfactor.com/docs`).
 
 ## Public tools and pages
@@ -27,7 +27,7 @@ All browser calculators run locally in your browser with no account, no analytic
 - [Exergy Lab](https://exergy-lab.com/): AI tools for technical work where being wrong is not an option.
 - [What is exergy?](https://exergy-lab.com/exergy): Plain-language definition, worked examples, and research articles.
 - [Quantity and Quality](https://github.com/cdimurro/quantity-and-quality) (`pip install quantity-and-quality`, `quantity-quality-mcp`): Canonical `fx` calculation kernel, CLI, schemas, and zero-dependency MCP server.
-- [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): Open physical-state energy-quality database (20,098 records, 9 public sources, Parquet exports, and MCP server).
+- [Exergy Ledger](https://github.com/cdimurro/exergy-ledger) (`pip install exergy-ledger`, `exergy-ledger-mcp`): Open physical-state energy-quality database (20,124 records, 9 public sources, Parquet exports, and MCP server).
 - [The Exergy Imperative](https://github.com/cdimurro/the-exergy-imperative) (`pip install exergy-imperative`, `exergy-mcp`): Progressive-fidelity engineering, emissions, public-health screening, and economic analysis toolkit.
 - [Information Physics](https://github.com/cdimurro/information-physics) (`pip install information-physics`, `information-physics-mcp`): Continuous priors, observation channels, identifiability, Value of Information, multi-period phased MCKP portfolios, and non-compensatory Real-Value Accounts.
-- [Exergy Lab CLI & vMCP v2.0](https://github.com/cdimurro/exergy-lab) (`npx -y exergy-lab setup --vmcp router`, `pip install exergy-lab==0.6.0`): Unified installer, 60 domain MCP tools + 2 router tools, 11 composable vMCP profiles, `run_exergy_pipeline`, Streamable HTTP transport, and SHA-256 audit logging.
+- [Exergy Lab CLI & vMCP v2.0](https://github.com/cdimurro/exergy-lab) (`npx -y exergy-lab setup --vmcp router`, `pip install exergy-lab==0.6.2`): Unified installer, 60 domain MCP tools + 2 router tools, 11 composable vMCP profiles, `run_exergy_pipeline`, Streamable HTTP transport, and SHA-256 audit logging.

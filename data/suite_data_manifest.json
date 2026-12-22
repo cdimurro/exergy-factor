@@ -2,13 +2,13 @@
   "synced_from": "exergy-ledger",
   "spec_version": "0.2",
   "canonical_t0_c": 20.0,
-  "total_records": 20098,
-  "total_chains": 14798,
-  "temperature_dictionary_entries": 24,
+  "total_records": 20124,
+  "total_chains": 14819,
+  "temperature_dictionary_entries": 33,
   "files": {
-    "temperature_dictionary.json": "f39979062bf0fa56a519fb9d25e83b899ce7e8c49dc0ab2ed32b9d0934913623",
-    "ledger_bundle.json": "b6fd95633d34550bb699008fc82755fefd8605befb2f4055bd909037fd7da55a",
-    "exergy_ledger.parquet": "6d72281dd9ad27da1d341edbe6914acb45b578014d8630f8484fc5b4e7d4e4d1",
+    "temperature_dictionary.json": "7494d01f6c071bd2783c260e80e6a334adbb270b8c98800e609aac19eedc272f",
+    "ledger_bundle.json": "94ef9502000e0e41123eca2809658a4ef3c97c6e13a2c0ecfb4b5fa012fd26a0",
+    "exergy_ledger.parquet": "e42370404082735cbd1dc94f1547f9703e3a1395770ca80612eb5d0ece5236f6",
     "companion_snapshot.json": "b3c564bc5e3ac8b411d87994df545ae429f1f8e129681bbcae480667c7fa0e56",
     "companion_snapshot.js": "622d809072c8db0a5fb1d40e4c4b8420e261ac41d319bdd255e8d76a827e36e7"
   }
